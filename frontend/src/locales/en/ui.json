@@ -1,0 +1,129 @@
+{
+  "noResults": "No results yet",
+  "table": {
+    "range": "{{from}}–{{to}} of {{total}}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {{page}} of {{pages}}"
+  },
+  "field": {
+    "hidePassword": "Hide password",
+    "showPassword": "Show password"
+  },
+  "search": {
+    "placeholder": "Search…"
+  },
+  "chart": {
+    "view": "Chart view",
+    "showChart": "Show chart",
+    "showTable": "Show table",
+    "noResults": "No results recorded yet."
+  },
+  "level": {
+    "strength": "Strength",
+    "developing": "Developing",
+    "needs_support": "Needs support"
+  },
+  "levelFriendly": {
+    "strength": "Doing well",
+    "developing": "Getting there",
+    "needs_support": "Needs more practice"
+  },
+  "date": {
+    "due": "Due {{date}}",
+    "noDueDate": "No due date",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "todayAt": "Today, {{time}}",
+    "notYet": "Not yet",
+    "month": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "day": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    }
+  },
+  "points": "{{value}} pts",
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "difficulty": {
+    "foundation": "Foundation",
+    "core": "Core",
+    "stretch": "Stretch",
+    "mixed": "Mixed"
+  },
+  "questionType": {
+    "multiple_choice": "Multiple choice",
+    "short_answer": "Short answer",
+    "written_work": "Written work"
+  },
+  "schoolType": {
+    "primary": "Primary school",
+    "secondary": "Secondary school",
+    "university": "University",
+    "mixed": "Primary & secondary"
+  },
+  "curriculumChoice": {
+    "uganda": "National curriculum",
+    "cambridge": "Cambridge curriculum"
+  },
+  "draft": {
+    "title": "{{focus}} — Catch-up Practice",
+    "focusAreas": "{{n}} focus areas",
+    "messageToStudents": "This practice will help you strengthen {{topics}}. Take your time, show your working, and check the explanation after each answer.",
+    "parentNote": "This week your child is practising {{topics}} with a short set of questions from school. You can help by asking them to show you one question they solved and explain how they worked it out. A few minutes is enough.",
+    "rationaleGap": "{{competency}}: {{needsSupport}} of {{total}} students need support and {{developing}} are still developing (class mastery {{average}}%).",
+    "rationaleFoundation_one": "Questions start with {{count}} foundation item to rebuild confidence, then move to core and stretch items so progress can be measured.",
+    "rationaleFoundation_other": "Questions start with {{count}} foundation items to rebuild confidence, then move to core and stretch items so progress can be measured.",
+    "rationaleNone": "The AI service could not be reached and the question bank has nothing yet for {{topics}}, so no questions were written. Try again in a few minutes.",
+    "rationaleShort": "Only {{found}} suitable questions matched your settings — add more question types or gaps for a longer assessment.",
+    "rationaleNotes": "Your report notes were included as context when choosing and ordering questions.",
+    "rationaleAligned": "Questions are aligned to the {{framework}} for {{level}} — see the curriculum references below.",
+    "planOverview": "Take the gaps one at a time, weakest first: {{topics}}. About 40 minutes per gap over a week is usually enough; move on as soon as the quick check is passed.",
+    "planApproach": "Worked examples with guided practice: model the method step by step, then let learners try in pairs while you check. (General plan — generate again when online for one based on the class’s evidence.)",
+    "step1Title": "Check the prerequisite",
+    "step1Detail": "Two quick questions on the skill {{topic}} builds on.",
+    "step2Title": "Model {{topic}}",
+    "step2Detail": "Work through two examples aloud, naming each step.",
+    "step3Title": "Guided practice",
+    "step3Detail": "Learners try two questions in pairs while you move around and check.",
+    "step4Title": "Quick check",
+    "step4Detail": "Five short questions done alone.",
+    "planTime": "Two 20-minute sessions over one week",
+    "planStopWhen": "Most learners get 4 of the 5 quick-check questions right on two different days."
+  },
+  "toast": {
+    "dismiss": "Dismiss",
+    "changesNotSaved": "Changes not saved",
+    "draftNotDiscarded": "Draft not discarded",
+    "notSent": "Not sent",
+    "decisionNotSaved": "Decision not saved",
+    "practiceNotLinked": "This practice is not linked to your account yet. Refresh the page and try again."
+  },
+  "load": {
+    "failedTitle": "Couldn’t load your school data",
+    "failedBody": "The Sangezi Academia server didn’t respond. Check your connection, then try again."
+  }
+}

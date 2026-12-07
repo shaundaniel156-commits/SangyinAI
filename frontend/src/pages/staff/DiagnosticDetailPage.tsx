@@ -1,4 +1,5 @@
 import { AlertCircle, CheckCircle2, CircleDot, CircleMinus, Sparkles, Stethoscope, UserRound, XCircle, type LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { ProcessingBadge } from '../../components/domain/DiagnosticCard'
 import { CompetencyList } from '../../components/domain/CompetencyList'
@@ -19,19 +20,21 @@ import { cn } from '../../lib/cn'
 import { formatDate } from '../../lib/format'
 import type { DiagnosticEvidence } from '../../types'
 
+// Labels, titles and empty texts below are translation keys (staffAi), translated where they are drawn.
 const OUTCOME: Record<DiagnosticEvidence['outcome'], { label: string; icon: LucideIcon; tone: 'good' | 'warn' | 'bad' }> = {
-  correct: { label: 'Correct', icon: CheckCircle2, tone: 'good' },
-  partial: { label: 'Partly correct', icon: CircleMinus, tone: 'warn' },
-  incorrect: { label: 'Incorrect', icon: XCircle, tone: 'bad' },
+  correct: { label: 'diagnosticDetail.outcome.correct', icon: CheckCircle2, tone: 'good' },
+  partial: { label: 'diagnosticDetail.outcome.partial', icon: CircleMinus, tone: 'warn' },
+  incorrect: { label: 'diagnosticDetail.outcome.incorrect', icon: XCircle, tone: 'bad' },
 }
 
 const COLUMNS = [
-  { key: 'strengths', title: 'Strengths', icon: CheckCircle2, accent: 'border-t-good', iconCls: 'text-good', empty: 'No secure areas yet' },
-  { key: 'developing', title: 'Developing areas', icon: CircleDot, accent: 'border-t-warn', iconCls: 'text-warn', empty: 'None' },
-  { key: 'needsSupport', title: 'Areas requiring support', icon: AlertCircle, accent: 'border-t-bad', iconCls: 'text-bad', empty: 'None — no area currently requires support' },
+  { key: 'strengths', title: 'diagnosticDetail.columns.strengths', icon: CheckCircle2, accent: 'border-t-good', iconCls: 'text-good', empty: 'diagnosticDetail.columns.strengthsEmpty' },
+  { key: 'developing', title: 'diagnosticDetail.columns.developing', icon: CircleDot, accent: 'border-t-warn', iconCls: 'text-warn', empty: 'diagnosticDetail.columns.developingEmpty' },
+  { key: 'needsSupport', title: 'diagnosticDetail.columns.needsSupport', icon: AlertCircle, accent: 'border-t-bad', iconCls: 'text-bad', empty: 'diagnosticDetail.columns.needsSupportEmpty' },
 ] as const
 
 export function DiagnosticDetailPage() {
+  const { t } = useTranslation('staffAi')
   const { id = '' } = useParams()
   const report = getDiagnostic(id)
   const student = report && getStudent(report.studentId)
@@ -39,7 +42,7 @@ export function DiagnosticDetailPage() {
   if (!report || !student) {
     return (
       <Card>
-        <EmptyState icon={Stethoscope} title="Diagnostic report not found" action={<ButtonLink to="/diagnostics">Back to diagnostics</ButtonLink>} />
+        <EmptyState icon={Stethoscope} title={t('diagnosticDetail.notFound')} action={<ButtonLink to="/diagnostics">{t('diagnosticDetail.back')}</ButtonLink>} />
       </Card>
     )
   }
@@ -50,9 +53,9 @@ export function DiagnosticDetailPage() {
   return (
     <>
       <PageHeader
-        back={{ to: '/diagnostics', label: 'Diagnostics' }}
-        title="Diagnostic report"
-        description={`${report.subject} · Updated ${formatDate(report.generatedOn)}`}
+        back={{ to: '/diagnostics', label: t('diagnostics.title') }}
+        title={t('diagnosticDetail.title')}
+        description={t('diagnosticDetail.updated', { subject: report.subject, date: formatDate(report.generatedOn) })}
         meta={
           <>
             <FrameworkBadge framework={student.framework} />
@@ -62,11 +65,11 @@ export function DiagnosticDetailPage() {
         actions={
           <>
             <ButtonLink to={`/students/${student.id}`} variant="secondary" icon={<UserRound className="size-4" aria-hidden />}>
-              Student profile
+              {t('diagnosticDetail.profile')}
             </ButtonLink>
             {guidance && (
               <ButtonLink to={`/guidance/${guidance.id}`} icon={<Sparkles className="size-4" aria-hidden />}>
-                Review teaching guidance
+                {t('diagnosticDetail.reviewGuidance')}
               </ButtonLink>
             )}
           </>
@@ -74,16 +77,16 @@ export function DiagnosticDetailPage() {
       />
 
       {report.basis === 'exam' && report.processing === 'local' && (
-        <DemoNotice className="mb-6">Worked out from the marks alone, because the AI was not available. Analyse the exam again later for the AI’s assessment.</DemoNotice>
+        <DemoNotice className="mb-6">{t('diagnosticDetail.localExamNotice')}</DemoNotice>
       )}
       {report.basis === 'exam' && report.overview && (
         <Card className="mb-6">
-          <CardHeader title={report.processing === 'refined' ? 'AI assessment' : 'Summary'} icon={<Sparkles aria-hidden />} />
+          <CardHeader title={report.processing === 'refined' ? t('diagnosticDetail.aiAssessment') : t('diagnosticDetail.summary')} icon={<Sparkles aria-hidden />} />
           <CardBody>
             <p className="text-sm text-ink">{report.overview}</p>
             {report.nextSteps && report.nextSteps.length > 0 && (
               <>
-                <p className="mt-4 text-xs font-medium uppercase tracking-wide text-ink-3">Next steps</p>
+                <p className="mt-4 text-xs font-medium uppercase tracking-wide text-ink-3">{t('diagnosticDetail.nextSteps')}</p>
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-ink-2">
                   {report.nextSteps.map((s) => (
                     <li key={s}>{s}</li>
@@ -95,10 +98,7 @@ export function DiagnosticDetailPage() {
         </Card>
       )}
       {report.basis !== 'exam' && report.processing === 'local' && (
-        <DemoNotice className="mb-6">
-          Diagnosed on this device so it works offline. Complex or ambiguous cases are queued and refined by the larger cloud model once the
-          school is back online.
-        </DemoNotice>
+        <DemoNotice className="mb-6">{t('diagnosticDetail.localNotice')}</DemoNotice>
       )}
 
       <Card>
@@ -106,18 +106,18 @@ export function DiagnosticDetailPage() {
           <div className="flex items-center gap-3 p-5">
             <Avatar initials={student.initials} />
             <div className="min-w-0">
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-3">Student</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-3">{t('common:words.student')}</p>
               <p className="truncate font-semibold text-ink">{student.name}</p>
               <p className="truncate text-sm text-ink-3">{cls?.name}</p>
             </div>
           </div>
           <div className="p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-3">Subject</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-ink-3">{t('common:words.subject')}</p>
             <p className="mt-1 font-semibold text-ink">{report.subject}</p>
             <p className="text-sm text-ink-3">{cls?.level}</p>
           </div>
           <div className="p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-3">Identified learning areas</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-ink-3">{t('diagnostics.identifiedAreas')}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {report.identifiedAreas.length ? (
                 report.identifiedAreas.map((a) => (
@@ -126,7 +126,7 @@ export function DiagnosticDetailPage() {
                   </StatusBadge>
                 ))
               ) : (
-                <span className="text-sm text-ink-3">None identified</span>
+                <span className="text-sm text-ink-3">{t('diagnosticDetail.noneIdentified')}</span>
               )}
             </div>
           </div>
@@ -140,7 +140,7 @@ export function DiagnosticDetailPage() {
             <Card key={col.key} className={cn('border-t-4', col.accent)}>
               <div className="flex items-center gap-2 px-5 pt-4">
                 <col.icon className={cn('size-5', col.iconCls)} aria-hidden />
-                <h2 className="text-[15px] font-semibold text-ink">{col.title}</h2>
+                <h2 className="text-[15px] font-semibold text-ink">{t(col.title)}</h2>
                 <span className="tabular ml-auto rounded-full bg-surface-3 px-2 text-xs font-medium text-ink-2">{items.length}</span>
               </div>
               <ul className="space-y-2 px-5 pb-5 pt-3">
@@ -155,7 +155,7 @@ export function DiagnosticDetailPage() {
                     )
                   })
                 ) : (
-                  <li className="text-sm text-ink-3">{col.empty}</li>
+                  <li className="text-sm text-ink-3">{t(col.empty)}</li>
                 )}
               </ul>
             </Card>
@@ -165,7 +165,7 @@ export function DiagnosticDetailPage() {
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-5">
         <Card className="xl:col-span-3">
-          <CardHeader title="Competency map" description="Estimated mastery per competency area" />
+          <CardHeader title={t('diagnosticDetail.mapTitle')} description={t('diagnosticDetail.mapDescription')} />
           <CardBody>
             <CompetencyList competencies={[...report.competencies].sort((a, b) => a.score - b.score)} />
           </CardBody>
@@ -173,7 +173,7 @@ export function DiagnosticDetailPage() {
 
         <div className="space-y-6 xl:col-span-2">
           <Card>
-            <CardHeader title="Evidence" description="Assessment items that informed this diagnosis" />
+            <CardHeader title={t('diagnosticDetail.evidenceTitle')} description={t('diagnosticDetail.evidenceDescription')} />
             <ul className="divide-y divide-line">
               {report.evidence.map((e, i) => {
                 const o = OUTCOME[e.outcome]
@@ -184,7 +184,7 @@ export function DiagnosticDetailPage() {
                       <p className="text-sm text-ink">{e.item}</p>
                       <p className="text-xs text-ink-3">{e.assessmentTitle}</p>
                     </div>
-                    <StatusBadge tone={o.tone}>{o.label}</StatusBadge>
+                    <StatusBadge tone={o.tone}>{t(o.label)}</StatusBadge>
                   </li>
                 )
               })}
@@ -192,24 +192,24 @@ export function DiagnosticDetailPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Next step" />
+            <CardHeader title={t('diagnosticDetail.nextStep')} />
             <CardBody>
               {guidance ? (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium text-ink">Teaching guidance for {guidance.competencyGap}</p>
+                    <p className="text-sm font-medium text-ink">{t('diagnosticDetail.guidanceFor', { gap: guidance.competencyGap })}</p>
                     <GuidanceStatusBadge status={guidance.status} />
                   </div>
                   <p className="mt-1 text-sm text-ink-2">{guidance.teachingApproach.method}</p>
                   <p className="mt-1 text-xs text-ink-3">{guidance.curriculumReference}</p>
                   <ButtonLink to={`/guidance/${guidance.id}`} className="mt-4 w-full" icon={<Sparkles className="size-4" aria-hidden />}>
-                    Open guidance review
+                    {t('diagnosticDetail.openReview')}
                   </ButtonLink>
                 </>
               ) : report.basis === 'exam' ? (
-                <p className="text-sm text-ink-2">{report.needsSupport.length ? 'Follow the next steps above, then analyse the next test to see progress.' : 'No area currently requires support. Continue regular class practice.'}</p>
+                <p className="text-sm text-ink-2">{report.needsSupport.length ? t('diagnosticDetail.followSteps') : t('diagnosticDetail.noSupportExam')}</p>
               ) : (
-                <p className="text-sm text-ink-2">No area currently requires support, so no guidance plan has been prepared. Continue regular class practice.</p>
+                <p className="text-sm text-ink-2">{t('diagnosticDetail.noSupport')}</p>
               )}
             </CardBody>
           </Card>

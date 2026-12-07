@@ -1,0 +1,97 @@
+{
+  "notifications": {
+    "title": "Notifications",
+    "descriptionSimple": "Updates about learning, results and practice.",
+    "descriptionStaff": "Assessment results, AI guidance ready for review, students requiring attention and other updates.",
+    "markAllRead": "Mark all as read",
+    "filterLabel": "Filter notifications",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "kinds": {
+      "assessment_results": "Assessment results",
+      "guidance_review": "AI guidance",
+      "student_attention": "Attention",
+      "parent_communication": "Parent communication",
+      "practice_update": "Practice",
+      "system": "System"
+    },
+    "emptyUnreadTitle": "You're all caught up",
+    "emptyTitle": "No notifications",
+    "emptyUnreadDescription": "There are no unread notifications.",
+    "emptyDescription": "New updates will appear here.",
+    "showAll": "Show all notifications"
+  },
+  "askAi": {
+    "title": "Ask Sangezi Academia",
+    "description": {
+      "teacher": "Ask anything about teaching, your learners or the app — explain a topic, plan a lesson, write questions or a note to parents.",
+      "admin": "Ask anything about running the school in Sangezi Academia, supporting your teachers, or teaching and learning.",
+      "student": "Your study helper. Ask about anything you are learning: it explains step by step and helps you work things out yourself.",
+      "parent": "Ask how to help your child learn at home: what a topic means, what to practise, and how to encourage them."
+    },
+    "suggestions": {
+      "teacher": [
+        "Explain long division to a Primary 4 class in simple steps, with two examples.",
+        "Plan a 40-minute lesson on photosynthesis for Senior 2 with a quick check at the end.",
+        "Write a short note to parents about a learner who is behind in reading, and how they can help at home.",
+        "Give me five word problems about money in shillings for Primary 6, with answers.",
+        "How do I use Analyse exam results and the AI Assessment Builder together?"
+      ],
+      "admin": [
+        "How do I add a new teacher and give them a class?",
+        "What should I look at each week to see which classes need help?",
+        "Write a short message to parents explaining how to use Sangezi Academia to follow their child’s progress.",
+        "How can teachers use Analyse exam results and AI Guidance after end-of-term exams?",
+        "Suggest a simple plan for a class that is behind in reading."
+      ],
+      "student": [
+        "Explain fractions to me with an example.",
+        "I don’t understand ratio. Can you show me step by step?",
+        "Give me three practice questions on what I find hard, one at a time.",
+        "How do I write a good composition?",
+        "Help me make a plan to revise for my exams."
+      ],
+      "parent": [
+        "What can I do at home in 10 minutes a day to help my child with maths?",
+        "My child says they hate reading. How can I help?",
+        "Explain what my child is working on in simple words.",
+        "What should I ask the teacher at the next parents’ meeting?",
+        "How do I help my child when they are stuck on homework, without doing it for them?"
+      ]
+    },
+    "newChat": "New chat",
+    "recentChats": "Recent chats",
+    "savedHere": "Your conversations are saved here, so you can come back to them.",
+    "signInToKeep": "Sign in to keep your conversations.",
+    "opening": "Opening…",
+    "deleteChat": "Delete {{title}}",
+    "confirmDelete": "Delete “{{title}}”?",
+    "couldNotOpen": "That conversation could not be opened",
+    "notDeleted": "Not deleted",
+    "untitled": "Conversation",
+    "tryAsking": "Try asking",
+    "placeholder": "Ask Sangezi Academia anything… (Enter to send, Shift+Enter for a new line)",
+    "disclaimer": {
+      "student": "The AI can make mistakes. If something does not look right, ask your teacher.",
+      "parent": "The AI can make mistakes. For anything important, check with your child’s teacher.",
+      "staff": "The AI can make mistakes — check anything you will use with learners."
+    },
+    "savedToAccount": "Your conversations are saved to your account.",
+    "keptInBrowser": "This conversation is kept only in this browser."
+  },
+  "chat": {
+    "thinking": "Thinking",
+    "working": "The AI is working…",
+    "placeholder": "Ask Sangezi Academia anything…",
+    "messageLabel": "Your message to the AI",
+    "askMeAnything": "Ask me anything",
+    "cardDisclaimer": "The AI can make mistakes. Check anything you will use with learners.",
+    "serverReplied": "The server replied {{status}}. Please try again.",
+    "noAnswer": "The AI did not answer. Please try again.",
+    "unreachable": "I can’t reach the Sangezi Academia server. Check your connection and try again.",
+    "answersIn": "The AI will answer in {{language}}.",
+    "changeLanguage": "Change in Settings"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "subtitle": "Mfumo wa Elimu Unaoongozwa na AI, Unaomfaa Kila Mwanafunzi"
+  },
+  "shell": {
+    "skipToContent": "Ruka hadi kwenye maudhui",
+    "navigation": "Menyu",
+    "mainNav": "Menyu kuu",
+    "quickNav": "Menyu ya haraka",
+    "openNav": "Fungua menyu",
+    "offlineBanner": "Huna mtandao. Unaweza kusoma kilichokwisha pakiwa, lakini kuhifadhi hakutafanya kazi hadi urudi mtandaoni.",
+    "searchStudents": "Tafuta wanafunzi",
+    "searchStudentsPlaceholder": "Tafuta wanafunzi…",
+    "loadingApp": "Sangezi Academia inapakia",
+    "loadingData": "Data ya shule yako inapakia…"
+  },
+  "groups": {
+    "learners": "Wanafunzi",
+    "assessmentInsight": "Tathmini na uchambuzi",
+    "planning": "Mipango",
+    "account": "Akaunti",
+    "school": "Shule",
+    "academics": "Taaluma"
+  },
+  "items": {
+    "dashboard": "Dashibodi",
+    "students": "Wanafunzi",
+    "classes": "Madarasa",
+    "addPeople": "Ongeza wanafunzi na wazazi",
+    "assessments": "Tathmini",
+    "performance": "Ufaulu",
+    "diagnostics": "Uchunguzi",
+    "analyseExam": "Chambua matokeo ya mtihani",
+    "askAi": "Uliza Sangezi Academia",
+    "aiGuidance": "Mwongozo wa AI",
+    "aiAssessmentBuilder": "Kitengeneza Tathmini cha AI",
+    "curriculum": "Mtaala",
+    "manualFeed": "Kuingiza data kwa mkono",
+    "reports": "Ripoti",
+    "notifications": "Arifa",
+    "settings": "Mipangilio",
+    "academicStructure": "Muundo wa Kitaaluma",
+    "users": "Watumiaji",
+    "teachers": "Walimu",
+    "myChildren": "Watoto Wangu",
+    "progress": "Maendeleo",
+    "learningFocus": "Mkazo wa Sasa wa Kujifunza",
+    "homeSupport": "Msaada wa Nyumbani",
+    "profileSettings": "Wasifu na Mipangilio",
+    "myLearning": "Masomo Yangu",
+    "practice": "Mazoezi",
+    "feedback": "Mrejesho"
+  },
+  "mobile": {
+    "home": "Mwanzo",
+    "focus": "Mkazo",
+    "help": "Msaada",
+    "askAi": "Uliza AI",
+    "alerts": "Arifa",
+    "learning": "Masomo"
+  },
+  "titles": {
+    "studentProfile": "Wasifu wa Mwanafunzi",
+    "classDetails": "Maelezo ya Darasa",
+    "createAssessment": "Unda Tathmini",
+    "importResults": "Ingiza Matokeo",
+    "assessmentDetails": "Maelezo ya Tathmini",
+    "diagnosticReport": "Ripoti ya Uchunguzi",
+    "guidanceReview": "Mapitio ya Mwongozo",
+    "generateAssessment": "Tengeneza Tathmini",
+    "reviewAiAssessment": "Pitia Tathmini ya AI"
+  },
+  "notifications": {
+    "title": "Arifa",
+    "unread_one": "Arifa, {{count}} haijasomwa",
+    "unread_other": "Arifa, {{count}} hazijasomwa",
+    "markAllRead": "Weka zote kuwa zimesomwa",
+    "viewAll": "Tazama arifa zote"
+  },
+  "connectivity": {
+    "online": "Mtandaoni",
+    "offline": "Nje ya mtandao",
+    "syncing": "Inasawazisha…",
+    "lastSynced": "· Usawazishaji wa mwisho: {{when}}",
+    "dialogLabel": "Hali ya muunganisho",
+    "onlineText": "Umeunganishwa. Mabadiliko yanahifadhiwa kwenye seva unapoyafanya.",
+    "offlineText": "Hakuna muunganisho. Bado unaweza kutazama kilichokwisha pakiwa; unganisha tena ili kuhifadhi mabadiliko.",
+    "syncingText": "Inatuma mabadiliko yaliyohifadhiwa kwenye kifaa hiki.",
+    "lastLoaded": "Data ilipakiwa mara ya mwisho"
+  },
+  "error": {
+    "title": "Hitilafu imetokea",
+    "text": "Ukurasa huu haukuweza kuonyeshwa. Kazi yako iliyohifadhiwa iko salama. Pakia upya ukurasa, au rudi nyuma ujaribu tena.",
+    "reload": "Pakia upya",
+    "goStart": "Nenda kwenye ukurasa wa mwanzo",
+    "goBack": "Rudi nyuma"
+  },
+  "roleRoute": {
+    "title": "Ukurasa huu haupatikani kwa akaunti yako",
+    "description": "Umekusudiwa aina nyingine ya akaunti. Kila kitu cha akaunti yako kiko kwenye menyu.",
+    "goHome": "Nenda kwenye ukurasa wako wa mwanzo"
+  }
+}

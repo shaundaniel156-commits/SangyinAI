@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { diagnoseExam, ExamDiagnosisRequestSchema } from '../ai/examDiagnosis.ts'
+import { contentLanguageOf } from '../ai/language.ts'
 import { requireRole, requireUser } from '../auth/session.ts'
 import { prisma } from '../db/client.ts'
 import { studentScope } from './access.ts'
@@ -49,9 +50,10 @@ export async function studentRoutes(app: FastifyInstance) {
       const student = await prisma.student.findFirst({ where: { id: r.studentId, ...studentScope(request.user!) }, include: { class: true } })
       if (!student) return reply.code(404).send({ error: 'Student not found in your classes.' })
 
+      const language = await contentLanguageOf(request, r.language)
       let result
       try {
-        result = await diagnoseExam(r, { classLevel: student.class.level, framework: student.class.framework, schoolId: request.user!.schoolId })
+        result = await diagnoseExam(r, { classLevel: student.class.level, framework: student.class.framework, schoolId: request.user!.schoolId, language })
       } catch (error) {
         request.log.warn(error, 'exam diagnosis: unreadable document')
         return reply.code(400).send({ error: 'That document could not be read. Try a PDF or a clear photo instead.' })

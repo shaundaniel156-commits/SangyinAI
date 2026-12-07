@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Avatar } from '../../../components/ui/Avatar'
 import { getClass } from '../../../data/classes'
 import { cn } from '../../../lib/cn'
@@ -12,8 +13,9 @@ interface ChildPickerProps {
 
 /** Profile-style selector for the parent's children: avatar, class and overall progress. */
 export function ChildPicker({ childList, value, onChange }: ChildPickerProps) {
+  const { t } = useTranslation('parent')
   return (
-    <div role="radiogroup" aria-label="Choose a child" className="no-print flex flex-wrap gap-3">
+    <div role="radiogroup" aria-label={t('shared.chooseChild')} className="no-print flex flex-wrap gap-3">
       {childList.map((c) => {
         const active = c.id === value
         return (
@@ -39,7 +41,7 @@ export function ChildPicker({ childList, value, onChange }: ChildPickerProps) {
               {hasResults(c) ? (
                 <>
                   <span className="tabular block text-lg font-bold text-white">{c.average}%</span>
-                  <span className="block text-[11px] text-white/55">overall</span>
+                  <span className="block text-[11px] text-white/55">{t('shared.overall')}</span>
                 </>
               ) : (
                 <span className="block text-xs text-white/60">{NO_RESULTS}</span>

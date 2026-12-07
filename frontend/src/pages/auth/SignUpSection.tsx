@@ -3,10 +3,12 @@
 
 import { ArrowLeft, ArrowRight, Mail, MessageSquareText } from 'lucide-react'
 import { useEffect, useId, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { RevealButton } from '../../components/ui/Field'
 import { useSession } from '../../context/SessionContext'
 import { ROLE_HOME } from '../../data/users'
+import i18n from '../../i18n'
 import { api, ApiError } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import { ACCENT, LOGO_BLUE } from './AuthChrome'
@@ -28,14 +30,14 @@ interface CodeSent {
 }
 const EMAIL_ONLY: Channels = { email: true, sms: false }
 
-const UNREACHABLE = 'Could not reach the server. Check your connection and try again.'
-const message = (e: unknown) => (e instanceof ApiError ? e.message : UNREACHABLE)
+// The server's own message is shown as it came; only the one for no connection is ours.
+const message = (e: unknown) => (e instanceof ApiError ? e.message : i18n.t('auth:errors.unreachable'))
 /** The seconds a "Please wait 12 minutes…" or "…wait 40 seconds…" reply asks for (0 when it asks for none). */
 function waitIn(text: string): number {
   const m = /wait (\d+) (second|minute)/.exec(text)
   return m ? Number(m[1]) * (m[2] === 'minute' ? 60 : 1) : 0
 }
-const waitText = (seconds: number) => (seconds > 60 ? `${Math.ceil(seconds / 60)} min` : `${seconds}s`)
+const waitText = (seconds: number) => (seconds > 60 ? i18n.t('auth:signUp.waitMinutes', { n: Math.ceil(seconds / 60) }) : i18n.t('auth:signUp.waitSeconds', { n: seconds }))
 const inputClass = 'w-full rounded-md border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-white/30 outline-none transition-colors focus:border-[#5b93e6] focus:ring-1 focus:ring-[#5b93e6]'
 const other = (channel: Channel): Channel => (channel === 'email' ? 'sms' : 'email')
 
@@ -47,6 +49,7 @@ const other = (channel: Channel): Channel => (channel === 'email' ? 'sms' : 'ema
 export function SignUpSection() {
   const { signIn } = useSession()
   const navigate = useNavigate()
+  const { t } = useTranslation('auth')
   const [enabled, setEnabled] = useState(false)
   const [channels, setChannels] = useState<Channels>(EMAIL_ONLY)
   // Text messages are being tried out: they go to the Africa's Talking simulator, not to phones.
@@ -113,8 +116,8 @@ export function SignUpSection() {
     setError(null)
     setNotice(null)
     // The form is noValidate, so the messages here and the server's (one per field) are the ones people see.
-    if (!name.trim() || !schoolName.trim() || !email.trim() || !phone.trim()) return setError('Fill in every field.')
-    if (password.length < 8) return setError('The password must be at least 8 characters.')
+    if (!name.trim() || !schoolName.trim() || !email.trim() || !phone.trim()) return setError(t('signUp.fillAll'))
+    if (password.length < 8) return setError(t('signUp.passwordShort'))
     setBusy(true)
     try {
       const reply = await api<CodeSent>('/auth/signup', { body: { name, schoolName, schoolType, framework, email, phone, password, channel } })
@@ -136,7 +139,7 @@ export function SignUpSection() {
     try {
       const reply = await api<CodeSent>('/auth/signup/resend', { body: { ticket, ...(to ? { channel: to } : {}) } })
       const went = codeWasSent(reply)
-      setNotice(`A new code is on its way by ${went === 'sms' ? 'text message' : 'email'}. The old one no longer works.`)
+      setNotice(went === 'sms' ? t('signUp.newCodeSms') : t('signUp.newCodeEmail'))
     } catch (err) {
       // Asked to wait (too soon, or locked out after wrong codes): the buttons count the wait down.
       setWait((w) => Math.max(w, waitIn(message(err))))
@@ -150,7 +153,7 @@ export function SignUpSection() {
     e.preventDefault()
     setError(null)
     setNotice(null)
-    if (!/^\d{6}$/.test(code)) return setError('Enter the 6-digit code we sent you.')
+    if (!/^\d{6}$/.test(code)) return setError(t('signUp.enterCode'))
     setBusy(true)
     try {
       // emailCode: compatibility with the server from before 2026-11-21 (its name for an emailed code); remove in a later release.
@@ -166,17 +169,17 @@ export function SignUpSection() {
     if (!result.ok) {
       setStep('details')
       setOpen(false)
-      return setNotice('Your account is ready. Sign in above with your email and password.')
+      return setNotice(t('signUp.accountReady'))
     }
     navigate(ROLE_HOME[result.role])
   }
 
-  const testNote = smsTest && <p className="text-xs text-amber-200/80">Test mode: texts appear in the Africa’s Talking simulator, not on phones.</p>
+  const testNote = smsTest && <p className="text-xs text-amber-200/80">{t('signUp.testNote')}</p>
 
   return (
     <div className="mt-5 border-t border-white/10 pt-4">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="text-sm font-medium hover:underline" style={{ color: ACCENT }}>
-        {open ? 'Hide sign-up' : 'New here? Create an account'}
+        {open ? t('signUp.hide') : t('signUp.show')}
       </button>
       {!open && notice && (
         <p role="status" className="mt-3 rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
@@ -187,32 +190,31 @@ export function SignUpSection() {
       {open && step === 'details' && (
         <form onSubmit={sendDetails} noValidate className="mt-4 space-y-4">
           <p className="text-sm text-white/70">
-            Open while Sangezi Academia is being tested. You get a new school with yourself as its administrator; you can then add classes,
-            teachers, students and parents.
+            {t('signUp.intro')}
           </p>
-          <Field label="Your full name" name="name" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
-          <Field label="Name of your school" name="organization" autoComplete="organization" required maxLength={120} value={schoolName} onChange={(e) => setSchoolName(e.target.value)} />
+          <Field label={t('signUp.fullName')} name="name" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+          <Field label={t('signUp.schoolName')} name="organization" autoComplete="organization" required maxLength={120} value={schoolName} onChange={(e) => setSchoolName(e.target.value)} />
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
-            <Choice label="Type of school" name="schoolType" value={schoolType} onChange={setSchoolType}>
-              <option value="primary">Primary</option>
-              <option value="secondary">Secondary</option>
+            <Choice label={t('signUp.schoolType')} name="schoolType" value={schoolType} onChange={setSchoolType}>
+              <option value="primary">{t('signUp.primary')}</option>
+              <option value="secondary">{t('signUp.secondary')}</option>
             </Choice>
-            <Choice label="Curriculum" name="framework" value={framework} onChange={setFramework}>
-              <option value="uganda">National</option>
+            <Choice label={t('signUp.curriculum')} name="framework" value={framework} onChange={setFramework}>
+              <option value="uganda">{t('signUp.national')}</option>
               <option value="cambridge">Cambridge</option>
             </Choice>
           </div>
-          <Field label="Email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Field label="Phone number" name="tel" type="tel" autoComplete="tel" required placeholder="0772 123456 or +256 772 123456" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          <Field label="Choose a password" name="new-password" type="password" autoComplete="new-password" required placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Field label={t('common:words.email')} name="email" type="email" autoComplete="email" required placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Field label={t('signUp.phone')} name="tel" type="tel" autoComplete="tel" required placeholder={t('signUp.phonePlaceholder')} value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <Field label={t('signUp.choosePassword')} name="new-password" type="password" autoComplete="new-password" required placeholder={t('signUp.passwordPlaceholder')} value={password} onChange={(e) => setPassword(e.target.value)} />
           {choice && (
             <fieldset>
-              <legend className="mb-1.5 block text-sm font-medium text-white/85">Send my code by</legend>
+              <legend className="mb-1.5 block text-sm font-medium text-white/85">{t('signUp.sendBy')}</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {(
                   [
-                    { value: 'email', icon: Mail, label: 'Email' },
-                    { value: 'sms', icon: MessageSquareText, label: 'Text message (SMS)' },
+                    { value: 'email', icon: Mail, label: t('common:words.email') },
+                    { value: 'sms', icon: MessageSquareText, label: t('signUp.bySms') },
                   ] as const
                 ).map((o) => {
                   const active = chosen === o.value
@@ -236,9 +238,9 @@ export function SignUpSection() {
           )}
           {channel === 'sms' && testNote}
           <Problem text={error} />
-          <Submit busy={busy} label="Send my code" busyLabel="Sending your code…" />
+          <Submit busy={busy} label={t('signUp.sendCode')} busyLabel={t('signUp.sendingCode')} />
           <p className="text-xs text-white/50">
-            {channel === 'sms' ? 'We text a 6-digit code to your phone number. You type it in on the next step.' : 'We email you a 6-digit code. You type it in on the next step.'}
+            {channel === 'sms' ? t('signUp.hintSms') : t('signUp.hintEmail')}
           </p>
         </form>
       )}
@@ -246,14 +248,13 @@ export function SignUpSection() {
       {open && step === 'code' && (
         <form onSubmit={sendCode} noValidate className="mt-4 space-y-4">
           <p className="text-sm text-white/70">
-            We {sent.channel === 'sms' ? 'texted' : 'emailed'} a 6-digit code to <strong className="whitespace-nowrap text-white">{sent.to}</strong>. Enter it below. It works for 10
-            minutes.
+            <Trans t={t} i18nKey={sent.channel === 'sms' ? 'signUp.textedTo' : 'signUp.emailedTo'} values={{ to: sent.to }} components={[<strong className="whitespace-nowrap text-white" />]} />
           </p>
           {sent.channel === 'sms' && testNote}
           {/* The key makes a fresh box when the way changes, so the browser treats the two kinds of code apart. */}
           <Field
             key={sent.channel}
-            label={sent.channel === 'sms' ? 'Code from your text message' : 'Code from your email'}
+            label={sent.channel === 'sms' ? t('signUp.codeLabelSms') : t('signUp.codeLabelEmail')}
             name="code"
             required
             inputMode="numeric"
@@ -270,7 +271,7 @@ export function SignUpSection() {
               {notice}
             </p>
           )}
-          <Submit busy={busy} label="Create my account" busyLabel="Checking…" />
+          <Submit busy={busy} label={t('signUp.createAccount')} busyLabel={t('signUp.checking')} />
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-sm">
             <button
               type="button"
@@ -282,14 +283,14 @@ export function SignUpSection() {
               className="inline-flex items-center gap-1.5 text-white/70 hover:text-white"
             >
               <ArrowLeft className="size-4" aria-hidden />
-              Change email or phone
+              {t('signUp.changeContact')}
             </button>
             <button type="button" onClick={() => resend()} disabled={busy || wait > 0} className="font-medium hover:underline disabled:text-white/40 disabled:no-underline" style={wait > 0 ? undefined : { color: ACCENT }}>
-              {wait > 0 ? `Send a new code in ${waitText(wait)}` : 'Send a new code'}
+              {wait > 0 ? t('signUp.resendIn', { time: waitText(wait) }) : t('signUp.resend')}
             </button>
             {channels[other(sent.channel)] && (
               <button type="button" onClick={() => resend(other(sent.channel))} disabled={busy || wait > 0} className="font-medium hover:underline disabled:text-white/40 disabled:no-underline" style={wait > 0 ? undefined : { color: ACCENT }}>
-                {sent.channel === 'sms' ? 'Send it by email instead' : 'Send it by text instead'}
+                {sent.channel === 'sms' ? t('signUp.emailInstead') : t('signUp.textInstead')}
               </button>
             )}
           </div>

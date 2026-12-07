@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { GUIDANCE_PLANS } from '../data/guidance'
+import i18n from '../i18n'
 import { api } from '../lib/api'
+import { formatDateTime } from '../lib/format'
 import type { GuidancePlan, GuidanceStatus, GuidanceStep } from '../types'
 import { useLiveData } from './LiveDataContext'
 import { useToast } from './ToastContext'
@@ -46,11 +48,6 @@ function now() {
   return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date())
 }
 
-/** A decision time from the backend, e.g. "22 Oct, 14:05". */
-function formatDecidedAt(iso: string) {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
-}
-
 export function GuidanceReviewProvider({ children }: { children: ReactNode }) {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({})
   const { live } = useLiveData()
@@ -77,7 +74,7 @@ export function GuidanceReviewProvider({ children }: { children: ReactNode }) {
         })
         .catch((error: Error) => {
           forget(planId)
-          notify('Decision not saved', { tone: 'info', description: error.message })
+          notify(i18n.t('ui:toast.decisionNotSaved'), { tone: 'info', description: error.message })
         })
     },
     [live, forget, notify],
@@ -111,7 +108,7 @@ export function GuidanceReviewProvider({ children }: { children: ReactNode }) {
   const resolve = useCallback<GuidanceReviewValue['resolve']>(
     (plan) => {
       const d = decisions[plan.id]
-      if (!d) return { ...plan, edited: plan.edited ?? false, decidedAt: plan.decidedAt ? formatDecidedAt(plan.decidedAt) : undefined }
+      if (!d) return { ...plan, edited: plan.edited ?? false, decidedAt: plan.decidedAt ? formatDateTime(plan.decidedAt) : undefined }
       return {
         ...plan,
         status: d.status,

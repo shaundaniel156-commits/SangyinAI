@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { schoolName } from '../../../data/school'
 import { cn } from '../../../lib/cn'
 
@@ -15,10 +16,11 @@ interface ReportDocumentProps {
  * light palette so dark-mode users still get a legible printout.
  */
 export function ReportDocument({ title, subtitle, period, children }: ReportDocumentProps) {
+  const { t } = useTranslation('staff')
   const generated = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
   return (
     <article
-      aria-label={`${title} preview`}
+      aria-label={t('reports.document.previewLabel', { title })}
       className="report-doc rounded-xl border border-line bg-surface px-5 py-6 text-ink shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:px-8 sm:py-8 print:rounded-none print:border-0 print:p-0 print:shadow-none"
     >
       <style>{PRINT_CSS}</style>
@@ -29,22 +31,21 @@ export function ReportDocument({ title, subtitle, period, children }: ReportDocu
           {subtitle && <p className="mt-0.5 text-sm text-ink-2">{subtitle}</p>}
         </div>
         <dl className="grid shrink-0 grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs sm:text-right">
-          <dt className="text-ink-3">School</dt>
+          <dt className="text-ink-3">{t('common:words.school')}</dt>
           <dd className="text-ink">{schoolName()}</dd>
           {period && (
             <>
-              <dt className="text-ink-3">Assessments</dt>
+              <dt className="text-ink-3">{t('common:words.assessments')}</dt>
               <dd className="text-ink">{period}</dd>
             </>
           )}
-          <dt className="text-ink-3">Generated</dt>
+          <dt className="text-ink-3">{t('reports.document.generated')}</dt>
           <dd className="text-ink">{generated}</dd>
         </dl>
       </header>
       <div className="mt-6 space-y-7">{children}</div>
       <footer className="mt-8 border-t border-line pt-3 text-[11px] leading-relaxed text-ink-3">
-        Prepared with Sangezi Academia from the school’s recorded results. Competency levels: 70% and above is a strength, 50–69% developing,
-        below 50% needs support. Curriculum references use Sangezi Academia’s own-words outline, not official NCDC or Cambridge International text.
+        {t('reports.document.footer')}
       </footer>
     </article>
   )
@@ -81,14 +82,15 @@ export interface DocColumn<T> {
 }
 
 /** Plain, un-paginated table suited to print. */
-export function DocTable<T>({ columns, rows, rowKey, caption, empty = 'No records for the selected filters.' }: {
+export function DocTable<T>({ columns, rows, rowKey, caption, empty }: {
   columns: DocColumn<T>[]
   rows: T[]
   rowKey: (row: T) => string
   caption: string
   empty?: string
 }) {
-  if (!rows.length) return <p className="text-sm text-ink-3">{empty}</p>
+  const { t } = useTranslation('staff')
+  if (!rows.length) return <p className="text-sm text-ink-3">{empty ?? t('reports.document.noRecords')}</p>
   return (
     <div className="overflow-x-auto print:overflow-visible">
       <table className="w-full text-sm">

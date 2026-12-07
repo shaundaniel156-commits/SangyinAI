@@ -1,5 +1,6 @@
 import { FileSpreadsheet, FileText, Printer, SlidersHorizontal, Users } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { DemoNotice } from '../../components/ui/DemoNotice'
@@ -18,10 +19,11 @@ import { ReportFilterPanel } from './reports/ReportFilterPanel'
 import { ReportTypePicker } from './reports/ReportTypePicker'
 import { StudentReport } from './reports/StudentReport'
 import { SubjectPerformanceReport } from './reports/SubjectReport'
-import { REPORT_TITLES, type ReportFilters, type ReportType } from './reports/types'
+import { REPORT_TITLE_KEYS, type ReportFilters, type ReportType } from './reports/types'
 
 export function ReportsPage() {
   const { role } = useSession()
+  const { t } = useTranslation('staff')
   const { notify } = useToast()
   const classes = classesInScope(role)
   // The report preview on screen, read for the CSV export.
@@ -47,21 +49,21 @@ export function ReportsPage() {
 
   const period =
     filters.from || filters.to
-      ? `${filters.from ? formatDate(filters.from) : 'Start'} – ${filters.to ? formatDate(filters.to) : 'Latest'}`
+      ? `${filters.from ? formatDate(filters.from) : t('reports.periodStart')} – ${filters.to ? formatDate(filters.to) : t('reports.periodLatest')}`
       : undefined
 
   // PDF: the browser's print window makes the file when "Save as PDF" is chosen as the printer.
   const exportPdf = () => {
-    notify('Choose “Save as PDF” as the printer', { tone: 'info', description: 'The print window is opening. Pick “Save as PDF” (or “Microsoft Print to PDF”) to make a PDF file.' })
+    notify(t('reports.toast.pdfTitle'), { tone: 'info', description: t('reports.toast.pdfDescription') })
     window.setTimeout(() => window.print(), 300)
   }
   // CSV: the headings, figures and tables of the report on screen, as a file Excel or Google Sheets opens.
   const exportCsv = () => {
-    const rows = reportRows(preview.current?.querySelector('article') ?? null)
-    if (!rows.length) return notify('Nothing to export yet', { tone: 'info' })
+    const rows = reportRows(preview.current?.querySelector('article') ?? null, t('reports.chartNotIncluded'))
+    if (!rows.length) return notify(t('reports.toast.nothingToExport'), { tone: 'info' })
     const filename = `sangezi-${type}-report-${new Date().toISOString().slice(0, 10)}.csv`
     downloadCsv(filename, rows)
-    notify('CSV downloaded', { description: `${filename} — open it in Excel or Google Sheets. Charts are not included.` })
+    notify(t('reports.toast.csvDownloaded'), { description: t('reports.toast.csvDescription', { filename }) })
   }
 
   const subtitle =
@@ -70,19 +72,19 @@ export function ReportsPage() {
       : type === 'class'
         ? selectedClass?.name
         : type === 'competency'
-          ? selectedClass?.name ?? (role === 'admin' ? 'All classes' : 'Your classes')
+          ? selectedClass?.name ?? (role === 'admin' ? t('shared.allClasses') : t('shared.yourClasses'))
           : role === 'admin'
-            ? 'All classes'
-            : 'Your classes'
+            ? t('shared.allClasses')
+            : t('shared.yourClasses')
 
   const renderBody = () => {
-    if (!classes.length) return <EmptyState icon={Users} title="No classes in your scope" />
+    if (!classes.length) return <EmptyState icon={Users} title={t('reports.noClasses')} />
     switch (type) {
       case 'student':
         return selectedStudent && selectedClass ? (
           <StudentReport student={selectedStudent} cls={selectedClass} filters={effective} />
         ) : (
-          <EmptyState icon={Users} title="No students in this class" />
+          <EmptyState icon={Users} title={t('reports.noStudentsInClass')} />
         )
       case 'class':
         return selectedClass ? <ClassReport cls={selectedClass} filters={effective} /> : null
@@ -97,35 +99,33 @@ export function ReportsPage() {
     <>
       <div className="no-print">
         <PageHeader
-          title="Reports"
-          description="Build a student, class, subject or competency report and preview it before printing or exporting."
+          title={t('common:words.reports')}
+          description={t('reports.description')}
           actions={
             <>
               <Button variant="secondary" icon={<FileText className="size-4" aria-hidden />} onClick={exportPdf}>
-                Export PDF
+                {t('reports.exportPdf')}
               </Button>
               <Button variant="secondary" icon={<FileSpreadsheet className="size-4" aria-hidden />} onClick={exportCsv}>
-                Export CSV/Excel
+                {t('reports.exportCsv')}
               </Button>
               <Button icon={<Printer className="size-4" aria-hidden />} onClick={() => window.print()}>
-                Print
+                {t('common:actions.print')}
               </Button>
             </>
           }
         />
         <DemoNotice className="mb-6">
-          Reports are made in the browser from your school’s recorded results. Export PDF and Print open your browser’s print window
-          (choose “Save as PDF” for a file); Export CSV/Excel downloads the report’s figures and tables. Use the date range to limit a
-          report to one term’s assessments.
+          {t('reports.notice')}
         </DemoNotice>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] print:block">
         <Card className="no-print h-fit">
-          <CardHeader icon={<SlidersHorizontal className="size-5" aria-hidden />} title="Report settings" />
+          <CardHeader icon={<SlidersHorizontal className="size-5" aria-hidden />} title={t('reports.settings')} />
           <CardBody className="space-y-6">
             <div>
-              <h3 className="mb-2 text-sm font-medium text-ink">Report type</h3>
+              <h3 className="mb-2 text-sm font-medium text-ink">{t('reports.reportType')}</h3>
               <ReportTypePicker value={type} onChange={setType} />
             </div>
             <ReportFilterPanel
@@ -139,8 +139,8 @@ export function ReportsPage() {
         </Card>
 
         <div className="min-w-0" ref={preview}>
-          <p className="no-print mb-2 text-xs font-medium uppercase tracking-wide text-ink-3">Preview</p>
-          <ReportDocument title={REPORT_TITLES[type]} subtitle={subtitle} period={period}>
+          <p className="no-print mb-2 text-xs font-medium uppercase tracking-wide text-ink-3">{t('reports.preview')}</p>
+          <ReportDocument title={t(REPORT_TITLE_KEYS[type])} subtitle={subtitle} period={period}>
             {renderBody()}
           </ReportDocument>
         </div>
@@ -153,7 +153,7 @@ export function ReportsPage() {
  * The report on screen as rows of text for a CSV file: its heading and details, then each part in order — a line of
  * text, a block of figures (label, value) or a section with its table or bar list. Charts have no rows.
  */
-function reportRows(doc: Element | null): string[][] {
+function reportRows(doc: Element | null, chartNote: string): string[][] {
   if (!doc) return []
   // Text as it reads on screen; a line break inside a cell (a sub-label) becomes " · ".
   const text = (el: Element | Node | null | undefined) => ((el as HTMLElement | null)?.innerText ?? el?.textContent ?? '').replace(/\s*\n+\s*/g, ' · ').replace(/\s+/g, ' ').trim()
@@ -177,7 +177,7 @@ function reportRows(doc: Element | null): string[][] {
       }
       const note = body.length ? null : part.querySelector(':scope > div > p')
       if (note) body.push([text(note)])
-      rows.push([], [text(part.querySelector('h3'))], ...(body.length ? body : [['(chart — not included)']]))
+      rows.push([], [text(part.querySelector('h3'))], ...(body.length ? body : [[chartNote]]))
     }
   }
   return rows

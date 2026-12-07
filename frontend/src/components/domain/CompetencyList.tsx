@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { CompetencyScore } from '../../types'
 import { ProgressBar, toneForScore } from '../ui/ProgressBar'
 import { LevelBadge } from '../ui/StatusBadge'
@@ -11,6 +12,7 @@ interface CompetencyListProps {
 
 /** Competency rows with a mastery bar and a level badge (colour + icon + text). */
 export function CompetencyList({ competencies, friendly = false, showScore = true }: CompetencyListProps) {
+  const { t } = useTranslation('domain')
   return (
     <ul className="space-y-4">
       {competencies.map((c) => (
@@ -25,7 +27,7 @@ export function CompetencyList({ competencies, friendly = false, showScore = tru
               <LevelBadge level={c.level} friendly={friendly} />
             </div>
           </div>
-          <ProgressBar value={c.score} tone={toneForScore(c.score)} size="sm" srLabel={`${c.name} mastery`} />
+          <ProgressBar value={c.score} tone={toneForScore(c.score)} size="sm" srLabel={t('competency.masteryOf', { name: c.name })} />
         </li>
       ))}
     </ul>

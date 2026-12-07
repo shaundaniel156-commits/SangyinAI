@@ -1,0 +1,97 @@
+{
+  "notifications": {
+    "title": "Obubaka",
+    "descriptionSimple": "Ebipya ebikwata ku kuyiga, ebyava mu bigezo n’okwegezaamu.",
+    "descriptionStaff": "Ebyava mu bigezo, okulungamya kwa AI okwetegese okwekenneenyezebwa, abayizi abeetaaga okuyambibwa n’ebirala ebipya.",
+    "markAllRead": "Bwonna bulage nga busomeddwa",
+    "filterLabel": "Sunsula obubaka",
+    "tabs": {
+      "all": "Bwonna",
+      "unread": "Obutannasomebwa"
+    },
+    "kinds": {
+      "assessment_results": "Ebyava mu bigezo",
+      "guidance_review": "Okulungamya kwa AI",
+      "student_attention": "Abeetaaga okuyambibwa",
+      "parent_communication": "Okuwuliziganya n’abazadde",
+      "practice_update": "Okwegezaamu",
+      "system": "Sisitemu"
+    },
+    "emptyUnreadTitle": "Obubaka bwonna obusomye",
+    "emptyTitle": "Tewali bubaka",
+    "emptyUnreadDescription": "Tewali bubaka butannasomebwa.",
+    "emptyDescription": "Obubaka obupya bujja kulabikira wano.",
+    "showAll": "Laga obubaka bwonna"
+  },
+  "askAi": {
+    "title": "Buuza Sangezi Academia",
+    "description": {
+      "teacher": "Buuza ekintu kyonna ku kusomesa, ku bayizi bo oba ku pulogulaamu — okunnyonnyola omutwe gw’essomo, okuteekateeka essomo, okuwandiika ebibuuzo oba obubaka eri abazadde.",
+      "admin": "Buuza ekintu kyonna ku kuddukanya essomero mu Sangezi Academia, okuyamba abasomesa bo, oba okusomesa n’okuyiga.",
+      "student": "Omuyambi wo mu kusoma. Buuza ku kintu kyonna ky’oyiga: annyonnyola mutendera ku mutendera era akuyamba okukyezuulira wekka.",
+      "parent": "Buuza engeri gy’oyinza okuyambamu omwana wo okuyiga ng’ali awaka: omutwe gw’essomo kye gutegeeza, by’alina okwegezaamu, n’engeri y’okumuzzaamu amaanyi."
+    },
+    "suggestions": {
+      "teacher": [
+        "Nnyonnyola okugabanya okuwanvu (long division) eri ekibiina kya Primary 4 mu mitendera emyangu, n’ebyokulabirako bibiri.",
+        "Teekateeka essomo lya ddakiika 40 ku photosynthesis erya Senior 2, nga ku nkomerero kuliko akagezo akampi.",
+        "Wandiika obubaka obumpi eri abazadde obukwata ku muyizi asigadde emabega mu kusoma, n’engeri gye bayinza okumuyambamu awaka.",
+        "Mpa ebibuuzo bitaano eby’okubala ebiri mu bigambo ebikwata ku ssente mu silingi ebya Primary 6, n’eby’okuddamu byabyo.",
+        "Nkozesa ntya Kenneenya ebyava mu bigezo ebikulu wamu ne Okukola ebigezo ne AI?"
+      ],
+      "admin": [
+        "Nnyongerako ntya omusomesa omupya ne mmuwa ekibiina?",
+        "Kiki kye nsaanidde okutunuulira buli wiiki okulaba ebibiina ebyetaaga okuyambibwa?",
+        "Wandiika obubaka obumpi eri abazadde obunnyonnyola engeri y’okukozesaamu Sangezi Academia okugoberera enkulaakulana y’omwana waabwe.",
+        "Abasomesa bayinza batya okukozesa Kenneenya ebyava mu bigezo ebikulu ne Okulungamya kwa AI oluvannyuma lw’ebigezo ebikulu eby’enkomerero y’olusoma?",
+        "Mpa enteekateeka ennyangu ey’ekibiina ekisigadde emabega mu kusoma."
+      ],
+      "student": [
+        "Nnyonnyola fractions ng’okozesa ekyokulabirako.",
+        "Sitegeera ratio. Osobola okundaga mutendera ku mutendera?",
+        "Mpa ebibuuzo bisatu eby’okwegezaamu ku ebyo ebinzibuwalira, kimu ku kimu.",
+        "Mpandiika ntya composition ennungi?",
+        "Nnyamba okukola enteekateeka y’okwetegekera ebigezo byange ebikulu."
+      ],
+      "parent": [
+        "Kiki kye nnyinza okukola awaka mu ddakiika 10 buli lunaku okuyamba omwana wange mu kubala?",
+        "Omwana wange agamba nti tayagala kusoma bitabo. Nnyinza kumuyamba ntya?",
+        "Nnyonnyola mu bigambo ebyangu omwana wange by’ayiga kati.",
+        "Kiki kye nsaanidde okubuuza omusomesa mu lukiiko lw’abazadde oluddako?",
+        "Nnyamba ntya omwana wange ng’alemereddwa ku homework, nga sigimukoledde?"
+      ]
+    },
+    "newChat": "Emboozi empya",
+    "recentChats": "Emboozi ezaakabaawo",
+    "savedHere": "Emboozi zo ziterekebwa wano, osobole okuziddamu.",
+    "signInToKeep": "Yingira okusobola okutereka emboozi zo.",
+    "opening": "Eggulwawo…",
+    "deleteChat": "Siimuula {{title}}",
+    "confirmDelete": "Osiimuule “{{title}}”?",
+    "couldNotOpen": "Emboozi eyo tesobodde kuggulwawo",
+    "notDeleted": "Tesiimuuddwa",
+    "untitled": "Emboozi",
+    "tryAsking": "Gezaako okubuuza",
+    "placeholder": "Buuza Sangezi Academia ekintu kyonna… (Enter okuweereza, Shift+Enter okutandika olunyiriri olupya)",
+    "disclaimer": {
+      "student": "AI esobola okukola ensobi. Ekintu bwe kitalabika nga kituufu, buuza omusomesa wo.",
+      "parent": "AI esobola okukola ensobi. Ku kintu kyonna ekikulu, kakasa n’omusomesa w’omwana wo.",
+      "staff": "AI esobola okukola ensobi — kebera ekintu kyonna ky’onookozesa n’abayizi."
+    },
+    "savedToAccount": "Emboozi zo ziterekebwa ku akawunti yo.",
+    "keptInBrowser": "Emboozi eno ekuumibwa mu bulawuza eno yokka."
+  },
+  "chat": {
+    "thinking": "Erowooza",
+    "working": "AI ekola…",
+    "placeholder": "Buuza Sangezi Academia ekintu kyonna…",
+    "messageLabel": "Obubaka bwo eri AI",
+    "askMeAnything": "Mbuuza ekintu kyonna",
+    "cardDisclaimer": "AI esobola okukola ensobi. Kebera ekintu kyonna ky’onookozesa n’abayizi.",
+    "serverReplied": "Seeva ezzeemu {{status}}. Ddamu ogezeeko.",
+    "noAnswer": "AI teddizzaamu. Ddamu ogezeeko.",
+    "unreachable": "Sisobola kutuuka ku seeva ya Sangezi Academia. Kebera omutimbagano gwo oddemu ogezeeko.",
+    "answersIn": "AI ejja kuddamu mu {{language}}.",
+    "changeLanguage": "Kyusa mu Ntegeka"
+  }
+}

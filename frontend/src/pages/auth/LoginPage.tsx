@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, BookOpen, Building2, Globe2, Landmark, School } from 'lucide-react'
 import { useId, useState, type FormEvent, type InputHTMLAttributes } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { RevealButton, TextField } from '../../components/ui/Field'
@@ -12,12 +13,6 @@ import { cn } from '../../lib/cn'
 import { ACCENT, AuthCanvas, AuthHeader, LOGO_BLUE, PhotoBackdrop } from './AuthChrome'
 import { SignUpSection } from './SignUpSection'
 
-/** "Primary 1 to Primary 7" */
-const levelSpan = (s: SchoolSetup) => {
-  const l = classLevels(s.type, s.framework)
-  return `${l[0]} to ${l.at(-1)}`
-}
-
 /**
  * Standalone sign-in page, reached from the landing page at /. One form for every kind of account: the server knows
  * who is signing in. Below it, an administrator setting up a brand-new school can choose its type and curriculum;
@@ -27,6 +22,7 @@ const levelSpan = (s: SchoolSetup) => {
 export function LoginPage() {
   const { signIn } = useSession()
   const navigate = useNavigate()
+  const { t } = useTranslation('auth')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(true)
@@ -39,7 +35,7 @@ export function LoginPage() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    if (!email.trim() || !password) return setError('Enter your email and password.')
+    if (!email.trim() || !password) return setError(t('login.enterBoth'))
     setBusy(true)
     // The new-school choice goes along only when it is open and complete.
     const school = newSchool && setup.type && setup.framework ? { type: setup.type, framework: setup.framework } : null
@@ -57,7 +53,7 @@ export function LoginPage() {
       <AuthHeader>
         <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
           <ArrowLeft className="size-4" aria-hidden />
-          Back to home
+          {t('header.backHome')}
         </Link>
       </AuthHeader>
 
@@ -70,13 +66,13 @@ export function LoginPage() {
             aria-hidden
           />
           <div className="relative rounded-2xl border border-white/10 bg-[#070b14]/85 p-6 shadow-2xl backdrop-blur transition duration-300 group-hover:border-[#5b93e6]/60 group-hover:shadow-[0_0_40px_rgba(91,147,230,0.35)] motion-safe:group-hover:-translate-y-1 sm:p-8">
-          <h1 className="text-2xl font-semibold tracking-tight">Sign in to Sangezi Academia</h1>
-          <p className="mt-1.5 text-sm text-white/60">Teachers, administrators, parents and students all sign in here. What you see depends on your account.</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('login.title')}</h1>
+          <p className="mt-1.5 text-sm text-white/60">{t('login.subtitle')}</p>
 
           {/* noValidate: the fields are marked required for password managers and screen readers, and the message below (not the browser's own bubble) says what is wrong. */}
           <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
             <DarkField
-              label="Email"
+              label={t('common:words.email')}
               name="email"
               type="email"
               required
@@ -86,7 +82,7 @@ export function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
             <DarkField
-              label="Password"
+              label={t('common:words.password')}
               name="password"
               type="password"
               required
@@ -103,10 +99,10 @@ export function LoginPage() {
                   onChange={(e) => setRemember(e.target.checked)}
                   className="size-4 rounded accent-[#5b93e6]"
                 />
-                Remember me
+                {t('login.remember')}
               </label>
               <button type="button" onClick={() => setForgotOpen(true)} className="text-sm font-medium hover:underline" style={{ color: ACCENT }}>
-                Forgot password?
+                {t('login.forgot')}
               </button>
             </div>
             {error && (
@@ -120,7 +116,7 @@ export function LoginPage() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
               style={{ backgroundColor: LOGO_BLUE }}
             >
-              {busy ? 'Signing in…' : 'Sign in'}
+              {busy ? t('login.signingIn') : t('common:actions.signIn')}
               <ArrowRight className="size-4" aria-hidden />
             </button>
           </form>
@@ -130,11 +126,11 @@ export function LoginPage() {
 
           {/* Apart from that, there is no sign-up: every account is made by the school. */}
           <p className="mt-5 text-xs text-white/50">
-            Accounts are created by your school: the administrator adds teachers, and the administrator or a teacher adds students and parents. Ask your school for your sign-in details.
+            {t('accountsNote')}
           </p>
           <div className="mt-4 border-t border-white/10 pt-4">
             <button type="button" onClick={() => setNewSchool((v) => !v)} aria-expanded={newSchool} className="text-sm font-medium hover:underline" style={{ color: ACCENT }}>
-              {newSchool ? 'Hide school type and curriculum' : 'Given an administrator account for a new school? Set its type and curriculum'}
+              {newSchool ? t('login.newSchoolHide') : t('login.newSchoolShow')}
             </button>
             {newSchool && <NewSchoolSetup value={setup} onChange={setSetup} />}
           </div>
@@ -149,39 +145,40 @@ export function LoginPage() {
 
 /** For a brand-new school's first administrator sign-in only: the school's type and curriculum, sent with the sign-in. */
 function NewSchoolSetup({ value, onChange }: { value: Partial<SchoolSetup>; onChange: (v: Partial<SchoolSetup>) => void }) {
+  const { t } = useTranslation('auth')
   const { type, framework } = value
+  // The first and last class names of the chosen kind of school: "Primary 1" and "Primary 7"
+  const levels = type && framework ? classLevels(type, framework) : []
   return (
     <div className="mt-4 rounded-lg border border-white/10 bg-white/3 p-4">
       <p className="text-sm text-white/70">
-        This counts only the first time an administrator signs in to a school that has no classes yet: it sets the type of school and
-        curriculum, which decide the class names offered. For every other sign-in it changes nothing. Later, change them in Settings or
-        Manual feed.
+        {t('newSchool.intro')}
       </p>
       <ChoiceGroup
-        legend="Type of school"
+        legend={t('newSchool.typeLegend')}
         value={type ?? null}
-        onChange={(t) => onChange({ ...value, type: t })}
+        onChange={(v) => onChange({ ...value, type: v })}
         options={[
-          { value: 'primary', icon: School, label: 'Primary school', detail: framework === 'cambridge' ? 'Grade 1 to 6' : 'Primary 1 to 7' },
-          { value: 'secondary', icon: Building2, label: 'Secondary school', detail: framework === 'cambridge' ? 'Grade 7 to 12' : 'Senior 1 to 6' },
+          { value: 'primary', icon: School, label: t('newSchool.primary'), detail: framework === 'cambridge' ? t('newSchool.primaryCambridge') : t('newSchool.primaryUganda') },
+          { value: 'secondary', icon: Building2, label: t('newSchool.secondary'), detail: framework === 'cambridge' ? t('newSchool.secondaryCambridge') : t('newSchool.secondaryUganda') },
         ]}
       />
       <ChoiceGroup
-        legend="Curriculum"
+        legend={t('newSchool.curriculumLegend')}
         value={framework ?? null}
         onChange={(f) => onChange({ ...value, framework: f })}
         options={[
-          { value: 'uganda', icon: Landmark, label: 'National', detail: 'Uganda national curriculum' },
+          { value: 'uganda', icon: Landmark, label: t('newSchool.national'), detail: t('newSchool.nationalDetail') },
           { value: 'cambridge', icon: Globe2, label: 'Cambridge', detail: type === 'secondary' ? 'Cambridge Secondary' : 'Cambridge Primary' },
         ]}
       />
       {type && framework ? (
         <p className="mt-5 flex items-start gap-2 text-sm text-white/70">
           <BookOpen className="mt-0.5 size-4 shrink-0" style={{ color: ACCENT }} aria-hidden />
-          Classes: {levelSpan({ type, framework })}. Sent with your sign-in.
+          {t('newSchool.classes', { first: levels[0], last: levels.at(-1) })}
         </p>
       ) : (
-        <p className="mt-5 text-xs text-white/50">Choose both, or simply sign in without them.</p>
+        <p className="mt-5 text-xs text-white/50">{t('newSchool.chooseBoth')}</p>
       )}
     </div>
   )
@@ -224,6 +221,7 @@ function ChoiceGroup<T extends string>({ legend, value, onChange, options }: {
 
 /** Asks the server to email a reset link (valid 30 minutes). The reply is the same whether or not the email has an account. */
 function ForgotPasswordModal({ initialEmail, onClose }: { initialEmail: string; onClose: () => void }) {
+  const { t } = useTranslation('auth')
   const [address, setAddress] = useState(initialEmail.includes('@') ? initialEmail : '')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<string | null>(null)
@@ -231,13 +229,13 @@ function ForgotPasswordModal({ initialEmail, onClose }: { initialEmail: string; 
 
   const send = async () => {
     setError(null)
-    if (!address.includes('@')) return setError('Enter the email linked to your account.')
+    if (!address.includes('@')) return setError(t('forgot.enterEmail'))
     setBusy(true)
     try {
       const res = await api<{ message: string }>('/auth/forgot-password', { method: 'POST', body: { email: address.trim() } })
       setDone(res.message)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not reach the server. Check your connection and try again.')
+      setError(e instanceof ApiError ? e.message : t('errors.unreachable'))
     } finally {
       setBusy(false)
     }
@@ -247,28 +245,28 @@ function ForgotPasswordModal({ initialEmail, onClose }: { initialEmail: string; 
     <Modal
       open
       onClose={onClose}
-      title="Reset your password"
-      description={done ? undefined : 'Enter the email linked to your account and we will email you a reset link.'}
+      title={t('forgot.title')}
+      description={done ? undefined : t('forgot.description')}
       footer={
         done ? (
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={onClose}>{t('common:actions.done')}</Button>
         ) : (
           <>
             <Button variant="secondary" onClick={onClose}>
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button onClick={send} disabled={busy}>
-              {busy ? 'Sending…' : 'Send reset link'}
+              {busy ? t('common:state.sending') : t('forgot.send')}
             </Button>
           </>
         )
       }
     >
       {done ? (
-        <p className="text-sm text-ink-2">{done} Check your spam folder if it doesn&apos;t arrive in a few minutes.</p>
+        <p className="text-sm text-ink-2">{done} {t('forgot.checkSpam')}</p>
       ) : (
         <>
-          <TextField label="Email" name="email" type="email" required autoComplete="email" value={address} onChange={(e) => setAddress(e.target.value)} />
+          <TextField label={t('common:words.email')} name="email" type="email" required autoComplete="email" value={address} onChange={(e) => setAddress(e.target.value)} />
           {error && (
             <p role="alert" className="mt-3 text-sm text-red-600">
               {error}

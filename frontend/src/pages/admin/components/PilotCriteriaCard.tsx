@@ -1,4 +1,5 @@
 import { CheckCircle2, CircleAlert, Clock } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Card, CardHeader } from '../../../components/ui/Card'
 import { ProgressBar } from '../../../components/ui/ProgressBar'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
@@ -6,9 +7,10 @@ import { PILOT_CRITERIA } from '../../../data/performance'
 
 /** Pilot-term success criteria and how the school is tracking against each. */
 export function PilotCriteriaCard() {
+  const { t } = useTranslation('admin')
   return (
     <Card>
-      <CardHeader title="Pilot success criteria" description="Targets for the pilot term and progress so far" />
+      <CardHeader title={t('pilot.title')} description={t('pilot.description')} />
       <ul className="divide-y divide-line">
         {PILOT_CRITERIA.map((c) => {
           const met = c.value !== undefined && c.goal !== undefined && c.value >= c.goal
@@ -23,7 +25,7 @@ export function PilotCriteriaCard() {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
                     <StatusBadge tone={met ? 'good' : 'warn'} icon={met ? CheckCircle2 : CircleAlert}>
-                      {met ? 'On target' : 'Below target'}
+                      {met ? t('pilot.onTarget') : t('pilot.belowTarget')}
                     </StatusBadge>
                     <span className="tabular font-medium text-ink">{c.value}%</span>
                   </div>

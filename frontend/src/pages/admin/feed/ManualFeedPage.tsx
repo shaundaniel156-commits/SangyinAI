@@ -1,5 +1,6 @@
 import { BookOpen, FileText, Library, Trash2, Users } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '../../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../../components/ui/Card'
@@ -25,20 +26,21 @@ type TabId = 'curriculum' | 'references' | 'questions' | 'people' | 'students'
  * secondary schools and for universities (programmes → years → course units).
  */
 export function ManualFeedPage() {
+  const { t } = useTranslation('admin')
   const { role } = useSession()
   const { live, refresh } = useLiveData()
   const [params, setParams] = useSearchParams()
   const [kinds, setKinds] = useState<Partial<Record<FeedKindKey, FeedKindInfo>>>({})
   const isAdmin = role === 'admin'
   const tabs: { id: TabId; label: string }[] = [
-    ...(isAdmin ? [{ id: 'curriculum' as const, label: 'Curriculum and courses' }] : []),
-    { id: 'references', label: 'Reference material' },
-    { id: 'questions', label: 'Question bank' },
+    ...(isAdmin ? [{ id: 'curriculum' as const, label: t('feed.tabs.curriculum') }] : []),
+    { id: 'references', label: t('feed.tabs.references') },
+    { id: 'questions', label: t('feed.tabs.questions') },
     // Admins add staff and classes, and students (with their parents) in any class; teachers add the students in their own classes.
-    { id: 'people' as const, label: isAdmin ? 'Staff and classes' : 'Students and parents' },
-    ...(isAdmin ? [{ id: 'students' as const, label: 'Students and parents' }] : []),
+    { id: 'people' as const, label: isAdmin ? t('feed.tabs.staff') : t('feed.tabs.students') },
+    ...(isAdmin ? [{ id: 'students' as const, label: t('feed.tabs.students') }] : []),
   ]
-  const tab = (tabs.find((t) => t.id === params.get('tab'))?.id ?? tabs[0]!.id) as TabId
+  const tab = (tabs.find((x) => x.id === params.get('tab'))?.id ?? tabs[0]!.id) as TabId
 
   // Other pages show this data too; reload it once when leaving the page if anything changed.
   const changed = useRef(false)
@@ -53,14 +55,14 @@ export function ManualFeedPage() {
   return (
     <>
       <PageHeader
-        title="Manual feed"
-        description="Add your institution's own data by hand or from a spreadsheet: curriculum and courses, reference material for the AI, reviewed questions, and people and classes. For primary, secondary and university."
+        title={t('feed.title')}
+        description={t('feed.description')}
       />
       {!live ? (
-        <DemoNotice>Offline — sign in while connected to the server to add data.</DemoNotice>
+        <DemoNotice>{t('feed.offline')}</DemoNotice>
       ) : (
         <>
-          <Tabs tabs={tabs} value={tab} onChange={(id) => setParams({ tab: id }, { replace: true })} label="Manual feed sections" className="mb-6" />
+          <Tabs tabs={tabs} value={tab} onChange={(id) => setParams({ tab: id }, { replace: true })} label={t('feed.tabsLabel')} className="mb-6" />
           {tab === 'curriculum' && kinds.curriculum && <CurriculumTab kind={kinds.curriculum} onChanged={markChanged} />}
           {tab === 'references' && <ReferencesTab onChanged={markChanged} />}
           {tab === 'questions' && kinds.questions && <QuestionsTab kind={kinds.questions} onChanged={markChanged} canDeleteAll={isAdmin} />}
@@ -74,6 +76,7 @@ export function ManualFeedPage() {
 
 /** A form and a spreadsheet upload for one kind of data, side by side. */
 function AddPanels({ kind, onSaved, formTitle }: { kind: FeedKindInfo; onSaved: () => void; formTitle: string }) {
+  const { t } = useTranslation('admin')
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
       <Card>
@@ -83,7 +86,7 @@ function AddPanels({ kind, onSaved, formTitle }: { kind: FeedKindInfo; onSaved: 
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="Add many from a spreadsheet" description="CSV or Excel (.xlsx), one row per item." />
+        <CardHeader title={t('feed.bulkTitle')} description={t('feed.bulkDescription')} />
         <CardBody>
           <BulkUpload kind={kind} onSaved={onSaved} />
         </CardBody>
@@ -103,6 +106,7 @@ interface OwnLevel {
 }
 
 function CurriculumTab({ kind, onChanged }: { kind: FeedKindInfo; onChanged: () => void }) {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   const [levels, setLevels] = useState<OwnLevel[] | null>(null)
   const load = useCallback(() => { api<OwnLevel[]>('/feed/curriculum').then(setLevels).catch(() => setLevels([])) }, [])
@@ -110,30 +114,30 @@ function CurriculumTab({ kind, onChanged }: { kind: FeedKindInfo; onChanged: () 
   const saved = () => { onChanged(); load() }
 
   const remove = async (what: 'levels' | 'subjects', id: string, label: string) => {
-    if (!window.confirm(`Delete ${label} and everything under it (topics, outcomes and objectives)?`)) return
+    if (!window.confirm(t('feed.curriculum.confirmDelete', { label }))) return
     try {
       await api(`/feed/curriculum/${what}/${id}`, { method: 'DELETE' })
-      notify(`${label} deleted`, { tone: 'info' })
+      notify(t('feed.curriculum.deleted', { label }), { tone: 'info' })
       saved()
     } catch (error) {
-      notify('Not deleted', { tone: 'info', description: (error as Error).message })
+      notify(t('feed.notDeleted'), { tone: 'info', description: (error as Error).message })
     }
   }
 
   return (
     <div className="space-y-6">
-      <AddPanels kind={kind} onSaved={saved} formTitle="Add a topic or learning outcome" />
+      <AddPanels kind={kind} onSaved={saved} formTitle={t('feed.curriculum.formTitle')} />
       <Card>
         <CardHeader
           icon={<Library className="size-5" aria-hidden />}
-          title="Your institution's curriculum"
-          description="Programmes, years or levels and their subjects or course units. Open the Curriculum page to see topics and outcomes."
+          title={t('feed.curriculum.title')}
+          description={t('feed.curriculum.description')}
         />
         <CardBody>
           {levels === null ? (
-            <p className="text-sm text-ink-3">Loading…</p>
+            <p className="text-sm text-ink-3">{t('common:state.loading')}</p>
           ) : levels.length === 0 ? (
-            <p className="text-sm text-ink-3">Nothing added yet. Add a row above, or upload the template.</p>
+            <p className="text-sm text-ink-3">{t('feed.curriculum.empty')}</p>
           ) : (
             <ul className="space-y-4">
               {levels.map((l) => (
@@ -142,10 +146,10 @@ function CurriculumTab({ kind, onChanged }: { kind: FeedKindInfo; onChanged: () 
                     <div>
                       <p className="font-medium text-ink">{l.name}</p>
                       <p className="text-sm text-ink-3">
-                        {l.programme ? `${l.programme.name}${l.programme.award ? ` · ${l.programme.award}` : ''} · ${l.programme.years} years` : 'Own curriculum level'} · {l.classes} class{l.classes === 1 ? '' : 'es'} linked
+                        {l.programme ? `${l.programme.name}${l.programme.award ? ` · ${l.programme.award}` : ''} · ${t('feed.curriculum.years', { count: l.programme.years })}` : t('feed.curriculum.ownLevel')} · {t('feed.curriculum.classesLinked', { count: l.classes })}
                       </p>
                     </div>
-                    <button type="button" onClick={() => void remove('levels', l.id, l.name)} className="rounded p-1 text-ink-3 hover:bg-surface-3 hover:text-bad-ink" aria-label={`Delete ${l.name}`}>
+                    <button type="button" onClick={() => void remove('levels', l.id, l.name)} className="rounded p-1 text-ink-3 hover:bg-surface-3 hover:text-bad-ink" aria-label={t('feed.deleteName', { name: l.name })}>
                       <Trash2 className="size-4" aria-hidden />
                     </button>
                   </div>
@@ -157,8 +161,8 @@ function CurriculumTab({ kind, onChanged }: { kind: FeedKindInfo; onChanged: () 
                           {s.name}
                         </span>
                         <span className="flex items-center gap-3 text-xs text-ink-3">
-                          {[s.term, s.creditUnits !== null ? `${s.creditUnits} CU` : null, `${s.topics} topic${s.topics === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}
-                          <button type="button" onClick={() => void remove('subjects', s.id, s.name)} className="rounded p-1 hover:bg-surface-3 hover:text-bad-ink" aria-label={`Delete ${s.name}`}>
+                          {[s.term, s.creditUnits !== null ? t('feed.curriculum.creditUnits', { units: s.creditUnits }) : null, t('feed.curriculum.topics', { count: s.topics })].filter(Boolean).join(' · ')}
+                          <button type="button" onClick={() => void remove('subjects', s.id, s.name)} className="rounded p-1 hover:bg-surface-3 hover:text-bad-ink" aria-label={t('feed.deleteName', { name: s.name })}>
                             <Trash2 className="size-4" aria-hidden />
                           </button>
                         </span>
@@ -170,7 +174,7 @@ function CurriculumTab({ kind, onChanged }: { kind: FeedKindInfo; onChanged: () 
             </ul>
           )}
           <Link to="/curriculum" className="mt-4 inline-block text-sm font-medium text-brand-ink hover:underline">
-            Open the Curriculum page →
+            {t('feed.curriculum.openCurriculum')}
           </Link>
         </CardBody>
       </Card>
@@ -192,16 +196,18 @@ interface ReferenceDoc {
   createdAt: string
 }
 
+// `label` is a translation key (admin namespace), translated where it is drawn.
 const REFERENCE_KINDS = [
-  { value: 'notes', label: 'Notes' },
-  { value: 'scheme_of_work', label: 'Scheme of work' },
-  { value: 'lesson_plan', label: 'Lesson plan' },
-  { value: 'course_outline', label: 'Course outline' },
-  { value: 'past_paper', label: 'Past paper (your own)' },
-  { value: 'other', label: 'Other' },
+  { value: 'notes', label: 'feed.references.kinds.notes' },
+  { value: 'scheme_of_work', label: 'feed.references.kinds.scheme_of_work' },
+  { value: 'lesson_plan', label: 'feed.references.kinds.lesson_plan' },
+  { value: 'course_outline', label: 'feed.references.kinds.course_outline' },
+  { value: 'past_paper', label: 'feed.references.kinds.past_paper' },
+  { value: 'other', label: 'feed.references.kinds.other' },
 ]
 
 function ReferencesTab({ onChanged }: { onChanged: () => void }) {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   const [docs, setDocs] = useState<ReferenceDoc[] | null>(null)
   const [mode, setMode] = useState<'file' | 'text'>('file')
@@ -214,12 +220,12 @@ function ReferencesTab({ onChanged }: { onChanged: () => void }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!rights) return notify('Please confirm the rights first', { tone: 'info' })
+    if (!rights) return notify(t('feed.references.confirmRights'), { tone: 'info' })
     setBusy(true)
     try {
       let added: { title: string; passages: number }
       if (mode === 'file') {
-        if (!file) return notify('Choose a file first', { tone: 'info' })
+        if (!file) return notify(t('feed.references.chooseFile'), { tone: 'info' })
         const data = new FormData()
         for (const [k, v] of Object.entries(form)) if (k !== 'text' && v) data.append(k, v)
         data.append('rightsConfirmed', 'true')
@@ -228,26 +234,26 @@ function ReferencesTab({ onChanged }: { onChanged: () => void }) {
       } else {
         added = await api('/feed/references', { body: { title: form.title, kind: form.kind, subject: form.subject || undefined, level: form.level || undefined, text: form.text, rightsConfirmed: true } })
       }
-      notify('Reference material added', { description: `“${added.title}” — ${added.passages} passage${added.passages === 1 ? '' : 's'} the AI can draw on.` })
+      notify(t('feed.references.added'), { description: t('feed.references.addedDescription', { title: added.title, count: added.passages }) })
       setFile(null)
       setForm({ title: '', kind: form.kind, subject: form.subject, level: form.level, text: '' })
       setRights(false)
       onChanged()
       load()
     } catch (error) {
-      notify('Not added', { tone: 'info', description: (error as Error).message })
+      notify(t('feed.references.notAdded'), { tone: 'info', description: (error as Error).message })
     } finally {
       setBusy(false)
     }
   }
 
   const remove = async (d: ReferenceDoc) => {
-    if (!window.confirm(`Delete “${d.title}”?`)) return
+    if (!window.confirm(t('feed.references.confirmDelete', { title: d.title }))) return
     try {
       await api(`/feed/references/${d.id}`, { method: 'DELETE' })
       load()
     } catch (error) {
-      notify('Not deleted', { tone: 'info', description: (error as Error).message })
+      notify(t('feed.notDeleted'), { tone: 'info', description: (error as Error).message })
     }
   }
 
@@ -256,46 +262,46 @@ function ReferencesTab({ onChanged }: { onChanged: () => void }) {
       <Card>
         <CardHeader
           icon={<FileText className="size-5" aria-hidden />}
-          title="Add reference material"
-          description="Your own notes, schemes of work, lesson plans or course outlines. When drafting assessments and guidance, the AI reads the passages that match the subject and topic."
+          title={t('feed.references.title')}
+          description={t('feed.references.description')}
         />
         <CardBody>
           <form onSubmit={submit} className="space-y-3">
             <div className="flex gap-2 text-sm">
               {(['file', 'text'] as const).map((m) => (
                 <button key={m} type="button" onClick={() => setMode(m)} className={`rounded-md px-3 py-1.5 ${mode === m ? 'bg-brand-soft font-medium text-brand-ink' : 'text-ink-2 hover:bg-surface-2'}`}>
-                  {m === 'file' ? 'Upload a file' : 'Paste text'}
+                  {m === 'file' ? t('feed.references.modeFile') : t('feed.references.modeText')}
                 </button>
               ))}
             </div>
             {mode === 'file' ? (
-              <TextField label="File (PDF, Word .docx, .txt or .md, up to 10 MB)" type="file" accept=".pdf,.docx,.txt,.md" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <TextField label={t('feed.references.fileLabel')} type="file" accept=".pdf,.docx,.txt,.md" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             ) : (
-              <TextArea label="Text" rows={6} value={form.text} onChange={(e) => setForm((f) => ({ ...f, text: e.target.value }))} placeholder="Paste notes or an outline…" />
+              <TextArea label={t('feed.references.textLabel')} rows={6} value={form.text} onChange={(e) => setForm((f) => ({ ...f, text: e.target.value }))} placeholder={t('feed.references.textPlaceholder')} />
             )}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <TextField label={mode === 'file' ? 'Title (optional)' : 'Title'} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} required={mode === 'text'} />
-              <SelectField label="Type" value={form.kind} onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value }))} options={REFERENCE_KINDS} />
-              <TextField label="Subject or course unit" value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} placeholder="e.g. Mathematics or CSC1101" hint="Helps the AI pick the right material." />
-              <TextField label="Level or year" value={form.level} onChange={(e) => setForm((f) => ({ ...f, level: e.target.value }))} placeholder="e.g. Primary 6 or Year 1" />
+              <TextField label={mode === 'file' ? t('feed.references.titleOptional') : t('feed.references.titleLabel')} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} required={mode === 'text'} />
+              <SelectField label={t('common:words.type')} value={form.kind} onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value }))} options={REFERENCE_KINDS.map((k) => ({ value: k.value, label: t(k.label) }))} />
+              <TextField label={t('feed.references.subjectLabel')} value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} placeholder={t('feed.references.subjectPlaceholder')} hint={t('feed.references.subjectHint')} />
+              <TextField label={t('feed.references.levelLabel')} value={form.level} onChange={(e) => setForm((f) => ({ ...f, level: e.target.value }))} placeholder={t('feed.references.levelPlaceholder')} />
             </div>
             <label className="flex items-start gap-2 text-sm text-ink-2">
               <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} className="mt-0.5 size-4 accent-brand-600" />
-              My institution wrote this material or has the right to use it. (Do not upload copyrighted syllabuses or textbooks without permission.)
+              {t('feed.references.rights')}
             </label>
             <Button type="submit" disabled={busy}>
-              {busy ? 'Adding…' : 'Add material'}
+              {busy ? t('feed.references.adding') : t('feed.references.add')}
             </Button>
           </form>
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="Your reference material" description="Only your institution sees it." />
+        <CardHeader title={t('feed.references.listTitle')} description={t('feed.references.listDescription')} />
         <CardBody>
           {docs === null ? (
-            <p className="text-sm text-ink-3">Loading…</p>
+            <p className="text-sm text-ink-3">{t('common:state.loading')}</p>
           ) : docs.length === 0 ? (
-            <p className="text-sm text-ink-3">No material yet.</p>
+            <p className="text-sm text-ink-3">{t('feed.references.empty')}</p>
           ) : (
             <ul className="divide-y divide-line">
               {docs.map((d) => (
@@ -303,11 +309,11 @@ function ReferencesTab({ onChanged }: { onChanged: () => void }) {
                   <div className="min-w-0">
                     <p className="font-medium text-ink">{d.title}</p>
                     <p className="text-xs text-ink-3">
-                      {REFERENCE_KINDS.find((k) => k.value === d.kind)?.label} · {[d.subject, d.level].filter(Boolean).join(' · ') || 'Any subject'} · {d.passages} passage{d.passages === 1 ? '' : 's'}
-                      {d.createdByName ? ` · added by ${d.createdByName}` : ''}
+                      {REFERENCE_KINDS.filter((k) => k.value === d.kind).map((k) => t(k.label))} · {[d.subject, d.level].filter(Boolean).join(' · ') || t('feed.references.anySubject')} · {t('feed.references.passages', { count: d.passages })}
+                      {d.createdByName ? ` · ${t('feed.references.addedBy', { name: d.createdByName })}` : ''}
                     </p>
                   </div>
-                  <button type="button" onClick={() => void remove(d)} className="rounded p-1 text-ink-3 hover:bg-surface-3 hover:text-bad-ink" aria-label={`Delete ${d.title}`}>
+                  <button type="button" onClick={() => void remove(d)} className="rounded p-1 text-ink-3 hover:bg-surface-3 hover:text-bad-ink" aria-label={t('feed.deleteName', { name: d.title })}>
                     <Trash2 className="size-4" aria-hidden />
                   </button>
                 </li>
@@ -338,6 +344,7 @@ interface BankItem {
 }
 
 function QuestionsTab({ kind, onChanged, canDeleteAll }: { kind: FeedKindInfo; onChanged: () => void; canDeleteAll: boolean }) {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   const { user } = useSession()
   const [items, setItems] = useState<BankItem[] | null>(null)
@@ -347,27 +354,27 @@ function QuestionsTab({ kind, onChanged, canDeleteAll }: { kind: FeedKindInfo; o
   const saved = () => { onChanged(); load() }
 
   const remove = async (q: BankItem) => {
-    if (!window.confirm('Delete this question?')) return
+    if (!window.confirm(t('feed.questions.confirmDelete'))) return
     try {
       await api(`/feed/questions/${q.id}`, { method: 'DELETE' })
       saved()
     } catch (error) {
-      notify('Not deleted', { tone: 'info', description: (error as Error).message })
+      notify(t('feed.notDeleted'), { tone: 'info', description: (error as Error).message })
     }
   }
 
   const shown = (items ?? []).filter((q) => !filter || [q.subject, q.competency, q.level ?? '', q.prompt].join(' ').toLowerCase().includes(filter.toLowerCase()))
   return (
     <div className="space-y-6">
-      <AddPanels kind={kind} onSaved={saved} formTitle="Add a question" />
+      <AddPanels kind={kind} onSaved={saved} formTitle={t('feed.questions.formTitle')} />
       <Card>
-        <CardHeader icon={<BookOpen className="size-5" aria-hidden />} title={`Your question bank${items ? ` (${items.length})` : ''}`} description="Used offline, for “Regenerate”, and as style examples for the AI." />
+        <CardHeader icon={<BookOpen className="size-5" aria-hidden />} title={items ? t('feed.questions.titleCount', { number: items.length }) : t('feed.questions.title')} description={t('feed.questions.description')} />
         <CardBody className="space-y-3">
-          <TextField label="Search" hideLabel placeholder="Search by subject, topic or text…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <TextField label={t('common:actions.search')} hideLabel placeholder={t('feed.questions.searchPlaceholder')} value={filter} onChange={(e) => setFilter(e.target.value)} />
           {items === null ? (
-            <p className="text-sm text-ink-3">Loading…</p>
+            <p className="text-sm text-ink-3">{t('common:state.loading')}</p>
           ) : shown.length === 0 ? (
-            <p className="text-sm text-ink-3">{items.length ? 'No questions match.' : 'No questions yet.'}</p>
+            <p className="text-sm text-ink-3">{items.length ? t('feed.questions.noMatch') : t('feed.questions.empty')}</p>
           ) : (
             <ul className="divide-y divide-line">
               {shown.slice(0, 200).map((q) => (
@@ -381,10 +388,10 @@ function QuestionsTab({ kind, onChanged, canDeleteAll }: { kind: FeedKindInfo; o
                     </p>
                     <p className="text-sm text-ink">{q.prompt}</p>
                     {q.options.length > 0 && <p className="text-xs text-ink-3">{q.options.join(' · ')}</p>}
-                    <p className="text-xs text-good-ink">Answer: {q.answer}</p>
+                    <p className="text-xs text-good-ink">{t('feed.questions.answer', { answer: q.answer })}</p>
                   </div>
                   {(canDeleteAll || q.createdById === user.id) && (
-                    <button type="button" onClick={() => void remove(q)} className="shrink-0 rounded p-1 text-ink-3 hover:bg-surface-3 hover:text-bad-ink" aria-label="Delete question">
+                    <button type="button" onClick={() => void remove(q)} className="shrink-0 rounded p-1 text-ink-3 hover:bg-surface-3 hover:text-bad-ink" aria-label={t('feed.questions.deleteQuestion')}>
                       <Trash2 className="size-4" aria-hidden />
                     </button>
                   )}
@@ -410,31 +417,34 @@ interface StaffMember {
   classes: string[]
 }
 
+// `label` is a translation key (admin namespace), translated where it is drawn.
 const INSTITUTION_TYPES = [
-  { value: 'primary', label: 'Primary school' },
-  { value: 'secondary', label: 'Secondary school' },
-  { value: 'mixed', label: 'Primary and secondary' },
-  { value: 'university', label: 'University or college' },
+  { value: 'primary', label: 'feed.people.types.primary' },
+  { value: 'secondary', label: 'feed.people.types.secondary' },
+  { value: 'mixed', label: 'feed.people.types.mixed' },
+  { value: 'university', label: 'feed.people.types.university' },
 ]
 
 /** Students, with each student's and parent's account: a teacher adds only into classes they teach, an administrator into any class in the school. */
 function StudentsTab({ kinds, onChanged, isAdmin = false }: { kinds: Partial<Record<FeedKindKey, FeedKindInfo>>; onChanged: () => void; isAdmin?: boolean }) {
+  const { t } = useTranslation('admin')
   const kind = kinds.students
   return (
     <div className="space-y-4">
       <p className="text-sm text-ink-2">
         {CLASSES.length
-          ? <>{isAdmin ? 'Your school’s classes' : 'Your classes'}: <strong className="text-ink">{CLASSES.map((c) => c.name).join(', ')}</strong>. Give a student email to create the student’s sign-in, and a parent email to create the parent’s; each gets a one-time password.</>
+          ? <Trans t={t} i18nKey={isAdmin ? 'feed.students.introAdmin' : 'feed.students.introTeacher'} values={{ classes: CLASSES.map((c) => c.name).join(', ') }} components={[<strong key="0" className="text-ink" />]} />
           : isAdmin
-            ? 'Your school has no classes yet. Add a class under Staff and classes first, then add its students here.'
-            : 'You aren’t assigned to any class yet. Ask your administrator to add you to a class, then add its students here.'}
+            ? t('feed.students.noClassesAdmin')
+            : t('feed.students.noClassesTeacher')}
       </p>
-      {kind && CLASSES.length > 0 && <AddPanels kind={kind} onSaved={onChanged} formTitle="Add a student" />}
+      {kind && CLASSES.length > 0 && <AddPanels kind={kind} onSaved={onChanged} formTitle={t('feed.students.formTitle')} />}
     </div>
   )
 }
 
 function PeopleTab({ kinds, onChanged }: { kinds: Partial<Record<FeedKindKey, FeedKindInfo>>; onChanged: () => void }) {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   const [section, setSection] = useState<'staff' | 'classes'>('staff')
   const [institution, setInstitution] = useState<{ name: string; district: string | null; type: string } | null>(null)
@@ -448,10 +458,10 @@ function PeopleTab({ kinds, onChanged }: { kinds: Partial<Record<FeedKindKey, Fe
     if (!institution) return
     try {
       setInstitution(await api('/feed/institution', { method: 'PATCH', body: { name: institution.name, type: institution.type, district: institution.district ?? undefined } }))
-      notify('Institution details saved')
+      notify(t('feed.people.institutionSaved'))
       onChanged()
     } catch (error) {
-      notify('Not saved', { tone: 'info', description: (error as Error).message })
+      notify(t('feed.notSaved'), { tone: 'info', description: (error as Error).message })
     }
   }
 
@@ -461,33 +471,33 @@ function PeopleTab({ kinds, onChanged }: { kinds: Partial<Record<FeedKindKey, Fe
     <div className="space-y-6">
       {institution && (
         <Card>
-          <CardHeader title="Your institution" description="The type decides how Sangezi Academia talks about levels: classes and subjects, or programmes, years and course units." />
+          <CardHeader title={t('feed.people.institutionTitle')} description={t('feed.people.institutionDescription')} />
           <CardBody>
             <form onSubmit={saveInstitution} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-4">
-              <TextField label="Name" value={institution.name} onChange={(e) => setInstitution({ ...institution, name: e.target.value })} className="sm:col-span-2" />
-              <SelectField label="Type" value={institution.type} onChange={(e) => setInstitution({ ...institution, type: e.target.value })} options={INSTITUTION_TYPES} />
-              <Button type="submit">Save</Button>
+              <TextField label={t('common:words.name')} value={institution.name} onChange={(e) => setInstitution({ ...institution, name: e.target.value })} className="sm:col-span-2" />
+              <SelectField label={t('common:words.type')} value={institution.type} onChange={(e) => setInstitution({ ...institution, type: e.target.value })} options={INSTITUTION_TYPES.map((k) => ({ value: k.value, label: t(k.label) }))} />
+              <Button type="submit">{t('common:actions.save')}</Button>
             </form>
           </CardBody>
         </Card>
       )}
 
-      <div className="flex flex-wrap gap-2 text-sm" role="group" aria-label="What to add">
+      <div className="flex flex-wrap gap-2 text-sm" role="group" aria-label={t('feed.people.whatToAdd')}>
         {(['staff', 'classes'] as const).map((s) => (
           <button key={s} type="button" onClick={() => setSection(s)} className={`rounded-md px-3 py-1.5 ${section === s ? 'bg-brand-soft font-medium text-brand-ink' : 'text-ink-2 hover:bg-surface-2'}`}>
-            {s === 'staff' ? '1. Staff (teachers, lecturers)' : '2. Classes and cohorts'}
+            {s === 'staff' ? t('feed.people.sectionStaff') : t('feed.people.sectionClasses')}
           </button>
         ))}
       </div>
-      <p className="text-xs text-ink-3">Add staff first (so classes can name their teacher), then classes. After that, you add students and parents under Students and parents, or teachers add them in their own classes.</p>
-      {kind && <AddPanels key={section} kind={kind} onSaved={saved} formTitle={section === 'staff' ? 'Add a staff member' : 'Add a class or cohort'} />}
+      <p className="text-xs text-ink-3">{t('feed.people.order')}</p>
+      {kind && <AddPanels key={section} kind={kind} onSaved={saved} formTitle={section === 'staff' ? t('feed.people.formStaff') : t('feed.people.formClass')} />}
 
       {section === 'staff' && (
         <Card>
-          <CardHeader icon={<Users className="size-5" aria-hidden />} title="Staff accounts" />
+          <CardHeader icon={<Users className="size-5" aria-hidden />} title={t('feed.people.staffAccounts')} />
           <CardBody>
             {staff === null ? (
-              <p className="text-sm text-ink-3">Loading…</p>
+              <p className="text-sm text-ink-3">{t('common:state.loading')}</p>
             ) : (
               <ul className="divide-y divide-line">
                 {staff.map((s) => (
@@ -496,7 +506,7 @@ function PeopleTab({ kinds, onChanged }: { kinds: Partial<Record<FeedKindKey, Fe
                       <span className="font-medium text-ink">{s.name}</span> <span className="text-ink-3">· {s.email}</span>
                     </span>
                     <span className="flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
-                      <StatusBadge tone={s.role === 'admin' ? 'accent' : 'neutral'}>{s.role === 'admin' ? 'Admin' : 'Teacher / lecturer'}</StatusBadge>
+                      <StatusBadge tone={s.role === 'admin' ? 'accent' : 'neutral'}>{s.role === 'admin' ? t('feed.people.roleAdmin') : t('feed.people.roleTeacher')}</StatusBadge>
                       {s.classes.length > 0 && <span>{s.classes.join(', ')}</span>}
                     </span>
                   </li>

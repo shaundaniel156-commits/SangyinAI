@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { aiAvailable, askAiForJson } from './ask.ts'
 import { logAiError } from './errors.ts'
+import { languageReminder, withLanguage, type ContentLanguage } from './language.ts'
 
 // Marks photos of work students did on paper (written_work questions) against the model answer.
 
@@ -41,9 +42,9 @@ Never guess marks you cannot see. The teacher can read the photo too.`
 
 /**
  * Marks each piece of work, in order. Returns null for a piece (or for all of them) when the AI could not mark it,
- * so the teacher reads it instead.
+ * so the teacher reads it instead. language: the language of the feedback written to the learner.
  */
-export async function markWrittenWork(items: WorkToMark[], context: { subject: string; classLevel: string }): Promise<(WorkMark | null)[]> {
+export async function markWrittenWork(items: WorkToMark[], context: { subject: string; classLevel: string; language?: ContentLanguage }): Promise<(WorkMark | null)[]> {
   if (!items.length) return []
   if (!aiAvailable()) return items.map(() => null)
 
@@ -62,8 +63,8 @@ Explanation to use in feedback: ${w.explanation}`,
   try {
     const answer = await askAiForJson(
       MarkingSchema,
-      MARKING_SYSTEM_PROMPT,
-      prompt,
+      withLanguage(MARKING_SYSTEM_PROMPT, context.language ?? 'en'),
+      prompt + languageReminder(context.language ?? 'en'),
       'marking',
       items.map((w) => ({ mimeType: w.mimeType, data: w.data })),
     )

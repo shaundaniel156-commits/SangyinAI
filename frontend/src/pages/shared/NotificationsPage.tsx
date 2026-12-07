@@ -1,6 +1,7 @@
 import { BellOff, CheckCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { NOTIFICATION_KIND_LABEL, NotificationItem } from '../../components/domain/NotificationItem'
+import { useTranslation } from 'react-i18next'
+import { NotificationItem } from '../../components/domain/NotificationItem'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -23,6 +24,7 @@ const KIND_ORDER: NotificationKind[] = [
 ]
 
 export function NotificationsPage() {
+  const { t } = useTranslation('shared')
   const { role } = useSession()
   const { items, unreadCount, markRead, markAllRead } = useNotifications()
   const [filter, setFilter] = useState<Filter>('all')
@@ -31,41 +33,39 @@ export function NotificationsPage() {
   const tabs = useMemo(() => {
     const kinds = KIND_ORDER.filter((k) => items.some((n) => n.kind === k))
     return [
-      { id: 'all' as Filter, label: 'All', count: items.length },
-      { id: 'unread' as Filter, label: 'Unread', count: unreadCount },
-      ...kinds.map((k) => ({ id: k as Filter, label: NOTIFICATION_KIND_LABEL[k], count: items.filter((n) => n.kind === k).length })),
+      { id: 'all' as Filter, label: t('notifications.tabs.all'), count: items.length },
+      { id: 'unread' as Filter, label: t('notifications.tabs.unread'), count: unreadCount },
+      ...kinds.map((k) => ({ id: k as Filter, label: t(`notifications.kinds.${k}`), count: items.filter((n) => n.kind === k).length })),
     ]
-  }, [items, unreadCount])
+  }, [items, unreadCount, t])
 
   const visible = items.filter((n) => (filter === 'all' ? true : filter === 'unread' ? !n.read : n.kind === filter))
 
   return (
     <>
       <PageHeader
-        title="Notifications"
+        title={t('notifications.title')}
         description={
-          simple
-            ? 'Updates about learning, results and practice.'
-            : 'Assessment results, AI guidance ready for review, students requiring attention and other updates.'
+          simple ? t('notifications.descriptionSimple') : t('notifications.descriptionStaff')
         }
         actions={
           <Button variant="secondary" onClick={markAllRead} disabled={unreadCount === 0} icon={<CheckCheck className="size-4" aria-hidden />}>
-            Mark all as read
+            {t('notifications.markAllRead')}
           </Button>
         }
       />
 
       <Card className="mx-auto max-w-3xl overflow-hidden">
-        <Tabs label="Filter notifications" tabs={tabs} value={filter} onChange={setFilter} className="px-3" />
+        <Tabs label={t('notifications.filterLabel')} tabs={tabs} value={filter} onChange={setFilter} className="px-3" />
         {visible.length === 0 ? (
           <EmptyState
             icon={BellOff}
-            title={filter === 'unread' ? "You're all caught up" : 'No notifications'}
-            description={filter === 'unread' ? 'There are no unread notifications.' : 'New updates will appear here.'}
+            title={filter === 'unread' ? t('notifications.emptyUnreadTitle') : t('notifications.emptyTitle')}
+            description={filter === 'unread' ? t('notifications.emptyUnreadDescription') : t('notifications.emptyDescription')}
             action={
               filter !== 'all' ? (
                 <Button variant="ghost" size="sm" onClick={() => setFilter('all')}>
-                  Show all notifications
+                  {t('notifications.showAll')}
                 </Button>
               ) : undefined
             }

@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 import type { Assessment, AssessmentResult } from '../types'
 
 /** Results loaded from the backend, by assessment id (filled by lib/liveData.ts after sign-in). */
@@ -19,11 +20,12 @@ export function getAssessmentResults(assessment: Assessment): AssessmentResult[]
   return LIVE_RESULTS.get(assessment.id) ?? []
 }
 
+// Each label is read in the language of the screens at the moment it is shown.
 export const ASSESSMENT_STATUS_LABEL: Record<Assessment['status'], string> = {
-  draft: 'Draft',
-  scheduled: 'Scheduled',
-  awaiting_scores: 'Awaiting scores',
-  completed: 'Completed',
+  get draft() { return i18n.t('domain:assessmentStatus.draft') },
+  get scheduled() { return i18n.t('domain:assessmentStatus.scheduled') },
+  get awaiting_scores() { return i18n.t('domain:assessmentStatus.awaiting_scores') },
+  get completed() { return i18n.t('domain:assessmentStatus.completed') },
 }
 
 /** A student's recorded results (as %) across their class's assessments, newest first. */

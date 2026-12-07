@@ -1,4 +1,5 @@
 /** Practice activities for the signed-in student (or a parent's child), loaded from the backend (lib/liveData.ts). */
+import i18n from '../i18n'
 import type { AiAssessment, PracticeActivity, PracticeConfidence, PracticeFeedback } from '../types'
 import { getClass } from './classes'
 
@@ -40,28 +41,28 @@ export function recentAchievements(activities: PracticeActivity[] = PRACTICE_ACT
     .filter((a) => a.status === 'completed' && a.completedOn)
     .sort((a, b) => b.completedOn!.localeCompare(a.completedOn!))
     .slice(0, limit)
-    .map((a) => ({ id: a.id, title: `Completed “${a.title}”`, date: a.completedOn! }))
+    .map((a) => ({ id: a.id, title: i18n.t('domain:practice.completed', { title: a.title }), date: a.completedOn! }))
 }
 
 /** Messages from teachers: the note on each assessment sent to this student, newest first. */
 export function teacherMessages(items: AiAssessment[], studentId: string): { id: string; from: string; title: string; message: string; date: string }[] {
   return items
     .filter((a) => a.status === 'sent' && a.studentIds.includes(studentId) && a.messageToStudents.trim())
-    .map((a) => ({ id: a.id, from: getClass(a.classId)?.teacherName || 'Your teacher', title: a.title, message: a.messageToStudents, date: a.sentOn ?? a.createdOn }))
+    .map((a) => ({ id: a.id, from: getClass(a.classId)?.teacherName || i18n.t('domain:practice.yourTeacher'), title: a.title, message: a.messageToStudents, date: a.sentOn ?? a.createdOn }))
     .sort((a, b) => b.date.localeCompare(a.date))
 }
 
-/** Student self-report options (difficulty and confidence). */
+/** Student self-report options (difficulty and confidence). Each label is read in the language of the screens at the moment it is shown. */
 export const DIFFICULTY_OPTIONS = [
-  { id: 'easy', label: 'Easy' },
-  { id: 'okay', label: 'Okay' },
-  { id: 'difficult', label: 'Difficult' },
+  { id: 'easy', get label(): string { return i18n.t('domain:practice.difficulty.easy') } },
+  { id: 'okay', get label(): string { return i18n.t('domain:practice.difficulty.okay') } },
+  { id: 'difficult', get label(): string { return i18n.t('domain:practice.difficulty.difficult') } },
 ] as const
 
 export const CONFIDENCE_OPTIONS = [
-  { id: 'confident', label: 'I feel confident' },
-  { id: 'unsure', label: 'A little unsure' },
-  { id: 'need_help', label: 'I need more help' },
+  { id: 'confident', get label(): string { return i18n.t('domain:practice.confidence.confident') } },
+  { id: 'unsure', get label(): string { return i18n.t('domain:practice.confidence.unsure') } },
+  { id: 'need_help', get label(): string { return i18n.t('domain:practice.confidence.need_help') } },
 ] as const
 
 export type DifficultyChoice = (typeof DIFFICULTY_OPTIONS)[number]['id']

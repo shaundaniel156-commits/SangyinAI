@@ -1,0 +1,138 @@
+{
+  "aiReview": {
+    "title": "Mapitio Yanayoongozwa na AI",
+    "plansNeedDecision_one": "Mpango {{count}} unahitaji uamuzi wa mwalimu",
+    "plansNeedDecision_other": "Mipango {{count}} inahitaji uamuzi wa mwalimu",
+    "nothingWaiting": "Hakuna kinachosubiri — mipango yote imepitiwa.",
+    "improving": "Anaimarika",
+    "needsAttention": "Anahitaji msaada",
+    "review": "Pitia"
+  },
+  "classTable": {
+    "caption": "Muhtasari wa ufaulu wa madarasa",
+    "classTeacher": "Mwalimu wa darasa",
+    "framework": "Mfumo wa mtaala",
+    "change": "Mabadiliko",
+    "needSupport": "Wanahitaji msaada",
+    "averageOf": "Wastani wa {{name}}",
+    "frameworkShort": {
+      "uganda": "Uganda (NCDC)",
+      "cambridge": "Cambridge",
+      "institution": "Mtaala wa shule yenyewe"
+    }
+  },
+  "competency": {
+    "masteryOf": "Umahiri katika {{name}}"
+  },
+  "diagnostic": {
+    "processedLocal": "Imechakatwa kwenye kifaa hiki · uboreshaji unasubiri",
+    "refinedAfterSync": "Imeboreshwa baada ya kusawazisha",
+    "strengths": "Maeneo imara",
+    "developing": "Yanayoendelea kukua",
+    "needsSupport": "Yanayohitaji msaada",
+    "areasRequiringSupport": "Maeneo yanayohitaji msaada",
+    "summary": "{{strengths}} imara · {{developing}} yanaendelea kukua · {{needsSupport}} yanahitaji msaada"
+  },
+  "framework": {
+    "uganda": "Uganda National Curriculum",
+    "cambridge": "Cambridge International",
+    "institution": "Mtaala wa shule yenyewe",
+    "ownShort": "Wa shule",
+    "ownDescription": "Ongeza programu, kozi na mada zako mwenyewe kwenye ukurasa wa kuingiza data kwa mkono (Kuingiza data kwa mkono).",
+    "ugandaDescription": "Mfumo unaozingatia umahiri unaotumika katika shule zinazosaidiwa na serikali na shule nyingi binafsi nchini Uganda. Mwongozo unaendana na matokeo ya kujifunza ya NCDC na unasaidia malengo ya tathmini ya UNEB kwa maandalizi ya mitihani.",
+    "cambridgeDescription": "Mfumo wa kimataifa unaotumiwa na shule zinazoendesha programu na mitihani ya Cambridge (Primary, Lower Secondary na IGCSE). Mwongozo unaendana na malengo ya kujifunza na ya tathmini ya Cambridge.",
+    "disclaimer": "Maudhui ya mtaala ni muhtasari wa Sangezi Academia kwa maneno yake yenyewe pamoja na yale ambayo shule yako imeongeza — yalinganishe na nyaraka rasmi za NCDC au Cambridge."
+  },
+  "notification": {
+    "unread": "Haijasomwa",
+    "kind": {
+      "assessment_results": "Matokeo ya tathmini",
+      "guidance_review": "Mwongozo wa AI",
+      "student_attention": "Tahadhari",
+      "parent_communication": "Mawasiliano na wazazi",
+      "practice_update": "Mazoezi",
+      "system": "Mfumo"
+    }
+  },
+  "student": {
+    "focus": "Mkazo: {{focus}}",
+    "focusNotSet": "bado haujawekwa",
+    "averageBadge": "wastani {{value}}%",
+    "needsSupport": "Anahitaji msaada",
+    "onTrack": "Anaendelea vizuri",
+    "developing": "Anaendelea kukua"
+  },
+  "assessmentStatus": {
+    "draft": "Rasimu",
+    "scheduled": "Imepangwa",
+    "awaiting_scores": "Inasubiri alama",
+    "completed": "Imekamilika"
+  },
+  "guidanceStatus": {
+    "pending_review": "Unasubiri mapitio",
+    "approved": "Umeidhinishwa",
+    "revision_requested": "Marekebisho yameombwa",
+    "overridden": "Umebatilishwa"
+  },
+  "roleTitle": {
+    "parent": "Mzazi / Mlezi",
+    "student": "Mwanafunzi"
+  },
+  "school": {
+    "yourSchool": "Shule yako"
+  },
+  "pilot": {
+    "notMeasured": "Bado haijapimwa",
+    "scores": {
+      "metric": "Kuimarika kwa alama za umahiri uliolengwa",
+      "target": "Ongezeko la wastani la ≥ 15%",
+      "measurement": "Ulinganisho wa tathmini ya kabla na ya baada"
+    },
+    "adoption": {
+      "metric": "Matumizi ya walimu (wanaotumia kila wiki)",
+      "target": "≥ 70% ya walimu wa majaribio",
+      "measurement": "Kumbukumbu za matumizi ya mfumo"
+    },
+    "parents": {
+      "metric": "Ushiriki wa wazazi katika kufuatilia maendeleo",
+      "target": "≥ 50% ya kaya za majaribio",
+      "measurement": "Kumbukumbu za matumizi ya programu/SMS"
+    },
+    "offline": {
+      "metric": "Upatikanaji wa mfumo bila mtandao",
+      "target": "Vipengele vikuu vinafanya kazi kikamilifu bila mtandao",
+      "measurement": "Majaribio ya uwandani katika maeneo yenye mtandao hafifu"
+    },
+    "alignment": {
+      "metric": "Usahihi wa kuendana na mtaala",
+      "target": "100% imeoanishwa na malengo ya NCDC/Cambridge",
+      "measurement": "Mapitio ya ukaguzi wa mtaala"
+    }
+  },
+  "dataQuality": {
+    "completeScores": "Tathmini zenye alama kamili",
+    "frameworkSet": "Madarasa yaliyowekewa mfumo wa mtaala",
+    "guardianRecorded": "Wanafunzi ambao mzazi au mlezi wao amerekodiwa"
+  },
+  "activity": {
+    "scoresRecorded": "Alama zimerekodiwa kwa {{title}}",
+    "scoresRecordedClass": "Alama zimerekodiwa kwa {{title}} ({{className}})",
+    "guidanceReady": "Mwongozo wa {{student}} uko tayari kupitiwa — {{gap}}",
+    "guidanceReviewed": "Mwongozo wa {{student}} umepitiwa — {{gap}}",
+    "aStudent": "mwanafunzi"
+  },
+  "practice": {
+    "completed": "“{{title}}” imekamilika",
+    "yourTeacher": "Mwalimu wako",
+    "difficulty": {
+      "easy": "Rahisi",
+      "okay": "Sawa",
+      "difficult": "Ngumu"
+    },
+    "confidence": {
+      "confident": "Ninajiamini",
+      "unsure": "Sina uhakika kidogo",
+      "need_help": "Ninahitaji msaada zaidi"
+    }
+  }
+}

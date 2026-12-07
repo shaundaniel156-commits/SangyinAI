@@ -1,22 +1,25 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Card, CardHeader } from '../../../../components/ui/Card'
 import { useTheme, type ThemePreference } from '../../../../context/ThemeContext'
 import { cn } from '../../../../lib/cn'
 
-const OPTIONS: { id: ThemePreference; label: string; description: string; icon: typeof Sun }[] = [
-  { id: 'light', label: 'Light', description: 'Bright background', icon: Sun },
-  { id: 'dark', label: 'Dark', description: 'Easier in low light', icon: Moon },
-  { id: 'system', label: 'System', description: 'Match this device', icon: Monitor },
+// Each option's texts are settings:appearance.options.<id>.
+const OPTIONS: { id: ThemePreference; icon: typeof Sun }[] = [
+  { id: 'light', icon: Sun },
+  { id: 'dark', icon: Moon },
+  { id: 'system', icon: Monitor },
 ]
 
 /** Theme choice applies immediately (frontend only). */
 export function AppearanceSection() {
+  const { t } = useTranslation('settings')
   const { preference, setPreference } = useTheme()
   return (
     <Card>
-      <CardHeader title="Appearance" description="Choose how Sangezi Academia looks on this device. Changes apply straight away." />
+      <CardHeader title={t('appearance.title')} description={t('appearance.description')} />
       <fieldset className="p-5">
-        <legend className="sr-only">Theme</legend>
+        <legend className="sr-only">{t('appearance.legend')}</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {OPTIONS.map((o) => {
             const Icon = o.icon
@@ -41,8 +44,8 @@ export function AppearanceSection() {
                   <Icon className="size-[18px]" aria-hidden />
                 </span>
                 <span>
-                  <span className="block text-sm font-medium text-ink">{o.label}</span>
-                  <span className="block text-sm text-ink-3">{o.description}</span>
+                  <span className="block text-sm font-medium text-ink">{t(`appearance.options.${o.id}.label`)}</span>
+                  <span className="block text-sm text-ink-3">{t(`appearance.options.${o.id}.description`)}</span>
                 </span>
               </label>
             )

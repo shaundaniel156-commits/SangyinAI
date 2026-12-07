@@ -1,18 +1,21 @@
 import { BookOpenCheck, GraduationCap, Target, Users, type LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/cn'
-import { REPORT_TITLES, type ReportType } from './types'
+import type { ReportType } from './types'
 
-const OPTIONS: { id: ReportType; icon: LucideIcon; hint: string }[] = [
-  { id: 'student', icon: GraduationCap, hint: 'One learner’s competencies and results' },
-  { id: 'class', icon: Users, hint: 'Class average, trend and gaps' },
-  { id: 'subject', icon: BookOpenCheck, hint: 'Subject averages across classes' },
-  { id: 'competency', icon: Target, hint: 'Competency mastery across classes' },
+// Each option's name and hint are the texts reports.typeNames.<id> and reports.typeHints.<id>.
+const OPTIONS: { id: ReportType; icon: LucideIcon }[] = [
+  { id: 'student', icon: GraduationCap },
+  { id: 'class', icon: Users },
+  { id: 'subject', icon: BookOpenCheck },
+  { id: 'competency', icon: Target },
 ]
 
 export function ReportTypePicker({ value, onChange }: { value: ReportType; onChange: (t: ReportType) => void }) {
+  const { t } = useTranslation('staff')
   return (
-    <div role="radiogroup" aria-label="Report type" className="grid grid-cols-2 gap-2">
-      {OPTIONS.map(({ id, icon: Icon, hint }) => {
+    <div role="radiogroup" aria-label={t('reports.reportType')} className="grid grid-cols-2 gap-2">
+      {OPTIONS.map(({ id, icon: Icon }) => {
         const active = id === value
         return (
           <button
@@ -27,8 +30,8 @@ export function ReportTypePicker({ value, onChange }: { value: ReportType; onCha
             )}
           >
             <Icon className={cn('size-4', active ? 'text-brand-ink' : 'text-ink-3')} aria-hidden />
-            <span className={cn('text-sm font-medium', active ? 'text-brand-ink' : 'text-ink')}>{REPORT_TITLES[id].replace(' report', '')}</span>
-            <span className="text-xs text-ink-3">{hint}</span>
+            <span className={cn('text-sm font-medium', active ? 'text-brand-ink' : 'text-ink')}>{t(`reports.typeNames.${id}`)}</span>
+            <span className="text-xs text-ink-3">{t(`reports.typeHints.${id}`)}</span>
           </button>
         )
       })}

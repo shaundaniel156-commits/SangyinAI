@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { getClass } from '../../data/classes'
 import { NO_RESULTS, hasResults } from '../../lib/competency'
@@ -12,6 +13,7 @@ import { StatusBadge } from '../ui/StatusBadge'
  * recommended action. Stacks on small screens, aligns into columns from `md` up.
  */
 export function StudentProgressRow({ student, action }: { student: Student; action?: ReactNode }) {
+  const { t } = useTranslation('domain')
   const focus = student.competencies.find((c) => c.name === student.currentFocus)
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-5 py-3.5 transition-colors hover:bg-surface-2/60 sm:px-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
@@ -29,7 +31,7 @@ export function StudentProgressRow({ student, action }: { student: Student; acti
       <span className="col-span-2 flex items-center gap-2 md:col-span-1">
         {hasResults(student) ? (
           <>
-            <ProgressBar value={student.average} tone={toneForScore(student.average)} size="sm" className="flex-1" srLabel={`${student.name} average`} />
+            <ProgressBar value={student.average} tone={toneForScore(student.average)} size="sm" className="flex-1" srLabel={t('classTable.averageOf', { name: student.name })} />
             <span className="tabular w-9 text-right text-xs font-semibold text-ink">{student.average}%</span>
           </>
         ) : (
@@ -38,13 +40,13 @@ export function StudentProgressRow({ student, action }: { student: Student; acti
       </span>
       <span>
         {student.needsSupport ? (
-          <StatusBadge tone="bad">Needs support</StatusBadge>
+          <StatusBadge tone="bad">{t('student.needsSupport')}</StatusBadge>
         ) : !hasResults(student) ? (
           <StatusBadge tone="neutral">{NO_RESULTS}</StatusBadge>
         ) : student.average >= 70 ? (
-          <StatusBadge tone="good">On track</StatusBadge>
+          <StatusBadge tone="good">{t('student.onTrack')}</StatusBadge>
         ) : (
-          <StatusBadge tone="warn">Developing</StatusBadge>
+          <StatusBadge tone="warn">{t('student.developing')}</StatusBadge>
         )}
       </span>
       {action ? <span className="justify-self-end">{action}</span> : <span className="hidden md:block" />}

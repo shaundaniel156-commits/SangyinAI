@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { generateGuidance } from '../ai/guidance.ts'
 import { frameworkName } from '../ai/institution.ts'
+import { BodyLanguageSchema, contentLanguageOf } from '../ai/language.ts'
 import { requireRole, requireUser } from '../auth/session.ts'
 import { prisma } from '../db/client.ts'
 import { notifyParents, notifyUsers } from '../messaging/messages.ts'
@@ -43,8 +44,9 @@ const DecisionSchema = z
 
 // again: also draft a new version for gaps that already have an approved plan. On unless the page says otherwise,
 // so pressing Generate always produces a draft to edit.
-const GenerateSchema = z.object({ studentId: z.string().min(1), subject: z.string().trim().min(1).max(60).optional(), again: z.boolean().optional() })
-const RegenerateSchema = z.object({ note: z.string().trim().min(1).max(2000) })
+// language: the language to write the plan in (en, sw or lg). Left out: the teacher's own content language.
+const GenerateSchema = z.object({ studentId: z.string().min(1), subject: z.string().trim().min(1).max(60).optional(), again: z.boolean().optional(), language: BodyLanguageSchema })
+const RegenerateSchema = z.object({ note: z.string().trim().min(1).max(2000), language: BodyLanguageSchema })
 
 // Each plan is one request to the AI, so a student gets plans for their weakest gaps first, this many at a time.
 const MAX_GAPS = 2
@@ -132,11 +134,13 @@ export async function guidanceRoutes(app: FastifyInstance) {
       return { plans: [], waiting, reason: waiting.length ? 'A draft for this student is already waiting for your review.' : 'This student already has guidance for their current gaps.' }
     }
 
+    const language = await contentLanguageOf(request, parsed.data.language)
     const drafted = await Promise.all(
       gaps.map((g) =>
         generateGuidance(
           { classLevel: student.class.level, framework: student.class.framework, subject: found.subject, competencyGap: g.name, masteryPercent: Math.min(100, Math.max(0, g.score)), curriculumObjectives: [], evidence: found.evidence, studentFeedback: '' },
           user.schoolId,
+          language,
         ),
       ),
     )
@@ -175,6 +179,7 @@ export async function guidanceRoutes(app: FastifyInstance) {
         teacherRequest: `${parsed.data.note}\nThe plan being replaced used "${current.teachingApproach.method}" with pacing "${current.pacing}".`,
       },
       user.schoolId,
+      await contentLanguageOf(request, parsed.data.language),
     )
     if (source === 'offline') return reply.code(503).send({ error: 'The AI is not available right now, so the plan could not be rewritten. Try again in a few minutes, or edit the plan yourself.' })
     const updated = await prisma.guidancePlan.update({

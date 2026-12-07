@@ -1,7 +1,7 @@
 import { ChevronDown, LogOut, Settings } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSession } from '../../context/SessionContext'
-import { ROLE_LABEL } from '../../data/users'
 import { Avatar } from '../ui/Avatar'
 import { usePopover } from './usePopover'
 
@@ -9,6 +9,7 @@ export function UserMenu() {
   const { user, role, signOut } = useSession()
   const { open, setOpen, ref } = usePopover()
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   return (
     <div ref={ref} className="relative">
@@ -22,7 +23,7 @@ export function UserMenu() {
         <Avatar initials={user.initials} size="sm" />
         <span className="hidden text-left leading-tight md:block">
           <span className="block whitespace-nowrap text-sm font-medium text-ink">{user.name}</span>
-          <span className="block whitespace-nowrap text-xs text-ink-3">{ROLE_LABEL[role]}</span>
+          <span className="block whitespace-nowrap text-xs text-ink-3">{t(`roles.${role}`)}</span>
         </span>
         <ChevronDown className="hidden size-4 text-ink-3 md:block" aria-hidden />
       </button>
@@ -35,7 +36,7 @@ export function UserMenu() {
           <div className="px-2 py-2">
             <Link to="/settings" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-2 hover:bg-surface-3">
               <Settings className="size-4" aria-hidden />
-              Settings
+              {t('words.settings')}
             </Link>
             <button
               type="button"
@@ -47,7 +48,7 @@ export function UserMenu() {
               className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-2 hover:bg-surface-3"
             >
               <LogOut className="size-4" aria-hidden />
-              Sign out
+              {t('actions.signOut')}
             </button>
           </div>
         </div>

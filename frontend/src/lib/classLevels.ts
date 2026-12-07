@@ -1,5 +1,6 @@
 import { CLASSES } from '../data/classes'
 import { SCHOOL } from '../data/school'
+import i18n from '../i18n'
 
 // The standard class names for a school's level and curriculum, offered when assigning a teacher to a class.
 // Keep in step with backend/src/feed/classLevels.ts.
@@ -31,5 +32,12 @@ export interface SchoolSetup {
   framework: 'uganda' | 'cambridge'
 }
 
-export const SCHOOL_TYPE_LABEL: Record<SchoolSetup['type'], string> = { primary: 'Primary school', secondary: 'Secondary school' }
-export const CURRICULUM_LABEL: Record<SchoolSetup['framework'], string> = { uganda: 'National curriculum', cambridge: 'Cambridge curriculum' }
+// Each label is read in the language of the screens at the moment it is shown.
+export const SCHOOL_TYPE_LABEL: Record<SchoolSetup['type'], string> = {
+  get primary() { return i18n.t('ui:schoolType.primary') },
+  get secondary() { return i18n.t('ui:schoolType.secondary') },
+}
+export const CURRICULUM_LABEL: Record<SchoolSetup['framework'], string> = {
+  get uganda() { return i18n.t('ui:curriculumChoice.uganda') },
+  get cambridge() { return i18n.t('ui:curriculumChoice.cambridge') },
+}

@@ -26,6 +26,7 @@ import {
   Users,
   Wand2,
 } from 'lucide-react'
+import i18n from '../i18n'
 import type { Role } from '../types'
 
 export interface NavItem {
@@ -39,126 +40,127 @@ export interface NavItem {
 }
 
 export interface NavGroup {
+  /** Names the Account group, whatever language its label is shown in. */
+  id?: 'account'
   label?: string
   items: NavItem[]
 }
 
-const NOTIFICATIONS: NavItem = { label: 'Notifications', to: '/notifications', icon: Bell }
-const SETTINGS: NavItem = { label: 'Settings', to: '/settings', icon: Settings }
+/**
+ * A menu item. Its texts (nav:items.<key>, nav:mobile.<key>) are read in the current language each time they are
+ * shown, not when the app loads. `mobile`: true shows it in the mobile bottom bar; a key gives it a short label there.
+ */
+function item(key: string, to: string, icon: LucideIcon, mobile?: true | string): NavItem {
+  return {
+    to,
+    icon,
+    ...(mobile ? { mobile: true } : {}),
+    get label() {
+      return i18n.t(`nav:items.${key}`)
+    },
+    get mobileLabel() {
+      return typeof mobile === 'string' ? i18n.t(`nav:mobile.${mobile}`) : undefined
+    },
+  }
+}
+
+/** A labelled group of menu items (nav:groups.<key>). */
+function group(key: string, items: NavItem[]): NavGroup {
+  return {
+    ...(key === 'account' ? { id: 'account' as const } : {}),
+    get label() {
+      return i18n.t(`nav:groups.${key}`)
+    },
+    items,
+  }
+}
 
 /** Role-aware navigation. Each role only sees the areas specified for it. */
 export const NAVIGATION: Record<Role, NavGroup[]> = {
   teacher: [
-    { items: [{ label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard }] },
-    {
-      label: 'Learners',
-      items: [
-        { label: 'Students', to: '/students', icon: GraduationCap },
-        { label: 'Classes', to: '/classes', icon: Users },
-        { label: 'Add students & parents', to: '/data?tab=people', icon: UserPlus },
-      ],
-    },
-    {
-      label: 'Assessment & insight',
-      items: [
-        { label: 'Assessments', to: '/assessments', icon: ClipboardList },
-        { label: 'Performance', to: '/performance', icon: LineChart },
-        { label: 'Diagnostics', to: '/diagnostics', icon: Stethoscope },
-        { label: 'Analyse exam results', to: '/diagnostics/new', icon: FileSearch },
-        { label: 'Ask Sangezi Academia', to: '/ask-ai', icon: MessageSquareText },
-        { label: 'AI Guidance', to: '/guidance', icon: Sparkles },
-        { label: 'AI Assessment Builder', to: '/ai-assessments', icon: Wand2 },
-      ],
-    },
-    {
-      label: 'Planning',
-      items: [
-        { label: 'Curriculum', to: '/curriculum', icon: Library },
-        { label: 'Manual feed', to: '/data', icon: DatabaseZap },
-        { label: 'Reports', to: '/reports', icon: FileBarChart2 },
-      ],
-    },
-    { label: 'Account', items: [NOTIFICATIONS, SETTINGS] },
+    { items: [item('dashboard', '/dashboard', LayoutDashboard)] },
+    group('learners', [
+      item('students', '/students', GraduationCap),
+      item('classes', '/classes', Users),
+      item('addPeople', '/data?tab=people', UserPlus),
+    ]),
+    group('assessmentInsight', [
+      item('assessments', '/assessments', ClipboardList),
+      item('performance', '/performance', LineChart),
+      item('diagnostics', '/diagnostics', Stethoscope),
+      item('analyseExam', '/diagnostics/new', FileSearch),
+      item('askAi', '/ask-ai', MessageSquareText),
+      item('aiGuidance', '/guidance', Sparkles),
+      item('aiAssessmentBuilder', '/ai-assessments', Wand2),
+    ]),
+    group('planning', [
+      item('curriculum', '/curriculum', Library),
+      item('manualFeed', '/data', DatabaseZap),
+      item('reports', '/reports', FileBarChart2),
+    ]),
+    group('account', [item('notifications', '/notifications', Bell), item('settings', '/settings', Settings)]),
   ],
   admin: [
-    { items: [{ label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard }] },
-    {
-      label: 'School',
-      items: [
-        { label: 'Academic Structure', to: '/admin/structure', icon: Building2 },
-        { label: 'Users', to: '/admin/users', icon: UserCog },
-        { label: 'Teachers', to: '/admin/teachers', icon: School },
-        { label: 'Students', to: '/students', icon: GraduationCap },
-        { label: 'Classes', to: '/classes', icon: Users },
-      ],
-    },
-    {
-      label: 'Academics',
-      items: [
-        { label: 'Ask Sangezi Academia', to: '/ask-ai', icon: MessageSquareText },
-        { label: 'Curriculum', to: '/curriculum', icon: Library },
-        { label: 'Manual feed', to: '/data', icon: DatabaseZap },
-        { label: 'Reports', to: '/reports', icon: FileBarChart2 },
-      ],
-    },
-    { label: 'Account', items: [NOTIFICATIONS, SETTINGS] },
+    { items: [item('dashboard', '/dashboard', LayoutDashboard)] },
+    group('school', [
+      item('academicStructure', '/admin/structure', Building2),
+      item('users', '/admin/users', UserCog),
+      item('teachers', '/admin/teachers', School),
+      item('students', '/students', GraduationCap),
+      item('classes', '/classes', Users),
+    ]),
+    group('academics', [
+      item('askAi', '/ask-ai', MessageSquareText),
+      item('curriculum', '/curriculum', Library),
+      item('manualFeed', '/data', DatabaseZap),
+      item('reports', '/reports', FileBarChart2),
+    ]),
+    group('account', [item('notifications', '/notifications', Bell), item('settings', '/settings', Settings)]),
   ],
   parent: [
     {
       items: [
-        { label: 'Dashboard', to: '/parent/dashboard', icon: Home, mobile: true, mobileLabel: 'Home' },
-        { label: 'My Children', to: '/parent/children', icon: Users },
-        { label: 'Progress', to: '/parent/progress', icon: TrendingUp, mobile: true },
-        { label: 'Current Learning Focus', to: '/parent/focus', icon: Target, mobile: true, mobileLabel: 'Focus' },
-        { label: 'Home Support', to: '/parent/home-support', icon: HeartHandshake, mobile: true, mobileLabel: 'Help' },
-        { label: 'Ask Sangezi Academia', to: '/ask-ai', icon: Sparkles, mobile: true, mobileLabel: 'Ask AI' },
+        item('dashboard', '/parent/dashboard', Home, 'home'),
+        item('myChildren', '/parent/children', Users),
+        item('progress', '/parent/progress', TrendingUp, true),
+        item('learningFocus', '/parent/focus', Target, 'focus'),
+        item('homeSupport', '/parent/home-support', HeartHandshake, 'help'),
+        item('askAi', '/ask-ai', Sparkles, 'askAi'),
       ],
     },
-    {
-      label: 'Account',
-      items: [
-        { ...NOTIFICATIONS, mobile: true, mobileLabel: 'Alerts' },
-        { label: 'Profile & Settings', to: '/settings', icon: Settings },
-      ],
-    },
+    group('account', [item('notifications', '/notifications', Bell, 'alerts'), item('profileSettings', '/settings', Settings)]),
   ],
   student: [
     {
       items: [
-        { label: 'Dashboard', to: '/student/dashboard', icon: Home, mobile: true, mobileLabel: 'Home' },
-        { label: 'My Learning', to: '/student/learning', icon: BookOpenCheck, mobile: true, mobileLabel: 'Learning' },
-        { label: 'Practice', to: '/student/practice', icon: PencilRuler, mobile: true },
-        { label: 'Progress', to: '/student/progress', icon: TrendingUp, mobile: true },
-        { label: 'Ask Sangezi Academia', to: '/ask-ai', icon: Sparkles, mobile: true, mobileLabel: 'Ask AI' },
-        { label: 'Feedback', to: '/student/feedback', icon: MessageSquareText },
+        item('dashboard', '/student/dashboard', Home, 'home'),
+        item('myLearning', '/student/learning', BookOpenCheck, 'learning'),
+        item('practice', '/student/practice', PencilRuler, true),
+        item('progress', '/student/progress', TrendingUp, true),
+        item('askAi', '/ask-ai', Sparkles, 'askAi'),
+        item('feedback', '/student/feedback', MessageSquareText),
       ],
     },
-    {
-      label: 'Account',
-      items: [
-        { ...NOTIFICATIONS, mobile: true, mobileLabel: 'Alerts' },
-        { label: 'Profile & Settings', to: '/settings', icon: Settings },
-      ],
-    },
+    group('account', [item('notifications', '/notifications', Bell, 'alerts'), item('profileSettings', '/settings', Settings)]),
   ],
 }
 
-/** Page titles for routes not directly listed in the navigation. */
+/** Page titles (nav:titles.<key>) for routes not directly listed in the navigation. */
 const EXTRA_TITLES: { prefix: string; title: string }[] = [
-  { prefix: '/students/', title: 'Student Profile' },
-  { prefix: '/classes/', title: 'Class Details' },
-  { prefix: '/assessments/new', title: 'Create Assessment' },
-  { prefix: '/assessments/import', title: 'Import Results' },
-  { prefix: '/assessments/', title: 'Assessment Details' },
-  { prefix: '/diagnostics/', title: 'Diagnostic Report' },
-  { prefix: '/guidance/', title: 'Guidance Review' },
-  { prefix: '/ai-assessments/new', title: 'Generate Assessment' },
-  { prefix: '/ai-assessments/', title: 'Review AI Assessment' },
+  { prefix: '/students/', title: 'studentProfile' },
+  { prefix: '/classes/', title: 'classDetails' },
+  { prefix: '/assessments/new', title: 'createAssessment' },
+  { prefix: '/assessments/import', title: 'importResults' },
+  { prefix: '/assessments/', title: 'assessmentDetails' },
+  { prefix: '/diagnostics/', title: 'diagnosticReport' },
+  { prefix: '/guidance/', title: 'guidanceReview' },
+  { prefix: '/ai-assessments/new', title: 'generateAssessment' },
+  { prefix: '/ai-assessments/', title: 'reviewAiAssessment' },
 ]
 
 export function titleForPath(role: Role, pathname: string): string {
   const extra = EXTRA_TITLES.find((e) => pathname.startsWith(e.prefix))
-  if (extra) return extra.title
+  if (extra) return i18n.t(`nav:titles.${extra.title}`)
   for (const group of NAVIGATION[role]) {
     for (const item of group.items) {
       if (pathname === item.to || pathname.startsWith(item.to + '/')) return item.label

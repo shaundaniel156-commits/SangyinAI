@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 import { LogoMark } from './Logo'
 
@@ -14,6 +15,7 @@ export function SplashScreen({ loading }: { loading: boolean }) {
   const [phase, setPhase] = useState<'show' | 'fade' | 'done'>(loading ? 'show' : 'done')
   // When the splash last appeared, so a quick load still shows it for MIN_MS.
   const shownAt = useRef(0)
+  const { t } = useTranslation('nav')
 
   useEffect(() => {
     if (loading) {
@@ -36,7 +38,7 @@ export function SplashScreen({ loading }: { loading: boolean }) {
   return (
     <div
       role="status"
-      aria-label="Loading Sangezi Academia"
+      aria-label={t('shell.loadingApp')}
       className={cn(
         'fixed inset-0 z-100 flex flex-col items-center justify-center bg-black text-white transition-opacity ease-out',
         phase === 'fade' && 'pointer-events-none opacity-0',
@@ -63,7 +65,7 @@ export function SplashScreen({ loading }: { loading: boolean }) {
           <LogoMark className="relative size-20" onDark />
         </div>
         <p className="mt-6 text-3xl font-bold tracking-tight text-[#5b93e6]">Sangezi Academia</p>
-        <p className="mt-1.5 text-sm text-white/60">Loading your school’s data…</p>
+        <p className="mt-1.5 text-sm text-white/60">{t('shell.loadingData')}</p>
       </div>
       </div>
     </div>

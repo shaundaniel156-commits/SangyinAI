@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { ROLE_USERS } from '../data/users'
+import i18n from '../i18n'
 import { applyAccountLanguages } from '../i18n/account'
 import { API_URL, apiHeaders, getAuthProfile, setAuthToken, type AuthProfile } from '../lib/api'
 import { readStorage, writeStorage } from '../lib/storage'
@@ -56,12 +57,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       res = await fetch(`${API_URL}/auth/login`, { method: 'POST', headers: apiHeaders(), body: JSON.stringify({ email, password, ...(school ? { school } : {}) }) })
     } catch {
-      return { ok: false, error: 'Can’t reach the Sangezi Academia server. Check your connection and try again.' }
+      return { ok: false, error: i18n.t('auth:errors.cantReach') }
     }
 
     const body = (await res.json().catch(() => ({}))) as { token?: string; user?: AuthProfile; error?: string; message?: string }
     if (!res.ok || !body.token || !body.user) {
-      return { ok: false, error: body.error === 'Too many requests' ? (body.message ?? body.error) : (body.error ?? 'Sign-in failed. Please try again.') }
+      return { ok: false, error: body.error === 'Too many requests' ? (body.message ?? body.error) : (body.error ?? i18n.t('auth:errors.signInFailed')) }
     }
     setAuthToken(body.token, remember, body.user)
     applyAccountLanguages(body.user)
@@ -84,7 +85,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const signedInAs = profile && profile.role === active ? { id: profile.id, name: profile.name, email: profile.email, initials: initialsOf(profile.name) } : {}
     return {
       role: active,
-      user: { ...ROLE_USERS[active], ...signedInAs },
+      // title is read when shown (not copied here), so it follows the language of the screens.
+      user: { ...ROLE_USERS[active], get title() { return ROLE_USERS[active].title }, ...signedInAs },
       signedIn: role !== null && profile !== null,
       signIn,
       signOut,

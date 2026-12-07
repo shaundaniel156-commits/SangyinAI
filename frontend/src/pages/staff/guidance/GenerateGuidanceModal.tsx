@@ -1,5 +1,6 @@
 import { Wand2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../../components/ui/Button'
 import { SelectField } from '../../../components/ui/Field'
@@ -11,6 +12,7 @@ import { DIAGNOSTIC_REPORTS } from '../../../data/diagnostics'
 import { GUIDANCE_PLANS } from '../../../data/guidance'
 import { classesInScope } from '../../../data/selectors'
 import { getStudentsByClass } from '../../../data/students'
+import { LANGUAGES, contentLanguage, type Language } from '../../../i18n'
 import { api } from '../../../lib/api'
 import type { GuidancePlan, Student } from '../../../types'
 
@@ -40,6 +42,7 @@ interface Generated {
  * stays until the new one is approved). Nothing reaches a student or parent until the teacher approves it.
  */
 export function GenerateGuidanceModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation('staffAi')
   const { role } = useSession()
   const { refresh } = useLiveData()
   const { notify } = useToast()
@@ -49,6 +52,8 @@ export function GenerateGuidanceModal({ open, onClose }: { open: boolean; onClos
   const [studentId, setStudentId] = useState('all')
   // null: decided by the class (on when every student with gaps already has a plan, so a press still makes a draft).
   const [againChoice, setAgainChoice] = useState<boolean | null>(null)
+  // The language the AI writes these plans in: starts at the teacher's learning-content language.
+  const [language, setLanguage] = useState<Language>(contentLanguage)
   const [progress, setProgress] = useState<{ done: number; total: number; name: string } | null>(null)
 
   const students = getStudentsByClass(classId)
@@ -66,13 +71,13 @@ export function GenerateGuidanceModal({ open, onClose }: { open: boolean; onClos
     for (const [i, s] of targets.entries()) {
       setProgress({ done: i, total: targets.length, name: s.name })
       try {
-        const result = await api<Generated>('/guidance/generate', { body: { studentId: s.id, again } })
+        const result = await api<Generated>('/guidance/generate', { body: { studentId: s.id, again, language } })
         made.push(...result.plans)
         waiting.push(...(result.waiting ?? []))
         if (!result.plans.length && result.reason && targets.length === 1) note = result.reason
       } catch (error) {
         // Most likely the hourly limit or the server: stop here and say why.
-        note = `Stopped at ${s.name}: ${(error as Error).message}`
+        note = t('generate.stopped', { name: s.name, message: (error as Error).message })
         break
       }
     }
@@ -83,13 +88,13 @@ export function GenerateGuidanceModal({ open, onClose }: { open: boolean; onClos
     // One draft: open it, ready to edit. Nothing new but a draft is already waiting: open that one.
     const landOn = made.length === 1 ? made[0] : made.length === 0 ? waiting[0] : undefined
     if (made.length) {
-      notify(made.length === 1 ? 'Draft ready' : `${made.length} drafts ready for your review`, {
-        description: made.length === 1 ? 'Read it, press Edit to change anything, then approve to share it.' : 'They are under Awaiting review. Open each to edit and approve.',
+      notify(made.length === 1 ? t('generate.oneReady') : t('generate.manyReady', { count: made.length }), {
+        description: made.length === 1 ? t('generate.oneReadyDescription') : t('generate.manyReadyDescription'),
       })
     } else {
-      notify(landOn ? 'A draft is already waiting' : 'No new drafts', {
+      notify(landOn ? t('generate.waiting') : t('generate.none'), {
         tone: 'info',
-        description: note || (landOn ? 'Edit or approve it before generating another.' : 'No competency gaps are recorded for these students yet.'),
+        description: note || (landOn ? t('generate.waitingDescription') : t('generate.noneDescription')),
       })
     }
     if (landOn) navigate(`/guidance/${landOn.id}`)
@@ -99,22 +104,22 @@ export function GenerateGuidanceModal({ open, onClose }: { open: boolean; onClos
     <Modal
       open={open}
       onClose={progress ? () => {} : onClose}
-      title="Generate guidance"
-      description="The AI reads each student’s competency gaps and writes a draft plan. You edit it, then approve it; nothing is shared before that."
+      title={t('guidance.generate')}
+      description={t('generate.description')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={progress !== null}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button onClick={() => void run()} disabled={progress !== null || targets.length === 0} icon={<Wand2 className="size-4" aria-hidden />}>
-            {progress ? `Drafting ${progress.done + 1} of ${progress.total}…` : `Generate for ${targets.length} student${targets.length === 1 ? '' : 's'}`}
+            {progress ? t('generate.drafting', { current: progress.done + 1, total: progress.total }) : t('generate.submit', { count: targets.length })}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
         <SelectField
-          label="Class"
+          label={t('common:words.class')}
           value={classId}
           disabled={progress !== null}
           onChange={(e) => {
@@ -125,29 +130,36 @@ export function GenerateGuidanceModal({ open, onClose }: { open: boolean; onClos
           options={classes.map((c) => ({ value: c.id, label: c.name }))}
         />
         <SelectField
-          label="Student"
+          label={t('common:words.student')}
           value={studentId}
           disabled={progress !== null}
           onChange={(e) => setStudentId(e.target.value)}
-          options={[{ value: 'all', label: `All students with gaps (${withGaps.length})` }, ...students.map((s) => ({ value: s.id, label: s.name }))]}
+          options={[{ value: 'all', label: t('generate.allWithGaps', { count: withGaps.length }) }, ...students.map((s) => ({ value: s.id, label: s.name }))]}
+        />
+        <SelectField
+          label={t('shared.contentLanguage')}
+          value={language}
+          disabled={progress !== null}
+          onChange={(e) => setLanguage(e.target.value as Language)}
+          options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
         />
         {!one && covered.length > 0 && (
           <label className="flex items-start gap-2 text-sm text-ink-2">
             <input type="checkbox" checked={again} disabled={progress !== null} onChange={(e) => setAgainChoice(e.target.checked)} className="mt-0.5 size-4 rounded border-line-strong accent-brand-600" />
             <span>
-              Write a new draft for the {covered.length} student{covered.length === 1 ? '' : 's'} who already {covered.length === 1 ? 'has' : 'have'} a plan
-              <span className="block text-xs text-ink-3">The current plan stays in use until you approve the new one.</span>
+              {t('generate.again', { count: covered.length })}
+              <span className="block text-xs text-ink-3">{t('generate.againHint')}</span>
             </span>
           </label>
         )}
         {progress ? (
           <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand-ink" role="status" aria-live="polite">
-            Drafting a plan for {progress.name}… This takes up to half a minute per student.
+            {t('generate.progress', { name: progress.name })}
           </p>
         ) : targets.length === 0 ? (
-          <p className="rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn-ink">No competency gaps are recorded for this class yet. Use Analyse exam results first, then come back.</p>
+          <p className="rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn-ink">{t('generate.noGaps')}</p>
         ) : (
-          !one && withGaps.length > MAX_STUDENTS && <p className="text-xs text-ink-3">The first {MAX_STUDENTS} students are done now; generate again for the rest.</p>
+          !one && withGaps.length > MAX_STUDENTS && <p className="text-xs text-ink-3">{t('generate.firstBatch', { count: MAX_STUDENTS })}</p>
         )}
       </div>
     </Modal>

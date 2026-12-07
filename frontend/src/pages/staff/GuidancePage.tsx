@@ -1,5 +1,6 @@
 import { Sparkles, Wand2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AssistantCard, useAiChat } from '../../components/domain/AiChat'
 import { GuidanceCard } from '../../components/domain/GuidanceCard'
 import { Button, ButtonLink } from '../../components/ui/Button'
@@ -19,6 +20,7 @@ import { GenerateGuidanceModal } from './guidance/GenerateGuidanceModal'
 type TabId = 'all' | GuidanceStatus
 
 export function GuidancePage() {
+  const { t } = useTranslation('staffAi')
   const { role } = useSession()
   const { resolve } = useGuidanceReview()
   const [tab, setTab] = useState<TabId>('pending_review')
@@ -53,16 +55,16 @@ export function GuidancePage() {
   return (
     <>
       <PageHeader
-        title="AI Guidance"
-        description="Teaching plans suggested for each identified competency gap. Nothing reaches students or parents until you approve it."
+        title={t('guidance.title')}
+        description={t('guidance.description')}
         actions={
           <>
             <Button variant={nextPending ? 'secondary' : 'primary'} onClick={() => setGenerating(true)} icon={<Wand2 className="size-4" aria-hidden />}>
-              Generate guidance
+              {t('guidance.generate')}
             </Button>
             {nextPending && (
               <ButtonLink to={`/guidance/${nextPending.id}`} icon={<Sparkles className="size-4" aria-hidden />}>
-                Review next plan
+                {t('guidance.reviewNext')}
               </ButtonLink>
             )}
           </>
@@ -72,28 +74,28 @@ export function GuidancePage() {
       <Card className="xl:col-span-2">
         <div className="px-4 pt-2">
           <Tabs
-            label="Guidance status"
+            label={t('guidance.statusLabel')}
             value={tab}
             onChange={setTab}
             tabs={[
-              { id: 'pending_review', label: 'Awaiting review', count: count('pending_review') },
-              { id: 'approved', label: 'Approved', count: count('approved') },
-              { id: 'revision_requested', label: 'Revision requested', count: count('revision_requested') },
-              { id: 'overridden', label: 'Overridden', count: count('overridden') },
-              { id: 'all', label: 'All', count: plans.length },
+              { id: 'pending_review', label: t('guidance.tabPending'), count: count('pending_review') },
+              { id: 'approved', label: t('guidance.tabApproved'), count: count('approved') },
+              { id: 'revision_requested', label: t('guidance.tabRevision'), count: count('revision_requested') },
+              { id: 'overridden', label: t('guidance.tabOverridden'), count: count('overridden') },
+              { id: 'all', label: t('common:words.all'), count: plans.length },
             ]}
           />
         </div>
         <div className="border-b border-line p-4">
           <FilterBar
-            search={<SearchBar value={query} onChange={setQuery} placeholder="Search student or topic…" label="Search guidance" />}
+            search={<SearchBar value={query} onChange={setQuery} placeholder={t('guidance.searchPlaceholder')} label={t('guidance.searchLabel')} />}
             filters={[
               {
                 id: 'class',
-                label: 'Class',
+                label: t('common:words.class'),
                 value: classId,
                 onChange: setClassId,
-                options: [{ value: 'all', label: 'All classes' }, ...classesInScope(role).map((c) => ({ value: c.id, label: c.name }))],
+                options: [{ value: 'all', label: t('shared.allClasses') }, ...classesInScope(role).map((c) => ({ value: c.id, label: c.name }))],
               },
             ]}
           />
@@ -109,12 +111,12 @@ export function GuidancePage() {
         ) : (
           <EmptyState
             icon={Sparkles}
-            title="No plans here"
-            description={plans.length ? 'There are no guidance plans matching this view.' : 'Let the AI draft a guidance plan for each student’s competency gaps. You review, edit and approve before anything is shared.'}
+            title={t('guidance.emptyTitle')}
+            description={plans.length ? t('guidance.emptyFiltered') : t('guidance.emptyNone')}
             action={
               plans.length === 0 && (
                 <Button onClick={() => setGenerating(true)} icon={<Wand2 className="size-4" aria-hidden />}>
-                  Generate guidance
+                  {t('guidance.generate')}
                 </Button>
               )
             }
@@ -124,8 +126,8 @@ export function GuidancePage() {
         <AssistantCard
           chat={chat}
           className="xl:sticky xl:top-24 xl:self-start"
-          description="Ask anything while you review — how to teach a gap, how to group students, what to tell parents."
-          emptyHint="For example “How should I teach ratio to a learner who is far behind?” or “Which of these gaps should I start with?”"
+          description={t('guidance.assistantDescription')}
+          emptyHint={t('guidance.assistantHint')}
         />
       </div>
       {generating && <GenerateGuidanceModal open onClose={() => setGenerating(false)} />}

@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import type { SessionUser } from '../auth/session.ts'
 import { requireRole, requireUser } from '../auth/session.ts'
+import { contentLanguageOf } from '../ai/language.ts'
 import { markWrittenWork } from '../ai/markWork.ts'
 import { prisma } from '../db/client.ts'
 import { studentScope } from './access.ts'
@@ -111,9 +112,10 @@ export async function practiceRoutes(app: FastifyInstance) {
     const questions = item.aiAssessment.questions
     const work = parsed.data.work ?? {}
     const uploaded = questions.filter((q) => q.type === 'written_work' && work[q.id])
+    // The AI's feedback on a photo is written in the learner's own content language.
     const marks = await markWrittenWork(
       uploaded.map((q) => ({ prompt: q.prompt, answer: q.answer, explanation: q.explanation, competency: q.competency, ...work[q.id]! })),
-      { subject: item.aiAssessment.subject, classLevel: item.aiAssessment.class.level },
+      { subject: item.aiAssessment.subject, classLevel: item.aiAssessment.class.level, language: uploaded.length ? await contentLanguageOf(request) : 'en' },
     )
     const markOf = new Map(uploaded.map((q, i) => [q.id, marks[i] ?? null]))
 

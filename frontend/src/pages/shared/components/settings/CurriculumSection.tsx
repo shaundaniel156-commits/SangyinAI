@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '../../../../components/ui/StatusBadge'
 import { useLiveData } from '../../../../context/LiveDataContext'
@@ -14,6 +15,7 @@ import { SettingsSection } from './SettingsSection'
 
 /** The school's curriculum: administrators change it (saved with the school's details); teachers see it. */
 export function CurriculumSection() {
+  const { t } = useTranslation('settings')
   const { role } = useSession()
   const { live, refresh } = useLiveData()
   const { notify } = useToast()
@@ -24,29 +26,25 @@ export function CurriculumSection() {
   const options = CURRICULUM_FRAMEWORKS.filter((f) => f.id === 'uganda' || f.id === 'cambridge')
 
   const save = async () => {
-    if (!live) return notify('Offline', { tone: 'info', description: 'Sign in while connected to change the curriculum.' })
+    if (!live) return notify(t('offline'), { tone: 'info', description: t('curriculum.offlineDescription') })
     try {
       await api('/feed/institution', { method: 'PATCH', body: { framework } })
       await refresh()
-      notify('Curriculum saved', { description: 'The class names offered now follow it.' })
+      notify(t('curriculum.saved'), { description: t('curriculum.savedDescription') })
     } catch (error) {
-      notify('Not saved', { tone: 'info', description: (error as Error).message })
+      notify(t('notSaved'), { tone: 'info', description: (error as Error).message })
     }
   }
 
   return (
     <SettingsSection
-      title="Curriculum framework"
-      description={
-        admin
-          ? 'The school’s curriculum. With the type of school, it decides the class names offered. Each class can follow its own.'
-          : 'The curriculum your school follows, set by your school administrator.'
-      }
-      saveLabel={admin ? 'Save curriculum' : false}
+      title={t('curriculum.title')}
+      description={admin ? t('curriculum.descriptionAdmin') : t('curriculum.descriptionTeacher')}
+      saveLabel={admin ? t('curriculum.save') : false}
       onSave={save}
     >
       <fieldset>
-        <legend className="mb-3 text-sm font-medium text-ink">School curriculum</legend>
+        <legend className="mb-3 text-sm font-medium text-ink">{t('curriculum.legend')}</legend>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {options.map((f) => (
             <label
@@ -68,7 +66,7 @@ export function CurriculumSection() {
               />
               <span>
                 <span className="block text-sm font-medium text-ink">{f.name}</span>
-                <span className="mt-0.5 block text-sm text-ink-3">{f.description}</span>
+                <span className="mt-0.5 block text-sm text-ink-3">{t(`curriculum.frameworks.${f.id}`, { defaultValue: f.description })}</span>
               </span>
             </label>
           ))}
@@ -76,26 +74,20 @@ export function CurriculumSection() {
       </fieldset>
 
       <div className="mt-6">
-        <h3 className="text-sm font-medium text-ink">{admin ? 'Classes' : 'Your classes'}</h3>
+        <h3 className="text-sm font-medium text-ink">{admin ? t('curriculum.classes') : t('curriculum.yourClasses')}</h3>
         <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
           {classes.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
               <span className="text-ink">{c.name}</span>
-              <StatusBadge tone={c.framework === 'cambridge' ? 'accent' : 'neutral'}>{FRAMEWORK_LABEL[c.framework]}</StatusBadge>
+              <StatusBadge tone={c.framework === 'cambridge' ? 'accent' : 'neutral'}>{c.framework === 'institution' ? t('curriculum.ownCurriculum') : FRAMEWORK_LABEL[c.framework]}</StatusBadge>
             </li>
           ))}
         </ul>
         <p className="mt-2 text-xs text-ink-3">
           {admin ? (
-            <>
-              A class’s curriculum is set when the class is added or updated in{' '}
-              <Link to="/data?tab=people" className="font-medium text-brand-ink hover:underline">
-                Manual feed
-              </Link>{' '}
-              (Staff and classes, the Curriculum column).
-            </>
+            <Trans t={t} i18nKey="curriculum.classNoteAdmin" components={[<Link to="/data?tab=people" className="font-medium text-brand-ink hover:underline" />]} />
           ) : (
-            'Class curricula are set by your school administrator.'
+            t('curriculum.classNoteTeacher')
           )}
         </p>
       </div>

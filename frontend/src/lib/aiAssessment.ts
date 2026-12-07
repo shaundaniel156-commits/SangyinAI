@@ -11,21 +11,29 @@ import { getClass } from '../data/classes'
 import { CURRICULUM_FRAMEWORKS, getFramework } from '../data/curriculum'
 import { DIAGNOSTIC_REPORTS } from '../data/diagnostics'
 import { getStudentsByClass } from '../data/students'
+import i18n, { contentLanguage } from '../i18n'
 import type { AiAssessment, AiDifficulty, AiQuestion, AiQuestionType, CompetencyLevel, Student, Subject, TeachingPlan } from '../types'
 import { API_URL, apiHeaders } from './api'
 
+// Each label is read in the language of the screens at the moment it is shown.
 export const DIFFICULTY_LABEL: Record<AiDifficulty | 'mixed', string> = {
-  foundation: 'Foundation',
-  core: 'Core',
-  stretch: 'Stretch',
-  mixed: 'Mixed',
+  get foundation() { return i18n.t('ui:difficulty.foundation') },
+  get core() { return i18n.t('ui:difficulty.core') },
+  get stretch() { return i18n.t('ui:difficulty.stretch') },
+  get mixed() { return i18n.t('ui:difficulty.mixed') },
 }
 
 export const QUESTION_TYPE_LABEL: Record<AiQuestionType, string> = {
-  multiple_choice: 'Multiple choice',
-  short_answer: 'Short answer',
-  written_work: 'Written work',
+  get multiple_choice() { return i18n.t('ui:questionType.multiple_choice') },
+  get short_answer() { return i18n.t('ui:questionType.short_answer') },
+  get written_work() { return i18n.t('ui:questionType.written_work') },
 }
+
+// What a draft written without the AI says is learning content, so it is written in the learning-content language
+// (in English when that language's texts have not been fetched on this device).
+const draftLanguage = () => (i18n.hasResourceBundle(contentLanguage(), 'ui') ? contentLanguage() : 'en')
+const draftText = (key: string, values: Record<string, unknown> = {}) => i18n.t(`ui:draft.${key}`, { ...values, lng: draftLanguage() })
+const andList = (items: string[]) => items.join(` ${i18n.t('common:words.and', { lng: draftLanguage() })} `)
 
 export interface CompetencyGap {
   competency: string
@@ -91,6 +99,8 @@ export interface GenerateInput {
   types: AiQuestionType[]
   dueDate: string
   reportNotes: string
+  /** The language the AI writes this assessment in, when the teacher chose one on the form ('en' | 'sw' | 'lg'). */
+  language?: string
 }
 
 export type AiDraft = Omit<AiAssessment, 'id' | 'createdOn' | 'status' | 'sentOn'>
@@ -195,20 +205,18 @@ export function curriculumRefsFor(classId: string, subject: Subject, competency:
 function buildRationale(input: GenerateInput, questions: AiQuestion[]): string[] {
   const cls = getClass(input.classId)
   const gaps = detectGaps(input.classId, input.subject).filter((g) => input.competencies.includes(g.competency))
-  const lines = gaps.map(
-    (g) => `${g.competency}: ${g.needsSupport} of ${cls?.studentCount ?? '—'} students need support and ${g.developing} are still developing (class mastery ${g.average}%).`,
+  const lines = gaps.map((g) =>
+    draftText('rationaleGap', { competency: g.competency, needsSupport: g.needsSupport, total: cls?.studentCount ?? '—', developing: g.developing, average: g.average }),
   )
   const foundation = questions.filter((q) => q.difficulty === 'foundation').length
-  lines.push(
-    `Questions start with ${foundation} foundation item${foundation === 1 ? '' : 's'} to rebuild confidence, then move to core and stretch items so progress can be measured.`,
-  )
+  lines.push(draftText('rationaleFoundation', { count: foundation }))
   if (questions.length === 0) {
-    lines.push(`The AI service could not be reached and the question bank has nothing yet for ${input.competencies.join(', ')}, so no questions were written. Try again in a few minutes.`)
+    lines.push(draftText('rationaleNone', { topics: input.competencies.join(', ') }))
   } else if (questions.length < input.questionCount) {
-    lines.push(`Only ${questions.length} suitable questions matched your settings — add more question types or gaps for a longer assessment.`)
+    lines.push(draftText('rationaleShort', { found: questions.length }))
   }
-  if (input.reportNotes.trim()) lines.push('Your report notes were included as context when choosing and ordering questions.')
-  if (cls) lines.push(`Questions are aligned to the ${getFramework(cls.framework).name} for ${cls.level} — see the curriculum references below.`)
+  if (input.reportNotes.trim()) lines.push(draftText('rationaleNotes'))
+  if (cls) lines.push(draftText('rationaleAligned', { framework: getFramework(cls.framework).name, level: cls.level }))
   return lines
 }
 
@@ -220,18 +228,18 @@ export function availableQuestionCount(competencies: string[], types: AiQuestion
 // A sound general plan for when the AI can't be reached (the backend's ai/offline.ts has the same one).
 function templatePlan(competencies: string[]): TeachingPlan {
   return {
-    overview: `Take the gaps one at a time, weakest first: ${competencies.join(', ')}. About 40 minutes per gap over a week is usually enough; move on as soon as the quick check is passed.`,
+    overview: draftText('planOverview', { topics: competencies.join(', ') }),
     topics: competencies.map((competency) => ({
       competency,
-      approach: 'Worked examples with guided practice: model the method step by step, then let learners try in pairs while you check. (General plan — generate again when online for one based on the class’s evidence.)',
+      approach: draftText('planApproach'),
       steps: [
-        { title: 'Check the prerequisite', detail: `Two quick questions on the skill ${competency} builds on.`, minutes: 5 },
-        { title: `Model ${competency}`, detail: 'Work through two examples aloud, naming each step.', minutes: 10 },
-        { title: 'Guided practice', detail: 'Learners try two questions in pairs while you move around and check.', minutes: 15 },
-        { title: 'Quick check', detail: 'Five short questions done alone.', minutes: 10 },
+        { title: draftText('step1Title'), detail: draftText('step1Detail', { topic: competency }), minutes: 5 },
+        { title: draftText('step2Title', { topic: competency }), detail: draftText('step2Detail'), minutes: 10 },
+        { title: draftText('step3Title'), detail: draftText('step3Detail'), minutes: 15 },
+        { title: draftText('step4Title'), detail: draftText('step4Detail'), minutes: 10 },
       ],
-      recommendedTime: 'Two 20-minute sessions over one week',
-      stopWhen: 'Most learners get 4 of the 5 quick-check questions right on two different days.',
+      recommendedTime: draftText('planTime'),
+      stopWhen: draftText('planStopWhen'),
       commonMistakes: [],
     })),
   }
@@ -240,9 +248,9 @@ function templatePlan(competencies: string[]): TeachingPlan {
 /** Offline fallback: builds a draft from the local question bank. */
 export async function generateLocalDraft(input: GenerateInput): Promise<AiDraft> {
   const questions = pickQuestions(input)
-  const focus = input.competencies.length === 1 ? input.competencies[0]! : `${input.competencies.length} focus areas`
+  const focus = input.competencies.length === 1 ? input.competencies[0]! : draftText('focusAreas', { n: input.competencies.length })
   return {
-    title: `${focus} — Catch-up Practice`,
+    title: draftText('title', { focus }),
     classId: input.classId,
     subject: input.subject,
     competencies: input.competencies,
@@ -250,11 +258,11 @@ export async function generateLocalDraft(input: GenerateInput): Promise<AiDraft>
     questions,
     difficulty: input.difficulty,
     dueDate: input.dueDate,
-    messageToStudents: `This practice will help you strengthen ${input.competencies.join(' and ')}. Take your time, show your working, and check the explanation after each answer.`,
+    messageToStudents: draftText('messageToStudents', { topics: andList(input.competencies) }),
     reportNotes: input.reportNotes,
     rationale: buildRationale(input, questions),
     curriculumRefs: input.competencies.flatMap((c) => curriculumRefsFor(input.classId, input.subject, c)),
-    parentNote: `This week your child is practising ${input.competencies.join(' and ')} with a short set of questions from school. You can help by asking them to show you one question they solved and explain how they worked it out. A few minutes is enough.`,
+    parentNote: draftText('parentNote', { topics: andList(input.competencies) }),
     shareWithParents: true,
     teachingPlan: templatePlan(input.competencies),
     source: 'offline',
@@ -299,7 +307,7 @@ export async function generateAssessmentDraft(input: GenerateInput): Promise<AiD
   }
 
   try {
-    const res = await fetch(`${API_URL}/ai/assessments/generate`, { method: 'POST', headers: apiHeaders(), body: JSON.stringify(request) })
+    const res = await fetch(`${API_URL}/ai/assessments/generate`, { method: 'POST', headers: apiHeaders(), body: JSON.stringify(input.language ? { ...request, language: input.language } : request) })
     if (!res.ok) throw new Error(`Server replied ${res.status}`)
     const { draft, source } = (await res.json()) as { draft: ServerDraft; source: 'gemini' | 'claude' | 'offline' }
     // No topics chosen: the AI picked them from the teacher's instructions, so take them from its questions.

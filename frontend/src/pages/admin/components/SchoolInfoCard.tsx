@@ -1,18 +1,20 @@
+import { useTranslation } from 'react-i18next'
 import { Card, CardHeader } from '../../../components/ui/Card'
 import { SCHOOL, schoolName } from '../../../data/school'
 
 /** Read-only summary of the school's details. */
 export function SchoolInfoCard({ classCount, studentCount }: { classCount: number; studentCount: number }) {
+  const { t } = useTranslation('admin')
   const rows: [string, string][] = [
-    ['School name', schoolName()],
-    ['Type', SCHOOL.type],
-    ['Location', SCHOOL.location],
-    ['Academic year', SCHOOL.academicYear],
-    ['Classes / students', `${classCount} / ${studentCount}`],
+    [t('schoolInfo.schoolName'), schoolName()],
+    [t('common:words.type'), SCHOOL.type],
+    [t('schoolInfo.location'), SCHOOL.location],
+    [t('schoolInfo.academicYear'), SCHOOL.academicYear],
+    [t('schoolInfo.classesStudents'), `${classCount} / ${studentCount}`],
   ]
   return (
     <Card>
-      <CardHeader title="School information" description="As recorded for your school" />
+      <CardHeader title={t('schoolInfo.title')} description={t('schoolInfo.description')} />
       <dl className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map(([label, value]) => (
           <div key={label} className="min-w-0">

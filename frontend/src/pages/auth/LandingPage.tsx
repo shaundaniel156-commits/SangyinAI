@@ -1,32 +1,35 @@
 import { ArrowRight, BookOpenCheck, Bot, Layers, MessageCircle, Stethoscope, TrendingUp, WifiOff, Zap } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ACCENT, AuthCanvas, AuthHeader, LOGO_BLUE, PhotoBackdrop } from './AuthChrome'
 
+// Texts are named by their key in the auth translations (landing.<key>) and translated where they are shown.
 const HIGHLIGHTS = [
-  { icon: Stethoscope, title: 'Diagnose', text: 'Competency-level diagnosis from student performance' },
-  { icon: BookOpenCheck, title: 'Guide', text: 'Curriculum-aligned teaching guidance, reviewed by teachers' },
-  { icon: WifiOff, title: 'Work offline', text: 'Designed for offline-first, low-bandwidth schools' },
+  { icon: Stethoscope, title: 'diagnoseTitle', text: 'diagnoseText' },
+  { icon: BookOpenCheck, title: 'guideTitle', text: 'guideText' },
+  { icon: WifiOff, title: 'offlineTitle', text: 'offlineText' },
 ]
 
 const STATS = [
-  { icon: TrendingUp, value: '2', label: 'Curricula Supported' },
-  { icon: Zap, value: '4', label: 'Role Workspaces' },
-  { icon: Bot, value: '24/7', label: 'AI Guidance' },
+  { icon: TrendingUp, value: '2', label: 'statCurricula' },
+  { icon: Zap, value: '4', label: 'statWorkspaces' },
+  { icon: Bot, value: '24/7', label: 'statGuidance' },
 ]
 
 const NAV = [
-  { href: '#features', label: 'Features' },
-  { href: '#curricula', label: 'Curricula' },
+  { href: '#features', label: 'navFeatures' },
+  { href: '#curricula', label: 'navCurricula' },
 ]
 
 /** Public landing page. Sign-in lives on its own page at /login. */
 export function LandingPage() {
+  const { t } = useTranslation('auth')
   return (
     <AuthCanvas>
       <AuthHeader>
         {NAV.map((n) => (
           <a key={n.href} href={n.href} className="hidden transition-colors hover:text-white sm:inline">
-            {n.label}
+            {t(`landing.${n.label}`)}
           </a>
         ))}
         <Link
@@ -34,7 +37,7 @@ export function LandingPage() {
           className="rounded-md px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
           style={{ backgroundColor: LOGO_BLUE }}
         >
-          Sign in
+          {t('common:actions.signIn')}
         </Link>
       </AuthHeader>
 
@@ -46,19 +49,15 @@ export function LandingPage() {
           style={{ color: ACCENT, borderColor: 'rgba(91,147,230,0.3)', backgroundColor: 'rgba(91,147,230,0.08)' }}
         >
           <Bot className="size-3.5" aria-hidden />
-          AI-Guided Adaptive Education
+          {t('landing.badge')}
         </span>
 
         <h1 className="mt-7 text-4xl font-normal leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-          Transform Your Classroom with
-          <span className="mt-1 block" style={{ color: ACCENT }}>
-            Intelligent Guidance
-          </span>
+          <Trans t={t} i18nKey="landing.headline" components={[<span className="mt-1 block" style={{ color: ACCENT }} />]} />
         </h1>
 
         <p className="mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
-          From competency-level diagnosis to curriculum-aligned teaching guidance. Help every learner grow with AI insights
-          designed for everyday schools, reviewed by the teachers who know them.
+          {t('landing.intro')}
         </p>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -67,7 +66,7 @@ export function LandingPage() {
             className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
             style={{ backgroundColor: LOGO_BLUE }}
           >
-            Sign in to your workspace
+            {t('landing.signInWorkspace')}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
           <a
@@ -76,18 +75,18 @@ export function LandingPage() {
             style={{ color: ACCENT, borderColor: ACCENT }}
           >
             <MessageCircle className="size-4" aria-hidden />
-            See how it works
+            {t('landing.seeHow')}
           </a>
         </div>
         {/* There is no sign-up: every account is made by the school. */}
         <p className="mt-5 max-w-md text-sm text-white/55">
-          Accounts are created by your school: the administrator adds teachers, and the administrator or a teacher adds students and parents. Ask your school for your sign-in details.
+          {t('accountsNote')}
         </p>
 
         <dl className="mt-12 grid grid-cols-3 gap-6 sm:gap-20">
           {STATS.map((s) => (
             <div key={s.label} className="flex flex-col items-center">
-              <dt className="order-2 mt-1 text-xs text-white/70 sm:text-sm">{s.label}</dt>
+              <dt className="order-2 mt-1 text-xs text-white/70 sm:text-sm">{t(`landing.${s.label}`)}</dt>
               <dd className="order-1 flex items-center gap-1.5 text-2xl font-bold" style={{ color: ACCENT }}>
                 <s.icon className="size-4" aria-hidden />
                 {s.value}
@@ -105,8 +104,8 @@ export function LandingPage() {
               <span className="grid size-9 place-items-center rounded-lg" style={{ color: ACCENT, backgroundColor: 'rgba(91,147,230,0.1)' }}>
                 <h.icon className="size-4" aria-hidden />
               </span>
-              <h3 className="mt-4 font-semibold">{h.title}</h3>
-              <p className="mt-1 text-sm text-white/60">{h.text}</p>
+              <h3 className="mt-4 font-semibold">{t(`landing.${h.title}`)}</h3>
+              <p className="mt-1 text-sm text-white/60">{t(`landing.${h.text}`)}</p>
             </div>
           ))}
         </div>

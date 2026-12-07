@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { aiAvailable, askAiForJson, type AiProvider } from './ask.ts'
 import { logAiError } from './errors.ts'
 import { frameworkName, institutionContext } from './institution.ts'
+import { BodyLanguageSchema, languageReminder, withLanguage, type ContentLanguage } from './language.ts'
 
 // What the teacher's screen sends: one student's gap, without the student's name.
 export const GuidanceRequestSchema = z.object({
@@ -15,6 +16,8 @@ export const GuidanceRequestSchema = z.object({
   studentFeedback: z.string().describe('e.g. "Found it difficult; needs more help"'),
   // When a teacher asks for a plan to be rewritten: what they want changed.
   teacherRequest: z.string().max(3000).optional(),
+  // The language to write the plan in (en, sw or lg). Left out: the teacher's own content language.
+  language: BodyLanguageSchema,
 })
 export type GuidanceRequest = z.infer<typeof GuidanceRequestSchema>
 
@@ -103,7 +106,8 @@ function templatePlan(r: GuidanceRequest): GuidancePlan {
 }
 
 // schoolId: the signed-in user's institution, so the plan can draw on its reference material.
-export async function generateGuidance(r: GuidanceRequest, schoolId?: string): Promise<{ plan: GuidancePlan; source: AiProvider | 'offline' }> {
+// language: the language the AI writes the plan in (the general plan used without the AI is in English only).
+export async function generateGuidance(r: GuidanceRequest, schoolId?: string, language: ContentLanguage = 'en'): Promise<{ plan: GuidancePlan; source: AiProvider | 'offline' }> {
   if (!aiAvailable()) return { plan: templatePlan(r), source: 'offline' }
   const context = await institutionContext(schoolId, { subject: r.subject, level: r.classLevel, topics: [r.competencyGap] })
   const prompt = `Class level: ${r.classLevel}
@@ -116,7 +120,7 @@ Evidence from assessments:
 ${r.evidence.map((e) => `- ${e}`).join('\n') || '- (none supplied)'}
 What the learner said: ${r.studentFeedback || '(nothing)'}${r.teacherRequest ? `\nThe teacher asked for an earlier plan to be rewritten. Follow their request: ${r.teacherRequest}` : ''}${context.references ? `\n\n${context.references}` : ''}`
   try {
-    const answer = await askAiForJson(GuidancePlanSchema, GUIDANCE_SYSTEM_PROMPT, prompt, 'guidance')
+    const answer = await askAiForJson(GuidancePlanSchema, withLanguage(GUIDANCE_SYSTEM_PROMPT, language), prompt + languageReminder(language), 'guidance')
     if (!answer) return { plan: templatePlan(r), source: 'offline' }
     return { plan: answer.value, source: answer.source }
   } catch (error) {

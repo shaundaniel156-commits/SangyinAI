@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { AssistantCard, useAiChat } from '../../components/domain/AiChat'
 import { GuidanceStatusBadge } from '../../components/domain/GuidanceStatusBadge'
@@ -42,6 +43,7 @@ import { EditPlanModal, OverrideModal, RevisionModal } from './guidance/Decision
 type ModalId = 'edit' | 'revision' | 'override' | null
 
 export function GuidanceDetailPage() {
+  const { t } = useTranslation('staffAi')
   const { id = '' } = useParams()
   const base = getGuidance(id)
   const { resolve, decide, reset, decisions } = useGuidanceReview()
@@ -55,7 +57,7 @@ export function GuidanceDetailPage() {
   if (!base) {
     return (
       <Card>
-        <EmptyState icon={Sparkles} title="Guidance plan not found" action={<ButtonLink to="/guidance">Back to AI Guidance</ButtonLink>} />
+        <EmptyState icon={Sparkles} title={t('guidanceDetail.notFound')} action={<ButtonLink to="/guidance">{t('guidanceDetail.back')}</ButtonLink>} />
       </Card>
     )
   }
@@ -81,62 +83,62 @@ export function GuidanceDetailPage() {
 
   const approve = () => {
     decide(plan.id, 'approved')
-    notify('Plan approved and shared', { description: 'The student now sees the steps under My Learning, and the home-support note has gone to their parents.' })
+    notify(t('guidanceDetail.approvedToast'), { description: t('guidanceDetail.approvedToastDescription') })
   }
 
   return (
     <>
       <PageHeader
-        back={{ to: '/guidance', label: 'AI Guidance' }}
-        title={`Teaching guidance · ${plan.competencyGap}`}
-        description={`${student?.name} · ${cls?.name} · ${plan.subject} · Suggested ${formatDate(plan.createdOn)}`}
+        back={{ to: '/guidance', label: t('guidance.title') }}
+        title={t('guidanceDetail.title', { gap: plan.competencyGap })}
+        description={`${student?.name} · ${cls?.name} · ${plan.subject} · ${t('guidanceDetail.suggested', { date: formatDate(plan.createdOn) })}`}
         meta={
           <>
             <GuidanceStatusBadge status={plan.status} />
             <StatusBadge tone="accent" icon={Sparkles}>
-              AI-suggested · teacher review required
+              {t('guidanceDetail.aiSuggested')}
             </StatusBadge>
-            {plan.edited && <StatusBadge icon={PencilLine}>Edited by teacher</StatusBadge>}
+            {plan.edited && <StatusBadge icon={PencilLine}>{t('guidanceDetail.edited')}</StatusBadge>}
           </>
         }
       />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <ol className="xl:col-span-2" aria-label="Guidance workflow">
-          <Step icon={UserRound} title="Student">
+        <ol className="xl:col-span-2" aria-label={t('guidanceDetail.workflowLabel')}>
+          <Step icon={UserRound} title={t('common:words.student')}>
             <div className="flex flex-wrap items-center gap-3">
               <Avatar initials={student?.initials ?? ''} />
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-ink">{student?.name}</p>
                 <p className="text-sm text-ink-3">
-                  {cls?.name} · Overall average {student?.average}%
+                  {t('guidanceDetail.overallAverage', { className: cls?.name, average: student?.average })}
                 </p>
               </div>
               <ButtonLink to={`/students/${student?.id}`} variant="ghost" size="sm">
-                View profile
+                {t('guidanceDetail.viewProfile')}
               </ButtonLink>
             </div>
           </Step>
 
-          <Step icon={Target} title="Identified competency gap" tone="bad">
+          <Step icon={Target} title={t('guidanceDetail.stepGap')} tone="bad">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-lg font-semibold text-ink">{plan.competencyGap}</p>
-              <StatusBadge tone="bad">Needs support{gapScore !== undefined && ` · ${gapScore}%`}</StatusBadge>
+              <StatusBadge tone="bad">{gapScore !== undefined ? t('guidanceDetail.needsSupportScore', { score: gapScore }) : t('guidanceDetail.needsSupport')}</StatusBadge>
             </div>
             <p className="mt-1 text-sm text-ink-3">{plan.curriculumReference}</p>
             {diagnostic && (
               <Link to={`/diagnostics/${diagnostic.id}`} className="mt-2 inline-block text-sm font-medium text-brand-ink hover:underline">
-                See diagnostic evidence
+                {t('guidanceDetail.evidenceLink')}
               </Link>
             )}
           </Step>
 
-          <Step icon={BookOpenCheck} title="Recommended teaching approach">
+          <Step icon={BookOpenCheck} title={t('guidanceDetail.stepApproach')}>
             <p className="font-medium text-ink">{plan.teachingApproach.method}</p>
             <p className="mt-1 text-sm leading-relaxed text-ink-2">{plan.teachingApproach.rationale}</p>
           </Step>
 
-          <Step icon={ListOrdered} title="Suggested sequence">
+          <Step icon={ListOrdered} title={t('guidanceDetail.stepSequence')}>
             <ol className="space-y-3">
               {plan.sequence.map((s, i) => (
                 <li key={`${i}-${s.title}`} className="flex gap-3">
@@ -144,18 +146,18 @@ export function GuidanceDetailPage() {
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
                       {s.title}
-                      {s.minutes ? <span className="tabular rounded-full bg-surface-3 px-2 py-0.5 text-xs font-normal text-ink-3">{s.minutes} min</span> : null}
+                      {s.minutes ? <span className="tabular rounded-full bg-surface-3 px-2 py-0.5 text-xs font-normal text-ink-3">{t('shared.minutes', { count: s.minutes })}</span> : null}
                     </p>
                     <p className="mt-0.5 text-sm leading-relaxed text-ink-2">{s.detail}</p>
                     {s.example && (
                       <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-sm text-ink-2">
-                        <span className="font-medium text-ink">Example: </span>
+                        <span className="font-medium text-ink">{t('shared.example')} </span>
                         {s.example}
                       </p>
                     )}
                     {s.check && (
                       <p className="mt-1.5 text-sm text-ink-2">
-                        <span className="font-medium text-ink">Check before moving on: </span>
+                        <span className="font-medium text-ink">{t('shared.checkBeforeMovingOn')} </span>
                         {s.check}
                       </p>
                     )}
@@ -165,11 +167,11 @@ export function GuidanceDetailPage() {
             </ol>
           </Step>
 
-          <Step icon={CalendarClock} title="Suggested pacing">
+          <Step icon={CalendarClock} title={t('guidanceDetail.stepPacing')}>
             <p className="text-sm text-ink-2">{plan.pacing}</p>
           </Step>
 
-          <Step icon={PencilRuler} title="Practice recommendation">
+          <Step icon={PencilRuler} title={t('guidanceDetail.stepPractice')}>
             <ul className="space-y-2">
               {plan.practice.map((p) => (
                 <li key={p} className="flex items-center gap-2 rounded-lg bg-surface-2 px-3 py-2 text-sm text-ink">
@@ -181,7 +183,7 @@ export function GuidanceDetailPage() {
           </Step>
 
           {plan.materials && plan.materials.length > 0 && (
-            <Step icon={ClipboardPen} title="What you need">
+            <Step icon={ClipboardPen} title={t('guidanceDetail.stepMaterials')}>
               <ul className="flex flex-wrap gap-2">
                 {plan.materials.map((m) => (
                   <li key={m} className="rounded-full border border-line bg-surface-2 px-3 py-1 text-sm text-ink-2">
@@ -193,13 +195,13 @@ export function GuidanceDetailPage() {
           )}
 
           {plan.commonMistakes && plan.commonMistakes.length > 0 && (
-            <Step icon={ShieldAlert} title="Mistakes to watch for">
+            <Step icon={ShieldAlert} title={t('guidanceDetail.stepMistakes')}>
               <ul className="space-y-3">
                 {plan.commonMistakes.map((m) => (
                   <li key={m.mistake} className="text-sm">
                     <p className="font-medium text-ink">{m.mistake}</p>
                     <p className="mt-0.5 text-ink-2">
-                      <span className="font-medium text-ink">How to correct it: </span>
+                      <span className="font-medium text-ink">{t('guidanceDetail.fix')} </span>
                       {m.fix}
                     </p>
                   </li>
@@ -209,12 +211,12 @@ export function GuidanceDetailPage() {
           )}
 
           {plan.successCheck && (
-            <Step icon={Check} title="How you will know it worked">
+            <Step icon={Check} title={t('guidanceDetail.stepSuccess')}>
               <p className="rounded-lg bg-good-soft px-3 py-2 text-sm text-good-ink">{plan.successCheck}</p>
             </Step>
           )}
 
-          <Step icon={ClipboardPen} title="Teacher decision" last tone="brand">
+          <Step icon={ClipboardPen} title={t('guidanceDetail.stepDecision')} last tone="brand">
             <DecisionPanel
               status={plan.status}
               note={plan.teacherNote}
@@ -226,7 +228,7 @@ export function GuidanceDetailPage() {
               onOverride={() => setModal('override')}
               onReset={() => {
                 reset(plan.id)
-                notify('Decision cleared', { tone: 'info' })
+                notify(t('guidanceDetail.decisionCleared'), { tone: 'info' })
               }}
             />
           </Step>
@@ -234,16 +236,16 @@ export function GuidanceDetailPage() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Outputs from this plan" description="One plan, three versions for different readers" />
+            <CardHeader title={t('guidanceDetail.outputsTitle')} description={t('guidanceDetail.outputsDescription')} />
             <div className="px-4 pt-1">
               <Tabs
-                label="Plan outputs"
+                label={t('guidanceDetail.outputsLabel')}
                 value={output}
                 onChange={setOutput}
                 tabs={[
-                  { id: 'teacher', label: 'Teacher' },
-                  { id: 'parent', label: 'Parent' },
-                  { id: 'student', label: 'Student' },
+                  { id: 'teacher', label: t('common:words.teacher') },
+                  { id: 'parent', label: t('common:words.parent') },
+                  { id: 'student', label: t('common:words.student') },
                 ]}
               />
             </div>
@@ -253,7 +255,7 @@ export function GuidanceDetailPage() {
                 {student?.name} · {plan.competencyGap} · {plan.curriculumReference}
               </p>
               {output === 'teacher' && (
-                <OutputBlock icon={ClipboardPen} title="Lesson guidance sheet">
+                <OutputBlock icon={ClipboardPen} title={t('guidanceDetail.sheet')}>
                   <p className="text-sm font-medium text-ink">{plan.teachingApproach.method}</p>
                   <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-ink-2">
                     {plan.sequence.map((s) => (
@@ -261,7 +263,7 @@ export function GuidanceDetailPage() {
                     ))}
                   </ol>
                   <p className="mt-2 text-sm text-ink-3">{plan.pacing}</p>
-                  <p className="mt-3 text-sm text-ink-3">Practice materials</p>
+                  <p className="mt-3 text-sm text-ink-3">{t('guidanceDetail.practiceMaterials')}</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink-2">
                     {plan.practice.map((p) => (
                       <li key={p}>{p}</li>
@@ -270,15 +272,15 @@ export function GuidanceDetailPage() {
                 </OutputBlock>
               )}
               {output === 'parent' && (
-                <OutputBlock icon={HeartHandshake} title="Home-support note">
-                  <p className="text-sm text-ink-3">Current Learning Focus</p>
+                <OutputBlock icon={HeartHandshake} title={t('guidanceDetail.homeNote')}>
+                  <p className="text-sm text-ink-3">{t('guidanceDetail.focus')}</p>
                   <p className="font-medium text-ink">{plan.competencyGap}</p>
-                  <p className="mt-3 text-sm text-ink-3">How you can help</p>
+                  <p className="mt-3 text-sm text-ink-3">{t('guidanceDetail.howHelp')}</p>
                   <p className="text-sm text-ink-2">{plan.outputs.parentNote}</p>
                 </OutputBlock>
               )}
               {output === 'student' && (
-                <OutputBlock icon={GraduationCap} title="Step-by-step guide">
+                <OutputBlock icon={GraduationCap} title={t('guidanceDetail.guide')}>
                   <ol className="space-y-3">
                     {guide.map((s, i) => (
                       <li key={`${i}-${s.title}`} className="flex gap-2 text-sm text-ink">
@@ -288,13 +290,13 @@ export function GuidanceDetailPage() {
                           {s.detail && <p className="mt-0.5 text-ink-2">{s.detail}</p>}
                           {s.example && (
                             <p className="mt-1 text-ink-2">
-                              <span className="font-medium text-ink">Example: </span>
+                              <span className="font-medium text-ink">{t('shared.example')} </span>
                               {s.example}
                             </p>
                           )}
                           {s.check && (
                             <p className="mt-1 text-ink-2">
-                              <span className="font-medium text-ink">Check yourself: </span>
+                              <span className="font-medium text-ink">{t('shared.checkYourself')} </span>
                               {s.check}
                             </p>
                           )}
@@ -306,12 +308,12 @@ export function GuidanceDetailPage() {
               )}
               </div>
               <Button variant="secondary" size="sm" className="mt-4 w-full" icon={<Printer className="size-4" aria-hidden />} onClick={printSection}>
-                Print {output === 'teacher' ? 'lesson guidance sheet' : output === 'parent' ? 'take-home note' : 'step-by-step guide'}
+                {output === 'teacher' ? t('guidanceDetail.printTeacher') : output === 'parent' ? t('guidanceDetail.printParent') : t('guidanceDetail.printStudent')}
               </Button>
               <p className={cn('mt-4 rounded-lg px-3 py-2 text-xs', plan.status === 'approved' ? 'bg-good-soft text-good-ink' : 'bg-surface-2 text-ink-3')}>
                 {plan.status === 'approved'
-                  ? 'Approved — shared with the student and their parents.'
-                  : 'Not shared yet. Parents and students only see this after you approve the plan.'}
+                  ? t('guidanceDetail.shared')
+                  : t('guidanceDetail.notShared')}
               </p>
             </CardBody>
           </Card>
@@ -319,8 +321,8 @@ export function GuidanceDetailPage() {
           <AssistantCard
             chat={chat}
             className="xl:sticky xl:top-24"
-            description="Ask about this plan — how to run a step, another example, what to do if it isn’t working."
-            emptyHint="For example “Give me three more examples for step 2”, “How do I explain this with bottle tops?” or “What if the learner still gets it wrong?”"
+            description={t('guidanceDetail.assistantDescription')}
+            emptyHint={t('guidanceDetail.assistantHint')}
           />
         </div>
       </div>
@@ -379,6 +381,7 @@ interface DecisionPanelProps {
 }
 
 function DecisionPanel({ status, note, decidedAt, decided, onApprove, onEdit, onRevision, onOverride, onReset }: DecisionPanelProps) {
+  const { t } = useTranslation('staffAi')
   return (
     <div>
       {status !== 'pending_review' && (
@@ -389,31 +392,31 @@ function DecisionPanel({ status, note, decidedAt, decided, onApprove, onEdit, on
           )}
         >
           <p className="font-medium">
-            {status === 'approved' && 'You approved this plan.'}
-            {status === 'revision_requested' && 'You requested a revision of this plan.'}
-            {status === 'overridden' && 'You overrode this plan with your own approach.'}
+            {status === 'approved' && t('guidanceDetail.youApproved')}
+            {status === 'revision_requested' && t('guidanceDetail.youRequested')}
+            {status === 'overridden' && t('guidanceDetail.youOverrode')}
             {decidedAt && <span className="font-normal"> · {decidedAt}</span>}
           </p>
           {note && <p className="mt-1">“{note}”</p>}
         </div>
       )}
-      <p className="mb-3 text-sm text-ink-2">Review the plan above, then choose what should happen next. You stay in control of what is taught.</p>
+      <p className="mb-3 text-sm text-ink-2">{t('guidanceDetail.decisionIntro')}</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="success" icon={<Check className="size-4" aria-hidden />} onClick={onApprove} disabled={status === 'approved'}>
-          Approve
+          {t('common:actions.approve')}
         </Button>
         <Button variant="secondary" icon={<PencilLine className="size-4" aria-hidden />} onClick={onEdit}>
-          Edit
+          {t('common:actions.edit')}
         </Button>
         <Button variant="secondary" icon={<RotateCcw className="size-4" aria-hidden />} onClick={onRevision}>
-          Request revision
+          {t('guidanceDetail.requestRevision')}
         </Button>
         <Button variant="danger" icon={<ShieldAlert className="size-4" aria-hidden />} onClick={onOverride}>
-          Override
+          {t('guidanceDetail.override')}
         </Button>
         {decided && (
           <Button variant="ghost" onClick={onReset}>
-            Clear decision
+            {t('guidanceDetail.clearDecision')}
           </Button>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Modal } from '../../../components/ui/Modal'
 import { api } from '../../../lib/api'
 import { cn } from '../../../lib/cn'
@@ -19,6 +20,7 @@ interface Work {
 
 /** The photos a student uploaded for the written-work questions of a sent assessment, for the teacher to read. */
 export function StudentWorkModal({ assessment: a, student, onClose }: { assessment: AiAssessment; student: Student | null; onClose: () => void }) {
+  const { t } = useTranslation('staffAi')
   const [work, setWork] = useState<Work[] | null>(null)
   const [error, setError] = useState('')
 
@@ -32,13 +34,13 @@ export function StudentWorkModal({ assessment: a, student, onClose }: { assessme
   }, [a.id, student])
 
   return (
-    <Modal open={student !== null} onClose={onClose} size="lg" title={student ? `${student.name}’s written work` : ''} description={a.title}>
+    <Modal open={student !== null} onClose={onClose} size="lg" title={student ? t('studentWork.title', { name: student.name }) : ''} description={a.title}>
       {error ? (
         <p className="text-sm text-bad-ink">{error}</p>
       ) : !work ? (
-        <p className="text-sm text-ink-3">Loading…</p>
+        <p className="text-sm text-ink-3">{t('common:state.loading')}</p>
       ) : work.length === 0 ? (
-        <p className="text-sm text-ink-3">No photos uploaded yet.</p>
+        <p className="text-sm text-ink-3">{t('studentWork.none')}</p>
       ) : (
         <ol className="space-y-6">
           {work.map((w, i) => {
@@ -51,15 +53,15 @@ export function StudentWorkModal({ assessment: a, student, onClose }: { assessme
                   <span className="mr-2 text-ink-3">{n}.</span>
                   {w.prompt}
                 </p>
-                <img src={w.image} alt={`Work for question ${n}`} className="mt-3 max-h-[28rem] w-auto rounded-lg border border-line" />
+                <img src={w.image} alt={t('studentWork.alt', { number: n })} className="mt-3 max-h-[28rem] w-auto rounded-lg border border-line" />
                 <div className={cn('mt-3 flex gap-2 rounded-lg px-3 py-2 text-sm', tone)}>
                   <Icon className={cn('mt-0.5 size-4 shrink-0', w.correct === false && 'text-bad')} aria-hidden />
                   <div className="min-w-0">
                     <p className="font-medium">
-                      {w.correct === null ? 'The AI could not mark this — please read it yourself' : w.correct ? 'Marked correct by the AI' : 'Marked not yet correct by the AI'}
+                      {w.correct === null ? t('studentWork.unmarked') : w.correct ? t('studentWork.correct') : t('studentWork.incorrect')}
                     </p>
                     {w.feedback && <p className="mt-0.5">{w.feedback}</p>}
-                    <p className="mt-1 whitespace-pre-line text-xs opacity-80">Model answer: {w.answer}</p>
+                    <p className="mt-1 whitespace-pre-line text-xs opacity-80">{t('studentWork.modelAnswer', { answer: w.answer })}</p>
                   </div>
                 </div>
               </li>

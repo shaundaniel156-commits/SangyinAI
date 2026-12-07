@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { SelectField, TextField } from '../../../components/ui/Field'
 import { useToast } from '../../../context/ToastContext'
@@ -8,7 +9,8 @@ import { FeedResults } from './FeedResults'
 import { CHOICES, type CommitResult, type FeedKindInfo, type PreviewResult } from './feedApi'
 
 /** Add one item by form. It goes through the same checks as a spreadsheet row. */
-export function RowForm({ kind, onSaved, submitLabel = 'Add' }: { kind: FeedKindInfo; onSaved?: () => void; submitLabel?: string }) {
+export function RowForm({ kind, onSaved, submitLabel }: { kind: FeedKindInfo; onSaved?: () => void; submitLabel?: string }) {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   const empty = () => Object.fromEntries(kind.columns.map((c) => [c.key, CHOICES[c.key]?.[0]?.value ?? '']))
   const [values, setValues] = useState<Record<string, string>>(empty)
@@ -30,7 +32,7 @@ export function RowForm({ kind, onSaved, submitLabel = 'Add' }: { kind: FeedKind
       }
       const saved = await api<CommitResult>(`/feed/${kind.key}/commit`, { body: { rows: [values] } })
       setResult(saved.accounts?.length ? saved : null)
-      notify(`${kind.label}: saved`, { description: saved.notes.join(' ') })
+      notify(t('feed.upload.saved', { label: kind.label }), { description: saved.notes.join(' ') })
       setValues(empty())
       onSaved?.()
     } catch (error) {
@@ -52,7 +54,7 @@ export function RowForm({ kind, onSaved, submitLabel = 'Add' }: { kind: FeedKind
               label={c.header + (c.required ? ' *' : '')}
               value={values[c.key] ?? ''}
               onChange={(e) => setValues((v) => ({ ...v, [c.key]: e.target.value }))}
-              options={CHOICES[c.key]!}
+              options={CHOICES[c.key]!.map((o) => ({ value: o.value, label: t(o.label) }))}
               hint={c.help || undefined}
             />
           ) : (
@@ -76,7 +78,7 @@ export function RowForm({ kind, onSaved, submitLabel = 'Add' }: { kind: FeedKind
         </ul>
       )}
       <Button type="submit" disabled={busy} icon={<Plus className="size-4" aria-hidden />}>
-        {busy ? 'Saving…' : submitLabel}
+        {busy ? t('common:state.saving') : (submitLabel ?? t('common:actions.add'))}
       </Button>
       {result && <FeedResults result={result} onDismiss={() => setResult(null)} />}
     </form>

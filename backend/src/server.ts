@@ -4,6 +4,7 @@ import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyRequest } from 'fastify'
 import { generateAssessment } from './ai/generateAssessment.ts'
 import { GuidanceRequestSchema, generateGuidance } from './ai/guidance.ts'
+import { contentLanguageOf } from './ai/language.ts'
 import { GenerateAssessmentRequestSchema } from './ai/schemas.ts'
 import { authConfigured, requireRole } from './auth/session.ts'
 import { authRoutes } from './auth/routes.ts'
@@ -80,7 +81,7 @@ app.post('/ai/assessments/generate', aiRoute, async (request, reply) => {
   if (!parsed.success) {
     return reply.code(400).send({ error: 'Invalid request', issues: parsed.error.issues })
   }
-  return generateAssessment(parsed.data, request.user?.schoolId)
+  return generateAssessment(parsed.data, request.user?.schoolId, await contentLanguageOf(request, parsed.data.language))
 })
 
 // AI Guidance: a teaching plan (teacher sheet, parent note, student sequence) for one gap.
@@ -89,7 +90,7 @@ app.post('/ai/guidance/generate', aiRoute, async (request, reply) => {
   if (!parsed.success) {
     return reply.code(400).send({ error: 'Invalid request', issues: parsed.error.issues })
   }
-  return generateGuidance(parsed.data, request.user?.schoolId)
+  return generateGuidance(parsed.data, request.user?.schoolId, await contentLanguageOf(request, parsed.data.language))
 })
 
 // Students whose work was entered before mastery was worked out from it are caught up once, in the background.

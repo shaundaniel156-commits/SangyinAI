@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 
 interface OverlayProps {
@@ -41,6 +42,7 @@ function useOverlay(open: boolean, onClose: () => void) {
 export function Modal({ open, onClose, title, description, children, footer, size = 'md' }: OverlayProps & { size?: 'md' | 'lg' }) {
   const panelRef = useOverlay(open, onClose)
   const titleId = useId()
+  const { t } = useTranslation()
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
@@ -61,7 +63,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             <h2 id={titleId} className="text-base font-semibold text-ink">{title}</h2>
             {description && <p className="mt-0.5 text-sm text-ink-3">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Close">
+          <button type="button" onClick={onClose} className="rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label={t('actions.close')}>
             <X className="size-5" aria-hidden />
           </button>
         </div>
@@ -85,6 +87,7 @@ export function Drawer({
 }: OverlayProps & { side?: 'left' | 'right'; bare?: boolean }) {
   const panelRef = useOverlay(open, onClose)
   const titleId = useId()
+  const { t } = useTranslation()
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50">
@@ -104,7 +107,7 @@ export function Drawer({
         {bare ? (
           <>
             <h2 id={titleId} className="sr-only">{title}</h2>
-            <button type="button" onClick={onClose} className="absolute right-3 top-4 z-10 rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Close">
+            <button type="button" onClick={onClose} className="absolute right-3 top-4 z-10 rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label={t('actions.close')}>
               <X className="size-5" aria-hidden />
             </button>
             {children}
@@ -116,7 +119,7 @@ export function Drawer({
             <h2 id={titleId} className="text-base font-semibold text-ink">{title}</h2>
             {description && <p className="mt-0.5 text-sm text-ink-3">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Close">
+          <button type="button" onClick={onClose} className="rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label={t('actions.close')}>
             <X className="size-5" aria-hidden />
           </button>
         </div>

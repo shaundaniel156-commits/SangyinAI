@@ -1,5 +1,6 @@
 import { Camera, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { inputClasses } from '../../../components/ui/Field'
 import { Modal } from '../../../components/ui/Modal'
@@ -25,6 +26,7 @@ interface PickedPhoto {
  * marked here. Written-work questions are done on paper: the student uploads a photo, which the server's AI marks.
  */
 export function TakeAssessmentModal({ assessment: a, onClose }: { assessment: AiAssessment | null; onClose: () => void }) {
+  const { t } = useTranslation('student')
   const { recordAttempt, submitAnswers } = useAiAssessments()
   const { refresh } = useLiveData()
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -117,41 +119,34 @@ export function TakeAssessmentModal({ assessment: a, onClose }: { assessment: Ai
       description={a.messageToStudents}
       footer={
         checked ? (
-          <Button onClick={close}>Done</Button>
+          <Button onClick={close}>{t('common:actions.done')}</Button>
         ) : confirming ? (
           <>
             <p role="alert" className="w-full text-sm text-ink">
               {unanswered > 0 ? (
-                <>
-                  <span className="font-semibold">
-                    You have not answered {unanswered} question{unanswered === 1 ? '' : 's'}.
-                  </span>{' '}
-                  If you hand in now, {unanswered === 1 ? 'it' : 'they'} will be marked wrong. You cannot change your answers after you hand in.
-                </>
+                <Trans t={t} i18nKey="take.confirmUnanswered" count={unanswered} components={[<span key="0" className="font-semibold" />]} />
               ) : (
-                <>
-                  <span className="font-semibold">Hand in your answers now?</span> You cannot change them after you hand in.
-                </>
+                <Trans t={t} i18nKey="take.confirmHandIn" components={[<span key="0" className="font-semibold" />]} />
               )}
             </p>
             <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>
-              Go back to my answers
+              {t('take.goBack')}
             </Button>
             <Button disabled={busy} onClick={check}>
-              {busy ? 'Handing in…' : 'Yes, hand in'}
+              {busy ? t('take.handingIn') : t('take.yesHandIn')}
             </Button>
           </>
         ) : (
           <>
             <span className="mr-auto self-center text-sm text-ink-3">
-              {error ? <span className="text-bad-ink">{error}</span> : <>{answered} of {a.questions.length} answered</>}
+              {error ? <span className="text-bad-ink">{error}</span> : t('take.answeredOf', { answered, total: a.questions.length })}
             </span>
             <Button variant="secondary" onClick={close}>
-              Finish later
+              {t('take.finishLater')}
             </Button>
             {/* An assessment done once is handed in, after the student confirms; practice is checked straight away. */}
             <Button disabled={answered === 0 || busy} onClick={once ? () => setConfirming(true) : check}>
-              {busy ? (Object.keys(photos).length ? 'Sending your work…' : once ? 'Handing in…' : 'Checking…') : once ? 'Hand in' : 'Check my answers'}
+              {busy ? (Object.keys(photos).length ? t('take.sendingWork') : once ? t('take.handingIn') : t('take.checking')) : once ? t('take.handIn') : t('take.checkAnswers')}
             </Button>
           </>
         )
@@ -159,20 +154,14 @@ export function TakeAssessmentModal({ assessment: a, onClose }: { assessment: Ai
     >
       {once && !checked && (
         <div role="note" className="mb-5 rounded-xl border border-warn/40 bg-warn-soft px-4 py-3 text-sm text-warn-ink">
-          <p className="text-base font-semibold">You can do this assessment only once.</p>
-          <p className="mt-0.5">Answer every question and check your answers. Then press Hand in. After you hand in, you cannot change your answers or try again.</p>
+          <p className="text-base font-semibold">{t('take.onceTitle')}</p>
+          <p className="mt-0.5">{t('take.onceBody')}</p>
         </div>
       )}
       {checked && (
         <div role="status" className="mb-5 rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-ink">
-          <p className="text-base font-semibold">
-            You got {score} out of {a.questions.length}!
-          </p>
-          <p className="mt-0.5">
-            {pending > 0
-              ? `${pending} piece${pending === 1 ? '' : 's'} of written work will be marked by your teacher. Read the explanations below — they show you how to get there next time.`
-              : 'Read the explanations below — they show you how to get there next time.'}
-          </p>
+          <p className="text-base font-semibold">{t('take.score', { score, total: a.questions.length })}</p>
+          <p className="mt-0.5">{pending > 0 ? t('take.pendingWork', { count: pending }) : t('take.readExplanations')}</p>
         </div>
       )}
       <ol className="space-y-6">
@@ -186,7 +175,7 @@ export function TakeAssessmentModal({ assessment: a, onClose }: { assessment: Ai
                 {q.prompt}
               </p>
               {q.type === 'multiple_choice' && q.options ? (
-                <div role="radiogroup" aria-label={`Question ${i + 1}`} className="mt-3 grid gap-2 sm:grid-cols-2">
+                <div role="radiogroup" aria-label={t('take.questionLabel', { number: i + 1 })} className="mt-3 grid gap-2 sm:grid-cols-2">
                   {q.options.map((opt) => {
                     const picked = given === opt
                     return (
@@ -222,11 +211,11 @@ export function TakeAssessmentModal({ assessment: a, onClose }: { assessment: Ai
                 <WorkPhotoField index={i} photo={photos[q.id]} disabled={checked} onPick={(file) => pickPhoto(q.id, file)} onRemove={() => removePhoto(q.id)} />
               ) : (
                 <input
-                  aria-label={`Answer to question ${i + 1}`}
+                  aria-label={t('take.answerLabel', { number: i + 1 })}
                   value={given}
                   disabled={checked}
                   onChange={(e) => setAnswers((x) => ({ ...x, [q.id]: e.target.value }))}
-                  placeholder="Type your answer"
+                  placeholder={t('take.placeholder')}
                   className={cn(inputClasses, 'mt-3 h-10')}
                 />
               )}
@@ -234,13 +223,13 @@ export function TakeAssessmentModal({ assessment: a, onClose }: { assessment: Ai
                 (q.pending ? (
                   <div className="mt-3 flex gap-2 rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand-ink">
                     <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
-                    <p>Your work has been sent to your teacher to mark.</p>
+                    <p>{t('take.sentToTeacher')}</p>
                   </div>
                 ) : (
                   <div className={cn('mt-3 flex gap-2 rounded-lg px-3 py-2 text-sm', right ? 'bg-good-soft text-good-ink' : 'bg-surface-2 text-ink-2')}>
                     {right ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden /> : <XCircle className="mt-0.5 size-4 shrink-0 text-bad" aria-hidden />}
                     <p>
-                      {!right && q.answer !== 'Answers will vary' && q.type !== 'written_work' && <span className="font-medium text-ink">Answer: {q.answer}. </span>}
+                      {!right && q.answer !== 'Answers will vary' && q.type !== 'written_work' && <span className="font-medium text-ink">{t('take.answer', { answer: q.answer })} </span>}
                       {q.feedback || q.explanation}
                     </p>
                   </div>
@@ -255,17 +244,18 @@ export function TakeAssessmentModal({ assessment: a, onClose }: { assessment: Ai
 
 /** "Do it on paper, then upload a photo": the picker, with a preview once a photo is chosen. */
 function WorkPhotoField({ index, photo, disabled, onPick, onRemove }: { index: number; photo?: PickedPhoto; disabled: boolean; onPick: (file: File) => void; onRemove: () => void }) {
+  const { t } = useTranslation('student')
   const input = useRef<HTMLInputElement>(null)
   return (
     <div className="mt-3">
-      <p className="text-sm text-ink-2">Work this out on paper, showing your steps. Then take a clear photo of your work and upload it.</p>
+      <p className="text-sm text-ink-2">{t('take.paperInstructions')}</p>
       <input
         ref={input}
         type="file"
         accept="image/*"
         className="sr-only"
         tabIndex={-1}
-        aria-label={`Photo of your work for question ${index + 1}`}
+        aria-label={t('take.photoLabel', { number: index + 1 })}
         onChange={(e) => {
           const file = e.target.files?.[0]
           if (file) onPick(file)
@@ -274,21 +264,21 @@ function WorkPhotoField({ index, photo, disabled, onPick, onRemove }: { index: n
       />
       {photo ? (
         <div className="mt-2 flex flex-wrap items-start gap-3">
-          <img src={photo.url} alt={`Your work for question ${index + 1}`} className="max-h-48 rounded-lg border border-line" />
+          <img src={photo.url} alt={t('take.photoAlt', { number: index + 1 })} className="max-h-48 rounded-lg border border-line" />
           {!disabled && (
             <div className="flex flex-col gap-2">
               <Button size="sm" variant="secondary" onClick={() => input.current?.click()}>
-                Retake
+                {t('take.retake')}
               </Button>
               <Button size="sm" variant="secondary" onClick={onRemove}>
-                Remove
+                {t('common:actions.remove')}
               </Button>
             </div>
           )}
         </div>
       ) : (
         <Button size="sm" variant="secondary" className="mt-2" disabled={disabled} icon={<Camera className="size-4" aria-hidden />} onClick={() => input.current?.click()}>
-          Upload a photo of your work
+          {t('take.upload')}
         </Button>
       )}
     </div>

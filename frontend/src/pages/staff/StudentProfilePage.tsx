@@ -1,5 +1,6 @@
 import { ClipboardList, Sparkles, Stethoscope, Target, UserRound, Wand2 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ChartContainer } from '../../components/charts/ChartContainer'
 import { LineChart } from '../../components/charts/LineChart'
@@ -24,6 +25,7 @@ import { NO_RESULTS, averageLabel, hasResults } from '../../lib/competency'
 import { formatShortDate, formatSignedPoints } from '../../lib/format'
 import { cn } from '../../lib/cn'
 import type { Student, Subject } from '../../types'
+import { assessmentTypeKey } from './assessmentTypes'
 
 function subjectAverage(student: Student, subject: Subject): number | null {
   const scores = student.competencies.filter((c) => c.subject === subject).map((c) => c.score)
@@ -32,6 +34,7 @@ function subjectAverage(student: Student, subject: Subject): number | null {
 
 export function StudentProfilePage() {
   const { id = '' } = useParams()
+  const { t } = useTranslation('staff')
   const { items } = useAiAssessments()
   const student = getStudent(id)
 
@@ -40,9 +43,9 @@ export function StudentProfilePage() {
       <Card>
         <EmptyState
           icon={UserRound}
-          title="Student not found"
-          description="This student record does not exist, or you don’t have access to it."
-          action={<ButtonLink to="/students">Back to students</ButtonLink>}
+          title={t('studentProfile.notFoundTitle')}
+          description={t('studentProfile.notFoundDescription')}
+          action={<ButtonLink to="/students">{t('studentProfile.backToStudents')}</ButtonLink>}
         />
       </Card>
     )
@@ -60,7 +63,7 @@ export function StudentProfilePage() {
   return (
     <>
       <PageHeader
-        back={{ to: '/students', label: 'Students' }}
+        back={{ to: '/students', label: t('common:words.students') }}
         title={
           <span className="flex items-center gap-3">
             <Avatar initials={student.initials} size="lg" />
@@ -76,12 +79,12 @@ export function StudentProfilePage() {
           <>
             {diagnostic && (
               <ButtonLink to={`/diagnostics/${diagnostic.id}`} variant="secondary" icon={<Stethoscope className="size-4" aria-hidden />}>
-                Diagnostic report
+                {t('studentProfile.diagnosticReport')}
               </ButtonLink>
             )}
             {guidance && (
               <ButtonLink to={`/guidance/${guidance.id}`} icon={<Sparkles className="size-4" aria-hidden />}>
-                Teaching guidance
+                {t('studentProfile.teachingGuidance')}
               </ButtonLink>
             )}
           </>
@@ -89,51 +92,51 @@ export function StudentProfilePage() {
       />
 
       <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        <SummaryTile label="Overall average" value={averageLabel(student)} />
+        <SummaryTile label={t('shared.overallAverage')} value={averageLabel(student)} />
         <SummaryTile
-          label="Change since last term"
+          label={t('shared.changeSinceLastTerm')}
           value={hasResults(student) ? <span className={student.trend >= 0 ? 'text-good-ink' : 'text-bad-ink'}>{formatSignedPoints(student.trend)}</span> : <span className="text-base text-ink-3">{NO_RESULTS}</span>}
         />
-        <SummaryTile label="Class teacher" value={<span className="text-base">{teacher?.name ?? '—'}</span>} />
-        <SummaryTile label="Parent / guardian" value={<span className="text-base">{student.guardianName}</span>} />
+        <SummaryTile label={t('shared.classTeacher')} value={<span className="text-base">{teacher?.name ?? '—'}</span>} />
+        <SummaryTile label={t('studentProfile.guardian')} value={<span className="text-base">{student.guardianName}</span>} />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <ChartContainer
           className="xl:col-span-2"
-          title="Performance overview"
-          description="Overall average across recent assessments (%)"
-          table={{ headers: ['Date', 'Result'], rows: trend.map((p) => [p.label, `${p.value}%`]) }}
+          title={t('studentProfile.performanceTitle')}
+          description={t('studentProfile.performanceDescription')}
+          table={{ headers: [t('common:words.date'), t('shared.result')], rows: trend.map((p) => [p.label, `${p.value}%`]) }}
         >
-          <LineChart ariaLabel={`${student.name} overall average trend`} series={[{ name: 'Overall average', points: trend, color: 'var(--color-series-1)' }]} min={20} max={100} />
+          <LineChart ariaLabel={t('studentProfile.trendLabel', { name: student.name })} series={[{ name: t('shared.overallAverage'), points: trend, color: 'var(--color-series-1)' }]} min={20} max={100} />
         </ChartContainer>
 
         <Card className="flex flex-col">
-          <CardHeader title="Current learning focus" icon={<Target className="size-5" aria-hidden />} />
+          <CardHeader title={t('shared.currentLearningFocus')} icon={<Target className="size-5" aria-hidden />} />
           <CardBody className="flex flex-1 flex-col">
-            <p className="text-xl font-semibold text-ink">{student.currentFocus || 'No results yet'}</p>
-            <p className="mt-1 text-sm text-ink-3">{student.competencies.find((c) => c.name === student.currentFocus)?.subject ?? 'Enter marks or analyse an exam to find it'}</p>
+            <p className="text-xl font-semibold text-ink">{student.currentFocus || t('shared.noResultsYet')}</p>
+            <p className="mt-1 text-sm text-ink-3">{student.competencies.find((c) => c.name === student.currentFocus)?.subject ?? t('studentProfile.focusHint')}</p>
             {guidance ? (
               <div className="mt-4 rounded-lg border border-line bg-surface-2 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-ink">Teaching guidance</p>
+                  <p className="text-sm font-medium text-ink">{t('studentProfile.teachingGuidance')}</p>
                   <GuidanceStatusBadge status={guidance.status} />
                 </div>
                 <p className="mt-1 text-sm text-ink-2">{guidance.teachingApproach.method}</p>
                 <p className="mt-1 text-sm text-ink-3">{guidance.pacing}</p>
               </div>
             ) : (
-              <p className="mt-4 text-sm text-ink-3">No guidance plan is needed at the moment — no area currently requires support.</p>
+              <p className="mt-4 text-sm text-ink-3">{t('studentProfile.noGuidanceNeeded')}</p>
             )}
             <div className="mt-auto pt-4">
-              <p className="text-sm font-medium text-ink">Subjects</p>
+              <p className="text-sm font-medium text-ink">{t('common:words.subjects')}</p>
               <ul className="mt-2 divide-y divide-line text-sm">
                 {student.subjects.map((subject) => {
                   const avg = subjectAverage(student, subject)
                   return (
                     <li key={subject} className="flex items-center justify-between py-2">
                       <span className="text-ink-2">{subject}</span>
-                      <span className="tabular font-medium text-ink">{avg === null ? <span className="font-normal text-ink-3">No data yet</span> : `${avg}%`}</span>
+                      <span className="tabular font-medium text-ink">{avg === null ? <span className="font-normal text-ink-3">{t('studentProfile.noDataYet')}</span> : `${avg}%`}</span>
                     </li>
                   )
                 })}
@@ -145,7 +148,7 @@ export function StudentProfilePage() {
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Competency areas" description="Current mastery estimate per area" />
+          <CardHeader title={t('studentProfile.competencyAreas')} description={t('studentProfile.competencyAreasDescription')} />
           <CardBody>
             {[...new Set(student.competencies.map((c) => c.subject))].map((subject) => (
               <div key={subject} className="mb-6 last:mb-0">
@@ -157,9 +160,9 @@ export function StudentProfilePage() {
         </Card>
 
         <Card>
-          <CardHeader title="Recent assessments" icon={<ClipboardList className="size-5" aria-hidden />} />
+          <CardHeader title={t('shared.recentAssessments')} icon={<ClipboardList className="size-5" aria-hidden />} />
           {history.length === 0 ? (
-            <EmptyState icon={ClipboardList} title="No results yet" />
+            <EmptyState icon={ClipboardList} title={t('shared.noResultsYet')} />
           ) : (
             <ul className="divide-y divide-line">
               {history.map(({ assessment, score, percent }) => (
@@ -168,7 +171,7 @@ export function StudentProfilePage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">{assessment.title}</p>
                       <p className="text-sm text-ink-3">
-                        {assessment.type} · {formatShortDate(assessment.date)}
+                        {t(assessmentTypeKey(assessment.type), { defaultValue: assessment.type })} · {formatShortDate(assessment.date)}
                       </p>
                     </div>
                     {percent === null ? (
@@ -192,9 +195,9 @@ export function StudentProfilePage() {
       </div>
 
       <Card className="mt-6">
-        <CardHeader title="Practice" description="Assessments sent from the AI Assessment Builder, and how the student did" icon={<Wand2 className="size-5" aria-hidden />} />
+        <CardHeader title={t('common:words.practice')} description={t('studentProfile.practiceDescription')} icon={<Wand2 className="size-5" aria-hidden />} />
         {practice.length === 0 ? (
-          <EmptyState icon={Wand2} title="No practice sent yet" />
+          <EmptyState icon={Wand2} title={t('studentProfile.noPractice')} />
         ) : (
           <ul className="divide-y divide-line">
             {practice.map((a) => {
@@ -206,7 +209,7 @@ export function StudentProfilePage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">{a.title}</p>
                       <p className="truncate text-sm text-ink-3">
-                        {a.subject} · {a.competencies.join(', ')} · sent {formatShortDate(a.sentOn ?? a.createdOn)}
+                        {a.subject} · {a.competencies.join(', ')} · {t('studentProfile.sentOn', { date: formatShortDate(a.sentOn ?? a.createdOn) })}
                       </p>
                     </div>
                     {attempt && percent !== null ? (
@@ -217,7 +220,7 @@ export function StudentProfilePage() {
                         <p className="text-xs text-ink-3">{formatShortDate(attempt.completedOn)}</p>
                       </div>
                     ) : (
-                      <span className="text-xs text-ink-3">Not done yet</span>
+                      <span className="text-xs text-ink-3">{t('studentProfile.notDoneYet')}</span>
                     )}
                   </Link>
                 </li>

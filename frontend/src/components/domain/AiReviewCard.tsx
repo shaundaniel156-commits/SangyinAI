@@ -1,4 +1,5 @@
 import { Bot, TrendingDown, TrendingUp } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { getStudent } from '../../data/students'
 import { cn } from '../../lib/cn'
@@ -18,7 +19,8 @@ interface AiReviewCardProps {
  * "AI Guided Review" — the assistant's queue of plans awaiting a teacher decision. Styled apart
  * from ordinary lists (violet/cyan glass) so the AI feature is recognisable across dashboards.
  */
-export function AiReviewCard({ plans, title = 'AI Guided Review', description, className, limit = 4 }: AiReviewCardProps) {
+export function AiReviewCard({ plans, title, description, className, limit = 4 }: AiReviewCardProps) {
+  const { t } = useTranslation('domain')
   const shown = plans.slice(0, limit)
   return (
     <section
@@ -34,16 +36,16 @@ export function AiReviewCard({ plans, title = 'AI Guided Review', description, c
             <Bot className="size-5" aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>
-            <p className="mt-0.5 text-sm text-ink-3">{description ?? `${plans.length} plans need a teacher decision`}</p>
+            <h2 className="text-base font-semibold tracking-tight text-ink">{title ?? t('aiReview.title')}</h2>
+            <p className="mt-0.5 text-sm text-ink-3">{description ?? t('aiReview.plansNeedDecision', { count: plans.length })}</p>
           </div>
         </div>
         <Link to="/guidance" className="shrink-0 text-sm font-medium text-brand-ink hover:underline">
-          View all
+          {t('common:actions.viewAll')}
         </Link>
       </div>
       <ul className="relative space-y-2 p-4 sm:p-5">
-        {shown.length === 0 && <li className="px-1 text-sm text-ink-3">Nothing waiting — all plans have been reviewed.</li>}
+        {shown.length === 0 && <li className="px-1 text-sm text-ink-3">{t('aiReview.nothingWaiting')}</li>}
         {shown.map((p) => {
           const s = getStudent(p.studentId)
           const improving = (s?.trend ?? 0) > 0
@@ -53,11 +55,11 @@ export function AiReviewCard({ plans, title = 'AI Guided Review', description, c
                 <p className="truncate text-sm font-semibold text-ink">{s?.name}</p>
                 <p className="truncate text-xs text-ink-2">{p.competencyGap}</p>
                 <StatusBadge tone={improving ? 'good' : 'bad'} icon={improving ? TrendingUp : TrendingDown} className="mt-1.5">
-                  {improving ? 'Improving' : 'Needs attention'}
+                  {improving ? t('aiReview.improving') : t('aiReview.needsAttention')}
                 </StatusBadge>
               </div>
               <ButtonLink to={`/guidance/${p.id}`} variant="secondary" size="sm">
-                Review
+                {t('aiReview.review')}
               </ButtonLink>
             </li>
           )

@@ -1,5 +1,6 @@
 import { Layers, Save } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
@@ -18,6 +19,7 @@ import type { CurriculumFramework } from '../../types'
 import { SchoolInfoCard } from './components/SchoolInfoCard'
 
 export function AcademicStructurePage() {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   // In the lists below: they are worked out again each time the data is reloaded.
   const { live, version, refresh } = useLiveData()
@@ -37,14 +39,14 @@ export function AcademicStructurePage() {
 
   // The school's curriculum is saved with its details (the same as Manual feed's institution details).
   const save = async () => {
-    if (!live) return notify('Offline', { tone: 'info', description: 'Sign in while connected to change the curriculum.' })
+    if (!live) return notify(t('common:state.offline'), { tone: 'info', description: t('structure.offlineDescription') })
     setSaving(true)
     try {
       await api('/feed/institution', { method: 'PATCH', body: { framework: schoolFramework } })
       await refresh()
-      notify('School curriculum saved', { description: 'The class names offered now follow it.' })
+      notify(t('structure.saved'), { description: t('structure.savedDescription') })
     } catch (error) {
-      notify('Not saved', { tone: 'info', description: (error as Error).message })
+      notify(t('structure.notSaved'), { tone: 'info', description: (error as Error).message })
     } finally {
       setSaving(false)
     }
@@ -53,11 +55,11 @@ export function AcademicStructurePage() {
   return (
     <>
       <PageHeader
-        title="Academic Structure"
-        description="School details, levels and classes, and the curriculum framework each class follows."
+        title={t('structure.title')}
+        description={t('structure.description')}
         actions={
           <Button onClick={save} disabled={!dirty || saving} icon={<Save className="size-4" aria-hidden />}>
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? t('common:state.saving') : t('common:actions.saveChanges')}
           </Button>
         }
       />
@@ -65,13 +67,10 @@ export function AcademicStructurePage() {
       <SchoolInfoCard classCount={CLASSES.length} studentCount={STUDENTS.length} />
 
       <Card className="mt-6">
-        <CardHeader
-          title="School curriculum framework"
-          description="The default framework for the school. With the type of school, it decides the class names offered. Individual classes can follow a different framework below."
-        />
+        <CardHeader title={t('structure.framework.title')} description={t('structure.framework.description')} />
         <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
           <SegmentedControl
-            label="School primary framework"
+            label={t('frameworks.schoolPrimary')}
             value={schoolFramework}
             onChange={setSchoolFramework}
             options={schoolOptions.map((f) => ({ id: f.id, label: f.name }))}
@@ -86,8 +85,8 @@ export function AcademicStructurePage() {
       <Card className="mt-6">
         <CardHeader
           icon={<Layers className="size-5" aria-hidden />}
-          title="Levels and classes"
-          description="The curriculum framework each class follows. Diagnostics and guidance map to it."
+          title={t('structure.levels.title')}
+          description={t('structure.levels.description')}
         />
         <div className="divide-y divide-line">
           {levels.map(([level, classes]) => (
@@ -104,10 +103,10 @@ export function AcademicStructurePage() {
                         <Link to={`/classes/${c.id}`} className="font-medium text-ink hover:underline">
                           {c.name}
                         </Link>
-                        {c.framework !== SCHOOL.primaryFramework && <StatusBadge tone="accent">Differs from school default</StatusBadge>}
+                        {c.framework !== SCHOOL.primaryFramework && <StatusBadge tone="accent">{t('structure.differs')}</StatusBadge>}
                       </div>
                       <p className="mt-0.5 text-sm text-ink-3">
-                        {getTeacher(c.teacherId)?.name} · {c.studentCount} students · {c.subjects.join(', ')}
+                        {getTeacher(c.teacherId)?.name} · {t('counts.students', { count: c.studentCount })} · {c.subjects.join(', ')}
                       </p>
                     </div>
                     <StatusBadge tone={c.framework === 'cambridge' ? 'accent' : 'neutral'}>{FRAMEWORK_LABEL[c.framework]}</StatusBadge>
@@ -116,14 +115,10 @@ export function AcademicStructurePage() {
               </ul>
             </section>
           ))}
-          {!levels.length && <p className="px-5 py-6 text-sm text-ink-3">No classes yet. Add them in Manual feed (Staff and classes).</p>}
+          {!levels.length && <p className="px-5 py-6 text-sm text-ink-3">{t('structure.noClasses')}</p>}
         </div>
         <p className="border-t border-line px-5 py-4 text-sm text-ink-3">
-          To change a class’s curriculum, add or update the class in{' '}
-          <Link to="/data?tab=people" className="font-medium text-brand-ink hover:underline">
-            Manual feed
-          </Link>{' '}
-          (Staff and classes, the Curriculum column).
+          <Trans t={t} i18nKey="structure.changeHint" components={[<Link key="0" to="/data?tab=people" className="font-medium text-brand-ink hover:underline" />]} />
         </p>
       </Card>
     </>

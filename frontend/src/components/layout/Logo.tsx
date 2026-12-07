@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 
 // The Sangezi Academia symbol: two brackets around a map of Africa drawn in stripes (public/svg/sangyin-symbol-full.svg),
@@ -43,13 +44,14 @@ export function LogoMark({ className, onDark = false }: { className?: string; on
 
 /** Sangezi Academia wordmark with the symbol. */
 export function Logo({ className, showSubtitle = true, inverted = false }: { className?: string; showSubtitle?: boolean; inverted?: boolean }) {
+  const { t } = useTranslation('nav')
   return (
     <div className={cn('flex min-w-0 items-center gap-2.5', className)}>
       <LogoMark className="size-9" onDark={inverted} />
       <div className="min-w-0 leading-tight">
         <p className={cn('text-[15px] font-semibold tracking-tight', inverted ? 'text-white' : 'text-ink')}>Sangezi Academia</p>
         {showSubtitle && (
-          <p className={cn('truncate text-[11px]', inverted ? 'text-white/70' : 'text-ink-3')}>AI-Guided Adaptive Education System</p>
+          <p className={cn('truncate text-[11px]', inverted ? 'text-white/70' : 'text-ink-3')}>{t('brand.subtitle')}</p>
         )}
       </div>
     </div>

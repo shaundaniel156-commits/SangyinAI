@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../../../lib/cn'
 
 export interface SettingsNavItem<T extends string> {
@@ -15,8 +16,9 @@ interface SettingsNavProps<T extends string> {
 
 /** Vertical list on large screens; horizontally scrolling pills on small screens. */
 export function SettingsNav<T extends string>({ items, value, onChange }: SettingsNavProps<T>) {
+  const { t } = useTranslation('settings')
   return (
-    <nav aria-label="Settings sections" className="-mx-4 lg:mx-0">
+    <nav aria-label={t('page.navLabel')} className="-mx-4 lg:mx-0">
       <ul className="flex gap-2 overflow-x-auto px-4 pb-1 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
         {items.map((item) => {
           const Icon = item.icon

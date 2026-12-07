@@ -1,5 +1,6 @@
 import { Mail, Plus, UserPlus, UserX } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Avatar } from '../../components/ui/Avatar'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -15,13 +16,14 @@ import { getClass } from '../../data/classes'
 import { TEACHERS } from '../../data/teachers'
 import { subjectChoices } from '../../lib/subjects'
 import type { Subject, Teacher } from '../../types'
-import { ACCOUNT_STATUS_LABEL, AccountStatusBadge } from './components/AccountStatusBadge'
+import { ACCOUNT_STATUS_KEY, AccountStatusBadge } from './components/AccountStatusBadge'
 import { AssignClassModal } from './components/AssignClassModal'
 import { EmailTeacherModal } from './components/EmailTeacherModal'
 import { InviteModal } from './components/InviteModal'
 import { TeacherDetails } from './components/TeacherDetails'
 
 export function TeachersPage() {
+  const { t } = useTranslation('admin')
   const [query, setQuery] = useState('')
   const [subject, setSubject] = useState('all')
   const [status, setStatus] = useState('all')
@@ -32,6 +34,9 @@ export function TeachersPage() {
   // In the list below: it is worked out again each time the data is reloaded.
   const { version } = useLiveData()
   const subjects = subjectChoices(TEACHERS.flatMap((t) => t.subjects))
+  // Worked out here because the table's cells below call each teacher `t`.
+  const addLabel = t('common:actions.add')
+  const assignLabel = t('teachers.assignClass')
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -47,11 +52,11 @@ export function TeachersPage() {
   return (
     <>
       <PageHeader
-        title="Teachers"
-        description="Teaching staff, their subjects and class assignments."
+        title={t('teachers.title')}
+        description={t('teachers.description')}
         actions={
           <Button onClick={() => setInviteOpen(true)} icon={<UserPlus className="size-4" aria-hidden />}>
-            Invite teacher
+            {t('teachers.invite')}
           </Button>
         }
       />
@@ -59,38 +64,38 @@ export function TeachersPage() {
       <Card>
         <div className="border-b border-line p-4">
           <FilterBar
-            search={<SearchBar value={query} onChange={setQuery} placeholder="Search teachers" label="Search teachers" />}
+            search={<SearchBar value={query} onChange={setQuery} placeholder={t('teachers.search')} label={t('teachers.search')} />}
             filters={[
               {
                 id: 'subject',
-                label: 'Filter by subject',
+                label: t('teachers.filterSubject'),
                 value: subject,
                 onChange: setSubject,
-                options: [{ value: 'all', label: 'All subjects' }, ...subjects.map((s) => ({ value: s, label: s }))],
+                options: [{ value: 'all', label: t('teachers.allSubjects') }, ...subjects.map((s) => ({ value: s, label: s }))],
               },
               {
                 id: 'status',
-                label: 'Filter by status',
+                label: t('filters.byStatus'),
                 value: status,
                 onChange: setStatus,
                 options: [
-                  { value: 'all', label: 'All statuses' },
-                  ...Object.entries(ACCOUNT_STATUS_LABEL).map(([value, label]) => ({ value, label })),
+                  { value: 'all', label: t('filters.allStatuses') },
+                  ...Object.entries(ACCOUNT_STATUS_KEY).map(([value, key]) => ({ value, label: t(key) })),
                 ],
               },
             ]}
           />
         </div>
         <DataTable<Teacher>
-          caption="Teachers — select a row to view details"
+          caption={t('teachers.caption')}
           rows={rows}
           rowKey={(t) => t.id}
           onRowClick={setSelected}
-          empty={<EmptyState icon={UserX} title="No teachers match" description="Try a different search or clear the filters." />}
+          empty={<EmptyState icon={UserX} title={t('teachers.emptyTitle')} description={t('filters.tryDifferent')} />}
           columns={[
             {
               id: 'name',
-              header: 'Teacher',
+              header: t('common:words.teacher'),
               cell: (t) => (
                 <button type="button" onClick={(e) => { e.stopPropagation(); setSelected(t) }} className="flex min-w-0 items-center gap-3 text-left">
                   <Avatar initials={t.initials} size="sm" />
@@ -103,7 +108,7 @@ export function TeachersPage() {
             },
             {
               id: 'subjects',
-              header: 'Subjects',
+              header: t('common:words.subjects'),
               hideBelow: 'md',
               cell: (t) => (
                 <div className="flex flex-wrap gap-1">
@@ -115,7 +120,7 @@ export function TeachersPage() {
             },
             {
               id: 'classes',
-              header: 'Classes',
+              header: t('common:words.classes'),
               hideBelow: 'lg',
               cell: (t) => (
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -129,13 +134,13 @@ export function TeachersPage() {
                     className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-brand-ink hover:underline"
                   >
                     <Plus className="size-3.5" aria-hidden />
-                    {t.classIds.length ? 'Add' : 'Assign class'}
+                    {t.classIds.length ? addLabel : assignLabel}
                   </button>
                 </div>
               ),
             },
-            { id: 'status', header: 'Status', cell: (t) => <AccountStatusBadge status={t.status} /> },
-            { id: 'last', header: 'Last active', hideBelow: 'sm', className: 'whitespace-nowrap text-ink-2', cell: (t) => t.lastActive },
+            { id: 'status', header: t('common:words.status'), cell: (t) => <AccountStatusBadge status={t.status} /> },
+            { id: 'last', header: t('users.lastActive'), hideBelow: 'sm', className: 'whitespace-nowrap text-ink-2', cell: (t) => t.lastActive },
           ]}
         />
       </Card>
@@ -143,7 +148,7 @@ export function TeachersPage() {
       <Drawer
         open={selected !== null}
         onClose={() => setSelected(null)}
-        title={selected?.name ?? 'Teacher'}
+        title={selected?.name ?? t('common:words.teacher')}
         description={selected?.email}
         footer={
           selected && (
@@ -156,7 +161,7 @@ export function TeachersPage() {
                 setSelected(null)
               }}
             >
-              Email teacher
+              {t('teachers.emailTeacher')}
             </Button>
           )
         }

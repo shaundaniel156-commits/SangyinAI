@@ -1,4 +1,5 @@
 import { Lock } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router-dom'
 import { ButtonLink } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -13,14 +14,15 @@ import type { Role } from '../types'
  */
 export function RoleRoute({ roles }: { roles: Role[] }) {
   const { role } = useSession()
+  const { t } = useTranslation('nav')
   if (roles.includes(role)) return <Outlet />
   return (
     <Card>
       <EmptyState
         icon={Lock}
-        title="This page is not available for your account"
-        description="It is meant for a different kind of account. Everything for yours is in the menu."
-        action={<ButtonLink to={ROLE_HOME[role]}>Go to your home page</ButtonLink>}
+        title={t('roleRoute.title')}
+        description={t('roleRoute.description')}
+        action={<ButtonLink to={ROLE_HOME[role]}>{t('roleRoute.goHome')}</ButtonLink>}
       />
     </Card>
   )

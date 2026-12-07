@@ -1,5 +1,6 @@
 import { Download, FileSpreadsheet, UploadCloud } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { useToast } from '../../../context/ToastContext'
 import { api } from '../../../lib/api'
@@ -9,6 +10,7 @@ import { downloadFromApi, type CommitResult, type FeedKindInfo, type PreviewResu
 
 /** Spreadsheet upload: download the template, choose a CSV/Excel file, check every row, then save the good ones. */
 export function BulkUpload({ kind, onSaved }: { kind: FeedKindInfo; onSaved?: () => void }) {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
@@ -26,7 +28,7 @@ export function BulkUpload({ kind, onSaved }: { kind: FeedKindInfo; onSaved?: ()
       form.append('file', f, f.name)
       setPreview(await api<PreviewResult>(`/feed/${kind.key}/preview`, { form }))
     } catch (error) {
-      notify('The file could not be read', { tone: 'info', description: (error as Error).message })
+      notify(t('feed.upload.unreadable'), { tone: 'info', description: (error as Error).message })
     } finally {
       setBusy(false)
     }
@@ -40,10 +42,10 @@ export function BulkUpload({ kind, onSaved }: { kind: FeedKindInfo; onSaved?: ()
       setResult(saved)
       setPreview(null)
       setFile(null)
-      notify(`${kind.label}: saved`, { description: saved.notes.join(' ') })
+      notify(t('feed.upload.saved', { label: kind.label }), { description: saved.notes.join(' ') })
       onSaved?.()
     } catch (error) {
-      notify('Nothing saved', { tone: 'info', description: (error as Error).message })
+      notify(t('feed.upload.nothingSaved'), { tone: 'info', description: (error as Error).message })
     } finally {
       setBusy(false)
     }
@@ -59,12 +61,12 @@ export function BulkUpload({ kind, onSaved }: { kind: FeedKindInfo; onSaved?: ()
           variant="secondary"
           size="sm"
           icon={<Download className="size-4" aria-hidden />}
-          onClick={() => downloadFromApi(`/feed/${kind.key}/template`, `sangezi-${kind.key}-template.csv`).catch((e: Error) => notify('Template not downloaded', { tone: 'info', description: e.message }))}
+          onClick={() => downloadFromApi(`/feed/${kind.key}/template`, `sangezi-${kind.key}-template.csv`).catch((e: Error) => notify(t('feed.upload.templateFailed'), { tone: 'info', description: e.message }))}
         >
-          Download template
+          {t('feed.upload.downloadTemplate')}
         </Button>
         <Button size="sm" icon={<UploadCloud className="size-4" aria-hidden />} onClick={() => inputRef.current?.click()} disabled={busy}>
-          {busy && !preview ? 'Reading…' : 'Choose CSV or Excel file'}
+          {busy && !preview ? t('feed.upload.reading') : t('feed.upload.chooseFile')}
         </Button>
         <input
           ref={inputRef}
@@ -72,7 +74,7 @@ export function BulkUpload({ kind, onSaved }: { kind: FeedKindInfo; onSaved?: ()
           accept=".csv,.xlsx"
           className="sr-only"
           tabIndex={-1}
-          aria-label={`Choose a ${kind.label} file`}
+          aria-label={t('feed.upload.chooseFileLabel', { label: kind.label })}
           onChange={(e) => {
             const f = e.target.files?.[0]
             if (f) void check(f)
@@ -86,24 +88,24 @@ export function BulkUpload({ kind, onSaved }: { kind: FeedKindInfo; onSaved?: ()
           </span>
         )}
       </div>
-      <p className="text-xs text-ink-3">Fill in the template (one row per item) in Excel or Google Sheets, save it, and choose it here. You will see every row checked before anything is saved.</p>
+      <p className="text-xs text-ink-3">{t('feed.upload.help')}</p>
 
       {preview && (
         <div className="space-y-3">
           <p className="text-sm text-ink">
-            <span className="font-medium text-good-ink">{preview.ready} ready</span> · <span className={cn(preview.problems ? 'font-medium text-bad-ink' : 'text-ink-3')}>{preview.problems} to fix</span>
+            <span className="font-medium text-good-ink">{t('feed.upload.ready', { number: preview.ready })}</span> · <span className={cn(preview.problems ? 'font-medium text-bad-ink' : 'text-ink-3')}>{t('feed.upload.toFix', { number: preview.problems })}</span>
           </p>
           <div className="max-h-80 overflow-auto rounded-lg border border-line">
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-surface-2">
                 <tr className="text-left text-xs uppercase tracking-wide text-ink-3">
-                  <th className="px-3 py-2 font-medium">Row</th>
+                  <th className="px-3 py-2 font-medium">{t('feed.upload.row')}</th>
                   {shown.map((c) => (
                     <th key={c.key} className="px-3 py-2 font-medium">
                       {c.header}
                     </th>
                   ))}
-                  <th className="px-3 py-2 font-medium">Result</th>
+                  <th className="px-3 py-2 font-medium">{t('feed.upload.result')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -115,7 +117,7 @@ export function BulkUpload({ kind, onSaved }: { kind: FeedKindInfo; onSaved?: ()
                         {r.values[c.key] || '—'}
                       </td>
                     ))}
-                    <td className={cn('px-3 py-2', r.problems.length ? 'text-bad-ink' : 'text-good-ink')}>{r.problems.length ? r.problems.join('; ') : 'Ready'}</td>
+                    <td className={cn('px-3 py-2', r.problems.length ? 'text-bad-ink' : 'text-good-ink')}>{r.problems.length ? r.problems.join('; ') : t('feed.upload.rowReady')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -123,10 +125,10 @@ export function BulkUpload({ kind, onSaved }: { kind: FeedKindInfo; onSaved?: ()
           </div>
           <div className="flex gap-2">
             <Button onClick={save} disabled={busy || preview.ready === 0}>
-              {busy ? 'Saving…' : `Save ${preview.ready} row${preview.ready === 1 ? '' : 's'}`}
+              {busy ? t('common:state.saving') : t('feed.upload.saveRows', { count: preview.ready })}
             </Button>
             <Button variant="secondary" onClick={() => { setPreview(null); setFile(null) }}>
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
           </div>
         </div>

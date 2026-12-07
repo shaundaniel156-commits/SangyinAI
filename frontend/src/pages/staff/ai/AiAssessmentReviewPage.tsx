@@ -1,5 +1,6 @@
 import { CalendarDays, CheckCircle2, FileQuestion, HeartHandshake, Lightbulb, Plus, SendHorizontal, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button, ButtonLink } from '../../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../../components/ui/Card'
@@ -25,10 +26,11 @@ import { StudentWorkModal } from './StudentWorkModal'
 import { TeachingPlanCard } from './TeachingPlanCard'
 import { WorkflowSteps } from './WorkflowSteps'
 
-// How a student's confidence choice (their Feedback page) reads beside their result.
-const CONFIDENCE_WORDS = { confident: 'feels confident', unsure: 'a little unsure', need_help: 'needs more help' } as const
+// How a student's confidence choice (their Feedback page) reads beside their result: translation keys (staffAi).
+const CONFIDENCE_WORDS = { confident: 'aiReview.confidence.confident', unsure: 'aiReview.confidence.unsure', need_help: 'aiReview.confidence.need_help' } as const
 
 export function AiAssessmentReviewPage() {
+  const { t } = useTranslation('staffAi')
   const { id } = useParams()
   const { items } = useAiAssessments()
   const assessment = items.find((a) => a.id === id)
@@ -38,9 +40,9 @@ export function AiAssessmentReviewPage() {
       <Card>
         <EmptyState
           icon={FileQuestion}
-          title="Assessment not found"
-          description="It may have been discarded. Drafts are kept in this browser only."
-          action={<ButtonLink to="/ai-assessments">Back to AI Assessment Builder</ButtonLink>}
+          title={t('aiReview.notFoundTitle')}
+          description={t('aiReview.notFoundDescription')}
+          action={<ButtonLink to="/ai-assessments">{t('aiReview.backToBuilder')}</ButtonLink>}
         />
       </Card>
     )
@@ -49,6 +51,7 @@ export function AiAssessmentReviewPage() {
 }
 
 function Review({ assessment: a }: { assessment: AiAssessment }) {
+  const { t } = useTranslation('staffAi')
   const { update, remove, send, attempts } = useAiAssessments()
   const { notify } = useToast()
   const navigate = useNavigate()
@@ -75,15 +78,15 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
   return (
     <>
       <PageHeader
-        back={{ to: '/ai-assessments', label: 'AI Assessment Builder' }}
+        back={{ to: '/ai-assessments', label: t('aiAssessments.title') }}
         title={a.title}
-        description={`${cls?.name ?? 'Class'} · ${a.subject} · ${a.questions.length} questions · ${DIFFICULTY_LABEL[a.difficulty]} difficulty`}
+        description={t('aiReview.headerDescription', { className: cls?.name ?? t('common:words.class'), subject: a.subject, count: a.questions.length, difficulty: DIFFICULTY_LABEL[a.difficulty] })}
         meta={
           draft ? (
-            <StatusBadge tone="warn">Draft — awaiting your review</StatusBadge>
+            <StatusBadge tone="warn">{t('aiReview.draftBadge')}</StatusBadge>
           ) : (
             <StatusBadge tone="good" icon={CheckCircle2}>
-              Approved & sent {a.sentOn && formatDate(a.sentOn)}
+              {a.sentOn ? t('aiReview.sentBadgeOn', { date: formatDate(a.sentOn) }) : t('aiReview.sentBadge')}
             </StatusBadge>
           )
         }
@@ -94,8 +97,12 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
         <div role="status" className="mb-6 flex items-start gap-3 rounded-2xl border border-good/40 bg-good-soft px-5 py-4 text-sm text-good-ink">
           <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p>
-            Sent to {a.studentIds.length} students{a.shareWithParents && ' and their parents'}. Students will find it under{' '}
-            <span className="font-semibold">Practice → From your teacher</span>. {formatDue(a.dueDate)}.
+            <Trans
+              t={t}
+              i18nKey={a.shareWithParents ? 'aiReview.sentBannerParents' : 'aiReview.sentBanner'}
+              values={{ count: a.studentIds.length, due: formatDue(a.dueDate) }}
+              components={[<span key="0" className="font-semibold" />]}
+            />
           </p>
         </div>
       )}
@@ -104,8 +111,8 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader
-              title={`Questions (${a.questions.length})`}
-              description={draft ? 'Check each question and answer key. Hover a question to edit, regenerate or remove it.' : 'The version your students received.'}
+              title={t('aiReview.questionsTitle', { count: a.questions.length })}
+              description={draft ? t('aiReview.questionsDraftHint') : t('aiReview.questionsSentHint')}
               action={
                 draft && (
                   <Button
@@ -118,13 +125,13 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
                       if (q) setQuestions([...a.questions, q])
                     }}
                   >
-                    Add question
+                    {t('aiReview.addQuestion')}
                   </Button>
                 )
               }
             />
             {a.questions.length === 0 ? (
-              <EmptyState icon={FileQuestion} title="No questions left" description="Add a question to continue." />
+              <EmptyState icon={FileQuestion} title={t('aiReview.noQuestionsTitle')} description={t('aiReview.noQuestionsDescription')} />
             ) : (
               <ol className="divide-y divide-line">
                 {a.questions.map((q, i) => (
@@ -151,16 +158,16 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
           {draft && (
             <div className="flex flex-col-reverse gap-3 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
               <Button variant="danger" icon={<Trash2 className="size-4" aria-hidden />} onClick={() => setConfirmDiscard(true)}>
-                Discard draft
+                {t('aiReview.discard')}
               </Button>
               <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
                 {hasDueDate ? (
-                  <span className="text-xs text-ink-3 sm:mr-2">Changes save automatically</span>
+                  <span className="text-xs text-ink-3 sm:mr-2">{t('aiReview.autosave')}</span>
                 ) : (
-                  <span role="status" className="text-xs font-medium text-bad-ink sm:mr-2">Choose a due date before you send it</span>
+                  <span role="status" className="text-xs font-medium text-bad-ink sm:mr-2">{t('aiReview.needDue')}</span>
                 )}
                 <Button size="lg" disabled={!ready} icon={<SendHorizontal className="size-4" aria-hidden />} onClick={() => setConfirmSend(true)}>
-                  Approve & send to {a.studentIds.length} student{a.studentIds.length === 1 ? '' : 's'}
+                  {t('aiReview.approveSend', { count: a.studentIds.length })}
                 </Button>
               </div>
             </div>
@@ -169,7 +176,7 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Why the AI drafted this" icon={<Lightbulb className="size-5" aria-hidden />} />
+            <CardHeader title={t('aiReview.whyTitle')} icon={<Lightbulb className="size-5" aria-hidden />} />
             <CardBody className="space-y-4">
               <ul className="space-y-3 text-sm text-ink-2">
                 {a.rationale.map((line) => (
@@ -185,7 +192,7 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
               {cls && (
                 <div className="border-t border-line pt-4">
                   <p className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
-                    Curriculum alignment <FrameworkBadge framework={cls.framework} />
+                    {t('aiReview.curriculumAlignment')} <FrameworkBadge framework={cls.framework} />
                   </p>
                   <ul className="space-y-1.5 text-sm text-ink-2">
                     {(a.curriculumRefs ?? a.competencies.flatMap((c) => curriculumRefsFor(a.classId, a.subject, c))).map((ref) => (
@@ -201,7 +208,7 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
           </Card>
 
           <Card>
-            <CardHeader title="Note for parents" description="Plain-language home-support note, shared only after you approve" icon={<HeartHandshake className="size-5" aria-hidden />} />
+            <CardHeader title={t('shared.noteForParents')} description={t('aiReview.parentNoteDescription')} icon={<HeartHandshake className="size-5" aria-hidden />} />
             <CardBody className="space-y-3">
               {draft ? (
                 <>
@@ -212,45 +219,45 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
                       onChange={(e) => update(a.id, { shareWithParents: e.target.checked })}
                       className="size-4 rounded border-line-strong accent-brand-600"
                     />
-                    Also share a home-support note with parents
+                    {t('aiReview.shareWithParents')}
                   </label>
                   {a.shareWithParents && (
-                    <TextArea label="Note for parents" rows={4} value={a.parentNote ?? ''} onChange={(e) => update(a.id, { parentNote: e.target.value })} />
+                    <TextArea label={t('shared.noteForParents')} rows={4} value={a.parentNote ?? ''} onChange={(e) => update(a.id, { parentNote: e.target.value })} />
                   )}
                 </>
               ) : a.shareWithParents && a.parentNote ? (
                 <p className="text-sm text-ink-2">{a.parentNote}</p>
               ) : (
-                <p className="text-sm text-ink-3">No note was shared with parents.</p>
+                <p className="text-sm text-ink-3">{t('aiReview.noParentNote')}</p>
               )}
-              <p className="text-xs text-ink-3">Reaches parents through the app, SMS or a printed take-home note, depending on their chosen channel.</p>
+              <p className="text-xs text-ink-3">{t('aiReview.parentChannel')}</p>
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Details for students" icon={<CalendarDays className="size-5" aria-hidden />} />
+            <CardHeader title={t('aiReview.detailsTitle')} icon={<CalendarDays className="size-5" aria-hidden />} />
             <CardBody className="space-y-4">
               {draft ? (
                 <>
-                  <TextField label="Title" value={a.title} onChange={(e) => update(a.id, { title: e.target.value })} />
+                  <TextField label={t('aiReview.titleField')} value={a.title} onChange={(e) => update(a.id, { title: e.target.value })} />
                   <TextField
-                    label="Due date"
+                    label={t('shared.dueDate')}
                     type="date"
                     required
                     value={a.dueDate}
                     onChange={(e) => update(a.id, { dueDate: e.target.value })}
-                    hint={hasDueDate ? undefined : <span className="text-bad-ink">A due date is needed before this can be sent.</span>}
+                    hint={hasDueDate ? undefined : <span className="text-bad-ink">{t('aiReview.dueNeeded')}</span>}
                   />
-                  <TextArea label="Message to students" rows={4} value={a.messageToStudents} onChange={(e) => update(a.id, { messageToStudents: e.target.value })} />
+                  <TextArea label={t('aiReview.messageToStudents')} rows={4} value={a.messageToStudents} onChange={(e) => update(a.id, { messageToStudents: e.target.value })} />
                 </>
               ) : (
                 <dl className="space-y-3 text-sm">
                   <div>
-                    <dt className="text-ink-3">Due</dt>
-                    <dd className="text-ink">{formatDate(a.dueDate) || 'No due date'}</dd>
+                    <dt className="text-ink-3">{t('aiReview.due')}</dt>
+                    <dd className="text-ink">{formatDate(a.dueDate) || t('aiReview.noDueDate')}</dd>
                   </div>
                   <div>
-                    <dt className="text-ink-3">Message</dt>
+                    <dt className="text-ink-3">{t('aiReview.message')}</dt>
                     <dd className="text-ink">{a.messageToStudents}</dd>
                   </div>
                 </dl>
@@ -260,13 +267,11 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
 
           <Card>
             <CardHeader
-              title="Recipients"
+              title={t('aiReview.recipientsTitle')}
               description={
                 draft
-                  ? a.oneAttempt
-                    ? `${a.studentIds.length} selected · the whole class; untick anyone who should not receive it`
-                    : `${a.studentIds.length} selected · tick more to include students who are still developing`
-                  : `${a.studentIds.length} student${a.studentIds.length === 1 ? '' : 's'} · ${a.competencies.join(', ')}`
+                  ? t(a.oneAttempt ? 'aiReview.recipientsWholeClass' : 'aiReview.recipientsDeveloping', { count: a.studentIds.length })
+                  : `${t('shared.students', { count: a.studentIds.length })} · ${a.competencies.join(', ')}`
               }
               icon={<Users className="size-5" aria-hidden />}
             />
@@ -290,13 +295,13 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
                       {attempt ? (
                         <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
                           {(attempt.feedback || attempt.confidence) && (
-                            <span className="text-right text-xs text-ink-3" title="What the student said on their Feedback page">
-                              {[attempt.feedback && `Found it ${DIFFICULTY_OPTIONS.find((o) => o.id === attempt.feedback)?.label.toLowerCase()}`, attempt.confidence && CONFIDENCE_WORDS[attempt.confidence]].filter(Boolean).join(' · ')}
+                            <span className="text-right text-xs text-ink-3" title={t('aiReview.feedbackTitle')}>
+                              {[attempt.feedback && t('aiReview.foundIt', { difficulty: DIFFICULTY_OPTIONS.find((o) => o.id === attempt.feedback)?.label.toLowerCase() }), attempt.confidence && t(CONFIDENCE_WORDS[attempt.confidence])].filter(Boolean).join(' · ')}
                             </span>
                           )}
                           {hasWrittenWork && (
                             <button type="button" onClick={() => setWorkFor(s)} className="text-xs font-medium text-brand-ink hover:underline">
-                              View work
+                              {t('aiReview.viewWork')}
                             </button>
                           )}
                           <StatusBadge tone="good">
@@ -304,7 +309,7 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
                           </StatusBadge>
                         </span>
                       ) : (
-                        <span className="tabular text-xs text-ink-3">{draft ? averageLabel(s) : 'Not started'}</span>
+                        <span className="tabular text-xs text-ink-3">{draft ? averageLabel(s) : t('aiReview.notStarted')}</span>
                       )}
                     </label>
                   </li>
@@ -320,57 +325,56 @@ function Review({ assessment: a }: { assessment: AiAssessment }) {
       <Modal
         open={confirmSend}
         onClose={() => setConfirmSend(false)}
-        title="Approve and send?"
-        description={`${a.questions.length} questions will be sent to ${a.studentIds.length} students in ${cls?.name ?? 'the class'}.`}
+        title={t('aiReview.sendTitle')}
+        description={t('aiReview.sendDescription', { questions: a.questions.length, students: a.studentIds.length, className: cls?.name ?? t('shared.theClass') })}
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirmSend(false)}>
-              Keep reviewing
+              {t('aiReview.keepReviewing')}
             </Button>
             <Button
               icon={<SendHorizontal className="size-4" aria-hidden />}
               onClick={() => {
                 setConfirmSend(false)
                 send(a.id)
-                  .then(() => notify('Assessment sent to students', { description: `${a.studentIds.length} students can now start “${a.title}”.` }))
+                  .then(() => notify(t('aiReview.sentToast'), { description: t('aiReview.sentToastDescription', { count: a.studentIds.length, title: a.title }) }))
                   .catch(() => { /* the store has already shown why */ })
               }}
             >
-              Approve & send
+              {t('aiReview.approveAndSend')}
             </Button>
           </>
         }
       >
         <p className="text-sm text-ink-2">
-          Students will see it under <span className="font-medium text-ink">Practice → From your teacher</span>.
-          {a.shareWithParents && ' Their parents will receive the home-support note.'} After sending, the questions can no longer be edited.
+          <Trans t={t} i18nKey={a.shareWithParents ? 'aiReview.sendBodyParents' : 'aiReview.sendBody'} components={[<span key="0" className="font-medium text-ink" />]} />
         </p>
       </Modal>
 
       <Modal
         open={confirmDiscard}
         onClose={() => setConfirmDiscard(false)}
-        title="Discard this draft?"
-        description="The draft and any edits you made will be deleted. This can't be undone."
+        title={t('aiReview.discardTitle')}
+        description={t('aiReview.discardDescription')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirmDiscard(false)}>
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               variant="danger"
               onClick={() => {
                 remove(a.id)
-                notify('Draft discarded', { tone: 'info' })
+                notify(t('aiReview.discardedToast'), { tone: 'info' })
                 navigate('/ai-assessments')
               }}
             >
-              Discard draft
+              {t('aiReview.discard')}
             </Button>
           </>
         }
       >
-        <p className="text-sm text-ink-2">Nothing was sent to students.</p>
+        <p className="text-sm text-ink-2">{t('aiReview.discardBody')}</p>
       </Modal>
     </>
   )

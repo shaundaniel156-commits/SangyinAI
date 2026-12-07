@@ -1,4 +1,5 @@
 import { AlertTriangle, Bell, Brain, CheckCircle2, ChevronRight, Clock, Flame, HeartHandshake, MessageSquare, Sparkles, Target, TrendingUp, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { AchievementList } from '../../components/domain/AchievementList'
 import { ButtonLink } from '../../components/ui/Button'
@@ -19,6 +20,7 @@ import { useSelectedChild } from './components/useSelectedChild'
 
 /** Parent home: understand your child's progress at a glance, then how to help. */
 export function ParentDashboard() {
+  const { t } = useTranslation('parent')
   const { user } = useSession()
   const { children, child, setChildId } = useSelectedChild()
   const summary = getChildSummary(child)
@@ -35,24 +37,24 @@ export function ParentDashboard() {
 
   return (
     <>
-      <PageHeader hero title={`${timeOfDayGreeting()}, ${user.name} 👋`} description="Here’s how your children are progressing this week.">
+      <PageHeader hero title={t('dashboard.greeting', { greeting: timeOfDayGreeting(), name: user.name })} description={t('dashboard.description')}>
         <div className="space-y-4">
           {children.length > 1 && <ChildPicker childList={children} value={child.id} onChange={setChildId} />}
           <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <StatCard size="sm" label="Children" value={children.length} icon={Users} hint="Linked to your account" to="/parent/children" />
+            <StatCard size="sm" label={t('dashboard.statChildren')} value={children.length} icon={Users} hint={t('dashboard.statChildrenHint')} to="/parent/children" />
             <StatCard
               size="sm"
-              label="Overall progress"
+              label={t('dashboard.overallProgress')}
               value={averageLabel(child)}
               icon={TrendingUp}
               tone="good"
               // No results yet: no change to show either, however the record's trend was set.
-              delta={hasResults(child) && child.trend !== 0 ? { value: `${Math.abs(child.trend)} pts`, direction: child.trend > 0 ? 'up' : 'down', good: child.trend > 0 } : undefined}
-              hint={hasResults(child) ? 'vs last term' : 'nothing recorded yet'}
+              delta={hasResults(child) && child.trend !== 0 ? { value: t('dashboard.points', { value: Math.abs(child.trend) }), direction: child.trend > 0 ? 'up' : 'down', good: child.trend > 0 } : undefined}
+              hint={hasResults(child) ? t('dashboard.vsLastTerm') : t('dashboard.nothingRecorded')}
               to="/parent/progress"
             />
-            <StatCard size="sm" label="Needs attention" value={needsAttention} icon={AlertTriangle} tone={needsAttention ? 'bad' : 'good'} hint={`areas for ${firstName}`} />
-            <StatCard size="sm" label="Learning streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} icon={Flame} tone="warn" hint="of practice in a row" />
+            <StatCard size="sm" label={t('dashboard.statNeedsAttention')} value={needsAttention} icon={AlertTriangle} tone={needsAttention ? 'bad' : 'good'} hint={t('dashboard.areasFor', { name: firstName })} />
+            <StatCard size="sm" label={t('dashboard.streak')} value={t('dashboard.days', { count: streak })} icon={Flame} tone="warn" hint={t('dashboard.streakHint')} />
           </div>
         </div>
       </PageHeader>
@@ -62,27 +64,24 @@ export function ParentDashboard() {
           <CardBody className="sm:p-7">
             <div className="flex items-center gap-2 text-sm font-medium text-brand-ink">
               <Brain className="size-4" aria-hidden />
-              Current Learning Focus
+              {t('shared.currentLearningFocus')}
             </div>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{summary.focus || NO_RESULTS}</h2>
             <p className="mt-1.5 text-[15px] text-ink-2">
-              {summary.focus ? (
-                <>
-                  {firstName} is currently working on understanding {summary.focus.toLowerCase()}
-                  {focusScore ? ` in ${focusScore.subject}` : ''}.
-                </>
-              ) : (
-                <>The school has not recorded any results for {firstName} yet. The topic to work on will show here once it has.</>
-              )}
+              {summary.focus
+                ? focusScore
+                  ? t('dashboard.workingOnIn', { name: firstName, topic: summary.focus.toLowerCase(), subject: focusScore.subject })
+                  : t('dashboard.workingOn', { name: firstName, topic: summary.focus.toLowerCase() })
+                : t('dashboard.noResults', { name: firstName })}
             </p>
 
             {focusScore && (
               <div className="mt-5 max-w-lg">
                 <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="text-ink-3">Progress in this topic</span>
+                  <span className="text-ink-3">{t('dashboard.progressInTopic')}</span>
                   <span className="tabular font-semibold text-ink">{focusScore.score}%</span>
                 </div>
-                <ProgressBar value={focusScore.score} tone={toneForScore(focusScore.score)} srLabel={`${summary.focus} progress`} />
+                <ProgressBar value={focusScore.score} tone={toneForScore(focusScore.score)} srLabel={t('shared.topicProgress', { topic: summary.focus })} />
               </div>
             )}
 
@@ -92,11 +91,11 @@ export function ParentDashboard() {
                   <HeartHandshake className="size-4" aria-hidden />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink">Suggested activity · {firstTip.title}</p>
+                  <p className="text-sm font-semibold text-ink">{t('dashboard.suggested', { title: firstTip.title })}</p>
                   <p className="mt-0.5 text-sm text-ink-2">{firstTip.tip}</p>
                   <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-ink-3">
                     <Clock className="size-3.5" aria-hidden />
-                    About {firstTip.minutes} minutes
+                    {t('shared.aboutMinutes', { minutes: firstTip.minutes })}
                   </p>
                 </div>
               </div>
@@ -104,29 +103,29 @@ export function ParentDashboard() {
 
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink to="/parent/focus" icon={<Target className="size-4" aria-hidden />}>
-                View Learning Focus
+                {t('dashboard.viewFocus')}
               </ButtonLink>
               <ButtonLink to="/parent/home-support" variant="secondary" icon={<Sparkles className="size-4" aria-hidden />}>
-                Get Practice Activity
+                {t('dashboard.getActivity')}
               </ButtonLink>
             </div>
           </CardBody>
         </Card>
 
         <Card className="md:col-span-2 xl:col-span-4">
-          <CardHeader title="Recent achievements" description="Worth celebrating together" icon={<Sparkles aria-hidden />} />
+          <CardHeader title={t('dashboard.achievements')} description={t('dashboard.achievementsDescription')} icon={<Sparkles aria-hidden />} />
           {achievements.length ? (
             <AchievementList items={achievements} formatDate={formatDate} />
           ) : (
-            <p className="p-5 text-sm text-ink-3 sm:p-6">Practice {firstName} finishes will show here.</p>
+            <p className="p-5 text-sm text-ink-3 sm:p-6">{t('dashboard.achievementsEmpty', { name: firstName })}</p>
           )}
         </Card>
 
         {fromTeacher.length > 0 && (
           <Card className="md:col-span-2 xl:col-span-12">
             <CardHeader
-              title="From your child’s teacher"
-              description="Practice your child’s teacher has approved, with a note on how you can help"
+              title={t('dashboard.fromTeacherTitle')}
+              description={t('dashboard.fromTeacherDescription')}
               icon={<HeartHandshake aria-hidden />}
             />
             <ul className="divide-y divide-line">
@@ -138,12 +137,14 @@ export function ParentDashboard() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-ink">{a.title}</p>
                       <span className="text-xs text-ink-3">
-                        {a.subject} · {questions} {questions === 1 ? 'question' : 'questions'} · {formatDue(a.dueDate)}
+                        {a.subject} · {t('shared.questions', { count: questions })} · {formatDue(a.dueDate)}
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-ink-2">{a.parentNote}</p>
                     <p className={cn('mt-1.5 text-xs font-medium', done ? 'text-good-ink' : 'text-ink-3')}>
-                      {done ? `${firstName} has done it: ${done.score} out of ${done.total} right, on ${formatDate(done.completedOn)}.` : `${firstName} has not done it yet.`}
+                      {done
+                        ? t('dashboard.doneIt', { name: firstName, score: done.score, total: done.total, date: formatDate(done.completedOn) })
+                        : t('dashboard.notDoneYet', { name: firstName })}
                     </p>
                   </li>
                 )
@@ -153,58 +154,58 @@ export function ParentDashboard() {
         )}
 
         <Card className="xl:col-span-4">
-          <CardHeader title="Doing well" description="Areas where your child is doing well" icon={<CheckCircle2 aria-hidden />} />
+          <CardHeader title={t('shared.doingWell')} description={t('dashboard.doingWellDescription')} icon={<CheckCircle2 aria-hidden />} />
           <ul className="space-y-2 p-5 sm:p-6">
             {summary.strengths.length ? (
-              summary.strengths.map((t) => (
-                <li key={t.competencyId} className="flex items-center gap-3 rounded-xl bg-good-soft/60 px-3 py-2.5">
+              summary.strengths.map((topic) => (
+                <li key={topic.competencyId} className="flex items-center gap-3 rounded-xl bg-good-soft/60 px-3 py-2.5">
                   <CheckCircle2 className="size-5 shrink-0 text-good" aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-ink">{t.name}</span>
-                    <span className="block text-xs text-ink-3">{t.subject}</span>
+                    <span className="block text-sm font-medium text-ink">{topic.name}</span>
+                    <span className="block text-xs text-ink-3">{topic.subject}</span>
                   </span>
-                  <span className="text-xs font-medium text-good-ink">Doing well</span>
+                  <span className="text-xs font-medium text-good-ink">{t('shared.doingWell')}</span>
                 </li>
               ))
             ) : (
-              <li className="text-sm text-ink-3">Strengths will appear here as your child completes more classwork.</li>
+              <li className="text-sm text-ink-3">{t('shared.strengthsEmpty')}</li>
             )}
           </ul>
         </Card>
 
         <Card className="xl:col-span-4">
-          <CardHeader title="Areas to improve" description="Where a little extra practice will help" icon={<Target aria-hidden />} />
+          <CardHeader title={t('dashboard.improveTitle')} description={t('dashboard.improveDescription')} icon={<Target aria-hidden />} />
           <ul className="space-y-2 p-5 sm:p-6">
             {summary.needsPractice.length ? (
-              summary.needsPractice.map((t) => {
-                const attention = t.level === 'needs_support'
+              summary.needsPractice.map((topic) => {
+                const attention = topic.level === 'needs_support'
                 return (
-                  <li key={t.competencyId} className="flex items-center gap-3 rounded-xl bg-surface-2/60 px-3 py-2.5">
+                  <li key={topic.competencyId} className="flex items-center gap-3 rounded-xl bg-surface-2/60 px-3 py-2.5">
                     <span className={cn('size-2.5 shrink-0 rounded-full', attention ? 'bg-bad shadow-[0_0_10px_var(--color-bad)]' : 'bg-warn')} aria-hidden />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-ink">{t.name}</span>
-                      <span className={cn('block text-xs', attention ? 'text-bad-ink' : 'text-warn-ink')}>{attention ? 'Needs attention' : 'Developing'}</span>
+                      <span className="block text-sm font-medium text-ink">{topic.name}</span>
+                      <span className={cn('block text-xs', attention ? 'text-bad-ink' : 'text-warn-ink')}>{attention ? t('dashboard.needsAttention') : t('dashboard.developing')}</span>
                     </span>
                     {attention && (
                       <Link to="/parent/home-support" className="shrink-0 rounded-lg border border-line-strong px-2.5 py-1 text-xs font-semibold text-brand-ink hover:border-brand-400/50">
-                        Practice now
+                        {t('dashboard.practiceNow')}
                       </Link>
                     )}
                   </li>
                 )
               })
             ) : (
-              <li className="text-sm text-ink-3">No areas need extra practice right now.</li>
+              <li className="text-sm text-ink-3">{t('shared.noExtraPractice')}</li>
             )}
           </ul>
         </Card>
 
         <Card tier="tertiary" className="md:col-span-2 xl:col-span-4">
-          <CardHeader title="Keep up to date" icon={<Bell aria-hidden />} />
-          <nav aria-label="Parent quick links" className="grid gap-2 p-5 sm:p-6">
-            <QuickLink to="/parent/progress" icon={TrendingUp} title="School updates" text="Progress reports for each subject" />
-            <QuickLink to="/notifications" icon={MessageSquare} title="Messages from school" text="Updates from your child’s teacher" />
-            <QuickLink to="/parent/children" icon={Users} title="My children" text="Switch between your children" />
+          <CardHeader title={t('dashboard.keepUpToDate')} icon={<Bell aria-hidden />} />
+          <nav aria-label={t('dashboard.quickLinksLabel')} className="grid gap-2 p-5 sm:p-6">
+            <QuickLink to="/parent/progress" icon={TrendingUp} title={t('dashboard.schoolUpdates')} text={t('dashboard.schoolUpdatesText')} />
+            <QuickLink to="/notifications" icon={MessageSquare} title={t('dashboard.messages')} text={t('dashboard.messagesText')} />
+            <QuickLink to="/parent/children" icon={Users} title={t('dashboard.myChildren')} text={t('dashboard.myChildrenText')} />
           </nav>
         </Card>
       </div>

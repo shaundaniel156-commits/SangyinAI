@@ -1,13 +1,16 @@
+import { useTranslation } from 'react-i18next'
 import { LevelBadge, StatusBadge } from '../../../components/ui/StatusBadge'
 import { FRAMEWORK_LABEL } from '../../../data/curriculum'
 import { getStudentAssessmentHistory } from '../../../data/assessments'
 import { averageLabel } from '../../../lib/competency'
 import { formatDate, formatSignedPoints } from '../../../lib/format'
 import type { SchoolClass, Student } from '../../../types'
+import { assessmentTypeKey } from '../assessmentTypes'
 import { DocSection, DocStats, DocTable } from './ReportDocument'
 import { inDateRange, type ReportFilters } from './types'
 
 export function StudentReport({ student, cls, filters }: { student: Student; cls: SchoolClass; filters: ReportFilters }) {
+  const { t } = useTranslation('staff')
   const bySubject = <T extends { subject: string }>(x: T) => filters.subject === 'all' || x.subject === filters.subject
   const competencies = student.competencies.filter(bySubject)
   const history = getStudentAssessmentHistory(student.id, cls.id).filter(
@@ -21,42 +24,42 @@ export function StudentReport({ student, cls, filters }: { student: Student; cls
       </p>
       <DocStats
         items={[
-          { label: 'Overall average', value: averageLabel(student), hint: 'Recent assessments' },
-          { label: 'Change vs last term', value: formatSignedPoints(student.trend) },
-          { label: 'Status', value: student.needsSupport ? 'Needs support' : 'On track' },
-          { label: 'Results in period', value: history.filter((h) => h.percent !== null).length },
+          { label: t('shared.overallAverage'), value: averageLabel(student), hint: t('shared.recentAssessments') },
+          { label: t('shared.changeVsLastTerm'), value: formatSignedPoints(student.trend) },
+          { label: t('common:words.status'), value: student.needsSupport ? t('shared.needsSupport') : t('shared.onTrack') },
+          { label: t('reports.student.resultsInPeriod'), value: history.filter((h) => h.percent !== null).length },
         ]}
       />
-      <DocSection title="Current learning focus">
+      <DocSection title={t('shared.currentLearningFocus')}>
         <p className="text-sm text-ink">{student.currentFocus}</p>
       </DocSection>
-      <DocSection title="Competencies" description="Mastery estimates with competency level">
+      <DocSection title={t('reports.competency.competencies')} description={t('reports.student.competenciesDescription')}>
         <DocTable
-          caption="Student competencies"
+          caption={t('reports.student.competenciesCaption')}
           rows={competencies}
           rowKey={(c) => c.competencyId}
           columns={[
-            { header: 'Competency', cell: (c) => <span className="font-medium">{c.name}</span> },
-            { header: 'Topic', cell: (c) => <span className="text-ink-2">{c.topic}</span> },
-            { header: 'Subject', cell: (c) => <span className="text-ink-2">{c.subject}</span> },
-            { header: 'Mastery', align: 'right', cell: (c) => `${c.score}%` },
-            { header: 'Level', cell: (c) => <LevelBadge level={c.level} /> },
+            { header: t('common:words.competency'), cell: (c) => <span className="font-medium">{c.name}</span> },
+            { header: t('common:words.topic'), cell: (c) => <span className="text-ink-2">{c.topic}</span> },
+            { header: t('common:words.subject'), cell: (c) => <span className="text-ink-2">{c.subject}</span> },
+            { header: t('reports.student.mastery'), align: 'right', cell: (c) => `${c.score}%` },
+            { header: t('shared.level'), cell: (c) => <LevelBadge level={c.level} /> },
           ]}
         />
       </DocSection>
-      <DocSection title="Recent assessments">
+      <DocSection title={t('shared.recentAssessments')}>
         <DocTable
-          caption="Recent assessments"
+          caption={t('shared.recentAssessments')}
           rows={history.slice(0, 8)}
           rowKey={(h) => h.assessment.id}
           columns={[
-            { header: 'Date', cell: (h) => <span className="whitespace-nowrap">{formatDate(h.assessment.date)}</span> },
-            { header: 'Assessment', cell: (h) => h.assessment.title },
-            { header: 'Type', cell: (h) => <span className="text-ink-2">{h.assessment.type}</span> },
+            { header: t('common:words.date'), cell: (h) => <span className="whitespace-nowrap">{formatDate(h.assessment.date)}</span> },
+            { header: t('common:words.assessment'), cell: (h) => h.assessment.title },
+            { header: t('common:words.type'), cell: (h) => <span className="text-ink-2">{t(assessmentTypeKey(h.assessment.type), { defaultValue: h.assessment.type })}</span> },
             {
-              header: 'Result',
+              header: t('shared.result'),
               align: 'right',
-              cell: (h) => (h.percent === null ? <StatusBadge>Not recorded</StatusBadge> : `${h.percent}%`),
+              cell: (h) => (h.percent === null ? <StatusBadge>{t('reports.student.notRecorded')}</StatusBadge> : `${h.percent}%`),
             },
           ]}
         />

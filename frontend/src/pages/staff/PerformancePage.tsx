@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { BarList } from '../../components/charts/BarList'
 import { ChartContainer } from '../../components/charts/ChartContainer'
@@ -19,11 +20,13 @@ import { NO_RESULTS, levelFromScore } from '../../lib/competency'
 import { formatDate, formatSignedPoints } from '../../lib/format'
 import { subjectChoices } from '../../lib/subjects'
 import type { Subject } from '../../types'
+import { assessmentTypeKey } from './assessmentTypes'
 
 const SERIES_COLORS = ['var(--color-series-1)', 'var(--color-series-2)', 'var(--color-series-3)']
 
 export function PerformancePage() {
   const { role } = useSession()
+  const { t } = useTranslation('staff')
   const navigate = useNavigate()
   // In the history below: it is worked out again each time the data is reloaded.
   const { version } = useLiveData()
@@ -69,14 +72,14 @@ export function PerformancePage() {
 
   return (
     <>
-      <PageHeader title="Performance" description="How classes are progressing across subjects, competencies and assessments." />
+      <PageHeader title={t('performance.title')} description={t('performance.description')} />
       <FilterBar
         className="mb-6"
         filters={[
-          { id: 'class', label: 'Class', value: classId, onChange: setClassId, options: classes.map((c) => ({ value: c.id, label: c.name })) },
+          { id: 'class', label: t('common:words.class'), value: classId, onChange: setClassId, options: classes.map((c) => ({ value: c.id, label: c.name })) },
           {
             id: 'subject',
-            label: 'Subject',
+            label: t('common:words.subject'),
             value: subject,
             onChange: (v) => setSubject(v as Subject),
             options: subjectChoices(classSubjects, [subject]).map((s) => ({ value: s, label: s })),
@@ -85,25 +88,25 @@ export function PerformancePage() {
       />
 
       <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        <Indicator label="Class average" value={cls ? classAverageLabel(cls) : NO_RESULTS} small={!cls || !classHasResults(cls.id)} />
-        <Indicator label="Change since last term" value={formatSignedPoints(cls?.trend ?? 0)} tone={(cls?.trend ?? 0) >= 0 ? 'good' : 'bad'} />
-        <Indicator label={`Strongest area · ${subject}`} value={[...subjectComps].sort((a, b) => b.average - a.average)[0]?.name ?? '—'} small />
-        <Indicator label={`Weakest area · ${subject}`} value={[...subjectComps].sort((a, b) => a.average - b.average)[0]?.name ?? '—'} small />
+        <Indicator label={t('shared.classAverage')} value={cls ? classAverageLabel(cls) : NO_RESULTS} small={!cls || !classHasResults(cls.id)} />
+        <Indicator label={t('shared.changeSinceLastTerm')} value={formatSignedPoints(cls?.trend ?? 0)} tone={(cls?.trend ?? 0) >= 0 ? 'good' : 'bad'} />
+        <Indicator label={t('performance.strongestArea', { subject })} value={[...subjectComps].sort((a, b) => b.average - a.average)[0]?.name ?? '—'} small />
+        <Indicator label={t('performance.weakestArea', { subject })} value={[...subjectComps].sort((a, b) => a.average - b.average)[0]?.name ?? '—'} small />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <ChartContainer
           className="xl:col-span-2"
-          title="Performance trends"
-          description="Class averages across recent assessments (%)"
-          table={{ headers: ['Date', ...trendSeries.map((s) => s.name)], rows: trendRows }}
+          title={t('performance.trendsTitle')}
+          description={t('performance.trendsDescription')}
+          table={{ headers: [t('common:words.date'), ...trendSeries.map((s) => s.name)], rows: trendRows }}
         >
-          <LineChart ariaLabel="Class average trends" series={trendSeries} {...chartRange(trendSeries)} />
+          <LineChart ariaLabel={t('performance.trendsLabel')} series={trendSeries} {...chartRange(trendSeries)} />
         </ChartContainer>
         <ChartContainer
-          title="Subject performance"
-          description={cls ? `${cls.name} · average mastery` : 'Average mastery by subject'}
-          table={{ headers: ['Subject', 'Average'], rows: subjectAverages.map((s) => [s.subject, `${s.value}%`]) }}
+          title={t('performance.subjectTitle')}
+          description={cls ? t('performance.subjectDescriptionClass', { name: cls.name }) : t('performance.subjectDescription')}
+          table={{ headers: [t('common:words.subject'), t('common:words.average')], rows: subjectAverages.map((s) => [s.subject, `${s.value}%`]) }}
         >
           <BarList items={subjectAverages.map((s) => ({ id: s.subject, label: s.subject, value: s.value }))} />
             </ChartContainer>
@@ -111,36 +114,36 @@ export function PerformancePage() {
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <ChartContainer
-          title="Competency performance"
-          description={`${subject} · class average mastery`}
-          table={{ headers: ['Competency', 'Average'], rows: subjectComps.map((c) => [c.name, `${c.average}%`]) }}
+          title={t('shared.competencyPerformance')}
+          description={t('performance.competencyDescription', { subject })}
+          table={{ headers: [t('common:words.competency'), t('common:words.average')], rows: subjectComps.map((c) => [c.name, `${c.average}%`]) }}
         >
-          {subjectComps.length ? <BarList items={subjectComps.map((c) => ({ id: c.id, label: c.name, value: c.average, tone: toneForScore(c.average) }))} /> : <p className="text-sm text-ink-3">{NO_RESULTS} in {subject} for this class.</p>}
+          {subjectComps.length ? <BarList items={subjectComps.map((c) => ({ id: c.id, label: c.name, value: c.average, tone: toneForScore(c.average) }))} /> : <p className="text-sm text-ink-3">{t('shared.noResultsInSubject', { subject })}</p>}
         </ChartContainer>
 
         <ChartContainer
-          title="Progress indicators"
-          description="Students at each level per competency"
+          title={t('performance.progressTitle')}
+          description={t('performance.progressDescription')}
           table={{
-            headers: ['Competency', 'Strength', 'Developing', 'Needs support'],
+            headers: [t('common:words.competency'), t('shared.strength'), t('shared.developing'), t('shared.needsSupport')],
             rows: distribution.map((d) => [d.name, d.strength, d.developing, d.support]),
           }}
         >
           <ul className="mb-4 flex flex-wrap gap-4 text-xs text-ink-2">
-            <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-good" aria-hidden />Strength</li>
-            <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-warn" aria-hidden />Developing</li>
-            <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-bad" aria-hidden />Needs support</li>
+            <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-good" aria-hidden />{t('shared.strength')}</li>
+            <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-warn" aria-hidden />{t('shared.developing')}</li>
+            <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-bad" aria-hidden />{t('shared.needsSupport')}</li>
           </ul>
           <ul className="space-y-3.5">
             {distribution.map((d) => {
               const total = Math.max(students.length, 1)
               return (
-                <li key={d.id} title={`${d.name}: ${d.strength} strength, ${d.developing} developing, ${d.support} needs support`}>
+                <li key={d.id} title={t('performance.levelSummary', { name: d.name, strength: d.strength, developing: d.developing, support: d.support })}>
                   <div className="mb-1.5 flex justify-between text-sm">
                     <span className="text-ink">{d.name}</span>
-                    <span className="tabular text-ink-3">{d.support} need support</span>
+                    <span className="tabular text-ink-3">{t('performance.needSupportCount', { n: d.support })}</span>
                   </div>
-                  <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={`${d.name}: ${d.strength} strength, ${d.developing} developing, ${d.support} needs support`}>
+                  <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={t('performance.levelSummary', { name: d.name, strength: d.strength, developing: d.developing, support: d.support })}>
                     {d.strength > 0 && <span className="bg-good" style={{ width: `${(d.strength / total) * 100}%` }} />}
                     {d.developing > 0 && <span className="bg-warn" style={{ width: `${(d.developing / total) * 100}%` }} />}
                     {d.support > 0 && <span className="bg-bad" style={{ width: `${(d.support / total) * 100}%` }} />}
@@ -153,18 +156,18 @@ export function PerformancePage() {
       </div>
 
       <Card className="mt-6">
-        <CardHeader title="Assessment history" description={cls?.name} />
+        <CardHeader title={t('performance.historyTitle')} description={cls?.name} />
         <DataTable
-          caption="Assessment history"
+          caption={t('performance.historyTitle')}
           rows={history}
           rowKey={(a) => a.id}
           onRowClick={(a) => navigate(`/assessments/${a.id}`)}
           columns={[
-            { id: 'title', header: 'Assessment', cell: (a) => <span className="font-medium">{a.title}</span> },
-            { id: 'type', header: 'Type', hideBelow: 'md', className: 'text-ink-2', cell: (a) => a.type },
-            { id: 'date', header: 'Date', hideBelow: 'sm', className: 'whitespace-nowrap text-ink-2', cell: (a) => formatDate(a.date) },
-            { id: 'avg', header: 'Average', align: 'right', cell: (a) => <span className="tabular font-medium">{a.average !== undefined ? `${a.average}%` : '—'}</span> },
-            { id: 'status', header: 'Status', hideBelow: 'sm', cell: (a) => <AssessmentStatusBadge status={a.status} /> },
+            { id: 'title', header: t('common:words.assessment'), cell: (a) => <span className="font-medium">{a.title}</span> },
+            { id: 'type', header: t('common:words.type'), hideBelow: 'md', className: 'text-ink-2', cell: (a) => t(assessmentTypeKey(a.type), { defaultValue: a.type }) },
+            { id: 'date', header: t('common:words.date'), hideBelow: 'sm', className: 'whitespace-nowrap text-ink-2', cell: (a) => formatDate(a.date) },
+            { id: 'avg', header: t('common:words.average'), align: 'right', cell: (a) => <span className="tabular font-medium">{a.average !== undefined ? `${a.average}%` : '—'}</span> },
+            { id: 'status', header: t('common:words.status'), hideBelow: 'sm', cell: (a) => <AssessmentStatusBadge status={a.status} /> },
           ]}
         />
       </Card>

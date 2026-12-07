@@ -1,0 +1,401 @@
+{
+  "counts": {
+    "students_one": "{{count}} student",
+    "students_other": "{{count}} students"
+  },
+  "filters": {
+    "byStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "tryDifferent": "Try a different search or clear the filters."
+  },
+  "accountStatus": {
+    "active": "Active",
+    "invited": "Invited",
+    "inactive": "Inactive"
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {{name}}",
+    "description": "School-wide overview for {{school}}, {{year}}.",
+    "descriptionWithTerm": "School-wide overview for {{school}} · {{term}}, {{year}}.",
+    "primaryFramework": "Primary framework: {{framework}}",
+    "actions": {
+      "structure": "Academic structure",
+      "addStudents": "Add students",
+      "manageUsers": "Manage users"
+    },
+    "stats": {
+      "acrossClasses_one": "across {{count}} class",
+      "acrossClasses_other": "across {{count}} classes",
+      "avgDelta": "{{points}} pts avg",
+      "teachersHint": "{{active}} active · {{invited}} invited",
+      "classesHint": "{{national}} National · {{cambridge}} Cambridge",
+      "needsAttention": "Needs attention",
+      "needsAttentionHint": "students requiring support"
+    },
+    "performance": {
+      "title": "Recent performance",
+      "description": "School-wide average by month (%)",
+      "month": "Month",
+      "chartLabel": "Line chart of the school-wide average by month",
+      "series": "School average"
+    },
+    "subjects": {
+      "title": "Subject performance",
+      "description": "Average mastery, all classes"
+    },
+    "students": {
+      "title": "Student performance",
+      "description": "Lowest averages across the school — who may need extra support",
+      "focus": "Focus"
+    },
+    "review": {
+      "description_one": "{{count}} teaching plan awaiting teacher review",
+      "description_other": "{{count}} teaching plans awaiting teacher review"
+    },
+    "assessments": {
+      "title": "Recent assessments"
+    },
+    "activity": {
+      "title": "Recent activity"
+    },
+    "usage": {
+      "title": "System usage",
+      "description": "Adoption across teachers, parents and students this week",
+      "activeTeachers": "Active teachers",
+      "activeParents": "Active parents",
+      "signedInThisWeek": "signed in this week",
+      "guidanceReviewed": "Guidance reviewed",
+      "byTeachers": "by teachers",
+      "assessmentsRecorded": "Assessments recorded",
+      "withScores": "with scores entered",
+      "signIns": {
+        "title": "Recent sign-ins",
+        "description": "Accounts whose latest sign-in was on each of the last seven days",
+        "day": "Day",
+        "accounts": "Accounts",
+        "chartLabel": "Column chart of accounts by day of latest sign-in"
+      }
+    },
+    "governance": {
+      "title": "Pilot & data governance",
+      "description": "Targets, curriculum configuration and data completeness"
+    },
+    "classOverview": {
+      "title": "Class performance overview",
+      "description": "Average across recent assessments and change since last term"
+    }
+  },
+  "pilot": {
+    "title": "Pilot success criteria",
+    "description": "Targets for the pilot term and progress so far",
+    "onTarget": "On target",
+    "belowTarget": "Below target"
+  },
+  "dataQuality": {
+    "title": "Data quality",
+    "description": "Completeness of records used for diagnostics",
+    "complete": "(complete)",
+    "incomplete": "(incomplete)"
+  },
+  "frameworks": {
+    "title": "Curriculum frameworks",
+    "description": "Configured per school and per class",
+    "configure": "Configure",
+    "schoolPrimary": "School primary framework",
+    "classCount_one": "{{count}} class",
+    "classCount_other": "{{count}} classes",
+    "noClasses": "No classes"
+  },
+  "structure": {
+    "title": "Academic Structure",
+    "description": "School details, levels and classes, and the curriculum framework each class follows.",
+    "offlineDescription": "Sign in while connected to change the curriculum.",
+    "saved": "School curriculum saved",
+    "savedDescription": "The class names offered now follow it.",
+    "notSaved": "Not saved",
+    "framework": {
+      "title": "School curriculum framework",
+      "description": "The default framework for the school. With the type of school, it decides the class names offered. Individual classes can follow a different framework below."
+    },
+    "levels": {
+      "title": "Levels and classes",
+      "description": "The curriculum framework each class follows. Diagnostics and guidance map to it."
+    },
+    "differs": "Differs from school default",
+    "noClasses": "No classes yet. Add them in Manual feed (Staff and classes).",
+    "changeHint": "To change a class’s curriculum, add or update the class in <0>Manual feed</0> (Staff and classes, the Curriculum column)."
+  },
+  "schoolInfo": {
+    "title": "School information",
+    "description": "As recorded for your school",
+    "schoolName": "School name",
+    "location": "Location",
+    "academicYear": "Academic year",
+    "classesStudents": "Classes / students"
+  },
+  "users": {
+    "title": "Users",
+    "description": "Accounts for teachers, administrators, parents and students at your school.",
+    "invite": "Invite user",
+    "searchPlaceholder": "Search by name or email",
+    "searchLabel": "Search users",
+    "filterRole": "Filter by role",
+    "allRoles": "All roles",
+    "caption": "User accounts",
+    "emptyTitle": "No users match",
+    "role": "Role",
+    "linkedTo": "Linked to",
+    "lastActive": "Last active",
+    "setPasswordFor": "Set password for {{name}}",
+    "deleteName": "Delete {{name}}"
+  },
+  "teachers": {
+    "title": "Teachers",
+    "description": "Teaching staff, their subjects and class assignments.",
+    "invite": "Invite teacher",
+    "search": "Search teachers",
+    "filterSubject": "Filter by subject",
+    "allSubjects": "All subjects",
+    "caption": "Teachers — select a row to view details",
+    "emptyTitle": "No teachers match",
+    "assignClass": "Assign class",
+    "emailTeacher": "Email teacher"
+  },
+  "teacherDetails": {
+    "lastActive": "Last active: {{when}}",
+    "studentsInClasses": "Students in these classes",
+    "assigned": "Assigned classes",
+    "noneAssigned": "No classes assigned yet.",
+    "averageLabel": "{{name}} average",
+    "noResults": "No results yet"
+  },
+  "assignClass": {
+    "description": "Choose a class for {{name}}.",
+    "descriptionWithClasses": "Choose a class for {{name}}. They already teach {{classes}}.",
+    "success": "{{name}} now teaches {{className}}",
+    "successDescription": "They can add its students and parents from their Learners menu.",
+    "assigning": "Assigning…",
+    "choose": "Choose a class"
+  },
+  "deleteUser": {
+    "title": "Delete user?",
+    "description": "This cannot be undone.",
+    "deleting": "Deleting…",
+    "confirm": "Delete user",
+    "deleted": "{{name}} was deleted",
+    "body": "<0>{{name}}</0> ({{role}}, {{email}}) will no longer be able to sign in.",
+    "kept": {
+      "teacher": "Assessments and AI drafts they created are kept and listed under you. They are removed from their classes.",
+      "admin": "Assessments and AI drafts they created are kept and listed under you.",
+      "parent": "Their children’s records are kept; only the parent’s sign-in and links to the children are removed.",
+      "student": "The student’s record and results are kept; only their sign-in is removed."
+    }
+  },
+  "setPassword": {
+    "title": "Set password",
+    "description": "{{name}} ({{email}}) signs in with this password from now on.",
+    "success": "New password set for {{name}}",
+    "successDescription": "Pass it on to them; they should change it in Settings after signing in.",
+    "newPassword": "New password",
+    "hint": "At least 8 characters. Use the eye to check what you typed before passing it on."
+  },
+  "invite": {
+    "description": "The person gets an email with their sign-in details and a one-time password.",
+    "creating": "Creating…",
+    "send": "Send invitation",
+    "alreadyHad": "{{name}} already had an account",
+    "alreadyHadDescription": "Their details were updated; their password was not changed.",
+    "emailNotSent": "The email could not be sent.",
+    "createdEmailed": "The account for <0>{{email}}</0> was created. Their sign-in details were emailed to them.",
+    "createdNotEmailed": "The account for <0>{{email}}</0> was created. The email did not go out: {{reason}} Pass on this password yourself.",
+    "passwordNote": "Their password (shown only now, it can’t be looked up later). They should change it in Settings after signing in.",
+    "fullName": "Full name",
+    "namePlaceholder": "e.g. Jane Akello",
+    "email": "Email address",
+    "passwordOptional": "Password (optional)",
+    "passwordPlaceholder": "Leave empty for a random one-time password",
+    "passwordHint": "At least 8 characters. They should change it in Settings after signing in.",
+    "phoneOptional": "Phone (optional)",
+    "assignOptional": "Assign to class (optional)",
+    "selectLater": "Select later",
+    "studentAccounts": "Student accounts are made in <0>Manual feed → Students and parents</0>: add each student there with the student’s and parent’s emails. Teachers can do the same for the classes they teach, so make sure each teacher is assigned to their classes (on the <1>Manual feed</1> under <2>Staff and classes</2>, or when inviting them).",
+    "parentAccounts": "Parent accounts are made in <0>Manual feed → Students and parents</0>: add each student there with the student’s and parent’s emails. Teachers can do the same for the classes they teach, so make sure each teacher is assigned to their classes (on the <1>Manual feed</1> under <2>Staff and classes</2>, or when inviting them)."
+  },
+  "emailTeacher": {
+    "description": "Write your message here. It is sent from Sangezi Academia in your name.",
+    "sent": "Email sent to {{name}}",
+    "to": "To",
+    "subject": "Subject",
+    "message": "Message",
+    "replies": "Replies go to your own email address ({{email}})."
+  },
+  "feed": {
+    "title": "Manual feed",
+    "description": "Add your institution's own data by hand or from a spreadsheet: curriculum and courses, reference material for the AI, reviewed questions, and people and classes. For primary, secondary and university.",
+    "offline": "Offline — sign in while connected to the server to add data.",
+    "tabsLabel": "Manual feed sections",
+    "tabs": {
+      "curriculum": "Curriculum and courses",
+      "references": "Reference material",
+      "questions": "Question bank",
+      "staff": "Staff and classes",
+      "students": "Students and parents"
+    },
+    "bulkTitle": "Add many from a spreadsheet",
+    "bulkDescription": "CSV or Excel (.xlsx), one row per item.",
+    "notSaved": "Not saved",
+    "notDeleted": "Not deleted",
+    "deleteName": "Delete {{name}}",
+    "curriculum": {
+      "confirmDelete": "Delete {{label}} and everything under it (topics, outcomes and objectives)?",
+      "deleted": "{{label}} deleted",
+      "formTitle": "Add a topic or learning outcome",
+      "title": "Your institution's curriculum",
+      "description": "Programmes, years or levels and their subjects or course units. Open the Curriculum page to see topics and outcomes.",
+      "empty": "Nothing added yet. Add a row above, or upload the template.",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "ownLevel": "Own curriculum level",
+      "classesLinked_one": "{{count}} class linked",
+      "classesLinked_other": "{{count}} classes linked",
+      "creditUnits": "{{units}} CU",
+      "topics_one": "{{count}} topic",
+      "topics_other": "{{count}} topics",
+      "openCurriculum": "Open the Curriculum page →"
+    },
+    "references": {
+      "kinds": {
+        "notes": "Notes",
+        "scheme_of_work": "Scheme of work",
+        "lesson_plan": "Lesson plan",
+        "course_outline": "Course outline",
+        "past_paper": "Past paper (your own)",
+        "other": "Other"
+      },
+      "confirmRights": "Please confirm the rights first",
+      "chooseFile": "Choose a file first",
+      "added": "Reference material added",
+      "addedDescription_one": "“{{title}}” — {{count}} passage the AI can draw on.",
+      "addedDescription_other": "“{{title}}” — {{count}} passages the AI can draw on.",
+      "notAdded": "Not added",
+      "confirmDelete": "Delete “{{title}}”?",
+      "title": "Add reference material",
+      "description": "Your own notes, schemes of work, lesson plans or course outlines. When drafting assessments and guidance, the AI reads the passages that match the subject and topic.",
+      "modeFile": "Upload a file",
+      "modeText": "Paste text",
+      "fileLabel": "File (PDF, Word .docx, .txt or .md, up to 10 MB)",
+      "textLabel": "Text",
+      "textPlaceholder": "Paste notes or an outline…",
+      "titleOptional": "Title (optional)",
+      "titleLabel": "Title",
+      "subjectLabel": "Subject or course unit",
+      "subjectPlaceholder": "e.g. Mathematics or CSC1101",
+      "subjectHint": "Helps the AI pick the right material.",
+      "levelLabel": "Level or year",
+      "levelPlaceholder": "e.g. Primary 6 or Year 1",
+      "rights": "My institution wrote this material or has the right to use it. (Do not upload copyrighted syllabuses or textbooks without permission.)",
+      "adding": "Adding…",
+      "add": "Add material",
+      "listTitle": "Your reference material",
+      "listDescription": "Only your institution sees it.",
+      "empty": "No material yet.",
+      "anySubject": "Any subject",
+      "passages_one": "{{count}} passage",
+      "passages_other": "{{count}} passages",
+      "addedBy": "added by {{name}}"
+    },
+    "questions": {
+      "confirmDelete": "Delete this question?",
+      "formTitle": "Add a question",
+      "title": "Your question bank",
+      "titleCount": "Your question bank ({{number}})",
+      "description": "Used offline, for “Regenerate”, and as style examples for the AI.",
+      "searchPlaceholder": "Search by subject, topic or text…",
+      "noMatch": "No questions match.",
+      "empty": "No questions yet.",
+      "answer": "Answer: {{answer}}",
+      "deleteQuestion": "Delete question"
+    },
+    "students": {
+      "introAdmin": "Your school’s classes: <0>{{classes}}</0>. Give a student email to create the student’s sign-in, and a parent email to create the parent’s; each gets a one-time password.",
+      "introTeacher": "Your classes: <0>{{classes}}</0>. Give a student email to create the student’s sign-in, and a parent email to create the parent’s; each gets a one-time password.",
+      "noClassesAdmin": "Your school has no classes yet. Add a class under Staff and classes first, then add its students here.",
+      "noClassesTeacher": "You aren’t assigned to any class yet. Ask your administrator to add you to a class, then add its students here.",
+      "formTitle": "Add a student"
+    },
+    "people": {
+      "institutionSaved": "Institution details saved",
+      "institutionTitle": "Your institution",
+      "institutionDescription": "The type decides how Sangezi Academia talks about levels: classes and subjects, or programmes, years and course units.",
+      "types": {
+        "primary": "Primary school",
+        "secondary": "Secondary school",
+        "mixed": "Primary and secondary",
+        "university": "University or college"
+      },
+      "whatToAdd": "What to add",
+      "sectionStaff": "1. Staff (teachers, lecturers)",
+      "sectionClasses": "2. Classes and cohorts",
+      "order": "Add staff first (so classes can name their teacher), then classes. After that, you add students and parents under Students and parents, or teachers add them in their own classes.",
+      "formStaff": "Add a staff member",
+      "formClass": "Add a class or cohort",
+      "staffAccounts": "Staff accounts",
+      "roleAdmin": "Admin",
+      "roleTeacher": "Teacher / lecturer"
+    },
+    "upload": {
+      "unreadable": "The file could not be read",
+      "saved": "{{label}}: saved",
+      "nothingSaved": "Nothing saved",
+      "templateFailed": "Template not downloaded",
+      "downloadTemplate": "Download template",
+      "reading": "Reading…",
+      "chooseFile": "Choose CSV or Excel file",
+      "chooseFileLabel": "Choose a {{label}} file",
+      "help": "Fill in the template (one row per item) in Excel or Google Sheets, save it, and choose it here. You will see every row checked before anything is saved.",
+      "ready": "{{number}} ready",
+      "toFix": "{{number}} to fix",
+      "row": "Row",
+      "result": "Result",
+      "rowReady": "Ready",
+      "saveRows_one": "Save {{count}} row",
+      "saveRows_other": "Save {{count}} rows",
+      "downloadFailed": "Download failed ({{status}})."
+    },
+    "results": {
+      "notSaved_one": "{{count}} row was not saved:",
+      "notSaved_other": "{{count}} rows were not saved:",
+      "rowProblems": "Row {{row}}: {{problems}}",
+      "newAccounts": "New accounts — one-time passwords",
+      "note": "Shown only now. Each person was also sent their details by email (and SMS if a phone was given) — check the Sent column. Give anyone not reached theirs privately; they change it in Settings after signing in.",
+      "role": "Role",
+      "oneTimePassword": "One-time password",
+      "sent": "Sent",
+      "emailOk": "Email ✓",
+      "emailFailed": "Email ✗",
+      "downloadPasswords": "Download passwords (CSV)",
+      "dismiss": "Dismiss"
+    },
+    "choices": {
+      "type": {
+        "multiple_choice": "Multiple choice",
+        "short_answer": "Short answer",
+        "written_work": "Written work (photo upload)"
+      },
+      "difficulty": {
+        "foundation": "Foundation",
+        "core": "Core",
+        "stretch": "Stretch"
+      },
+      "framework": {
+        "uganda": "Uganda National Curriculum",
+        "cambridge": "Cambridge International",
+        "institution": "Own curriculum / university programme"
+      },
+      "role": {
+        "teacher": "Teacher / lecturer",
+        "admin": "Administrator"
+      }
+    }
+  }
+}

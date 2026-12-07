@@ -3,6 +3,7 @@ import { documentText } from '../feed/references.ts'
 import { aiAvailable, askAiForJson, type AiProvider } from './ask.ts'
 import { logAiError } from './errors.ts'
 import { frameworkName, institutionContext } from './institution.ts'
+import { BodyLanguageSchema, languageReminder, withLanguage, type ContentLanguage } from './language.ts'
 
 // Uploaded documents the AI reads as they are (scans and photos included); Word and text files are sent as their text.
 const AS_FILE: Record<string, string> = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }
@@ -18,6 +19,8 @@ export const ExamDiagnosisRequestSchema = z
     items: z.array(z.object({ topic: z.string().trim().min(1).max(200), score: z.number().min(0), outOf: z.number().positive() })).max(60),
     report: z.string().trim().max(5000),
     document: z.object({ name: z.string().regex(DOCUMENT_TYPES, 'Upload a PDF, photo (JPG, PNG), Word (.docx) or text file.'), data: z.string().max(14_000_000) }).optional(),
+    // The language to write the diagnosis in (en, sw or lg). Left out: the teacher's own content language.
+    language: BodyLanguageSchema,
   })
   .refine((r) => r.items.every((i) => i.score <= i.outOf), { message: 'A mark is higher than the marks it is out of.' })
   .refine((r) => r.items.length > 0 || r.report.length >= 20 || r.document, { message: 'Enter marks for at least one topic, paste the report, or upload a document.' })
@@ -63,7 +66,8 @@ function fromMarks(r: ExamDiagnosisRequest): ExamDiagnosis {
 
 export async function diagnoseExam(
   r: ExamDiagnosisRequest,
-  context: { classLevel: string; framework: string; schoolId: string },
+  // language: the language the AI writes the overview and next steps in (worked out from marks alone, they are in English).
+  context: { classLevel: string; framework: string; schoolId: string; language?: ContentLanguage },
 ): Promise<{ diagnosis: ExamDiagnosis; source: AiProvider | 'offline' } | null> {
   const offline = r.items.length ? { diagnosis: fromMarks(r), source: 'offline' as const } : null
   if (!aiAvailable()) return offline
@@ -84,7 +88,7 @@ Marks:
 ${r.items.map((i) => `- ${i.topic}: ${i.score}/${i.outOf} (${pct(i)}%)`).join('\n') || '- (none entered)'}
 Teacher's report or comments: ${r.report || '(none)'}${files.length ? `\nUploaded document: ${r.document!.name} (attached)` : documentNote}${refs.references ? `\n\n${refs.references}` : ''}`
   try {
-    const answer = await askAiForJson(ExamDiagnosisSchema, SYSTEM_PROMPT, prompt, 'exam-diagnosis', files)
+    const answer = await askAiForJson(ExamDiagnosisSchema, withLanguage(SYSTEM_PROMPT, context.language ?? 'en'), prompt + languageReminder(context.language ?? 'en'), 'exam-diagnosis', files)
     return answer ? { diagnosis: answer.value, source: answer.source } : offline
   } catch (error) {
     logAiError(error)

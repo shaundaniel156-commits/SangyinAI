@@ -1,5 +1,6 @@
 import { Check, Info, Plus, Sparkles } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
@@ -19,6 +20,7 @@ import { api } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import { subjectChoices } from '../../lib/subjects'
 import type { AiQuestionType, Assessment, AssessmentType, Subject } from '../../types'
+import { assessmentTypeKey } from './assessmentTypes'
 
 const TYPES: AssessmentType[] = ['Test', 'Quiz', 'Assignment', 'Teacher Observation']
 // How the class does it: on paper (the teacher enters the marks) or online (students answer in Sangezi Academia).
@@ -34,6 +36,7 @@ const MAX_CURRICULUM_REFS = 20
 
 export function CreateAssessmentPage() {
   const { role } = useSession()
+  const { t } = useTranslation('staff')
   const navigate = useNavigate()
   const { notify } = useToast()
   const { create } = useAiAssessments()
@@ -65,7 +68,7 @@ export function CreateAssessmentPage() {
   const areas = [...known, ...topics.filter((t) => !known.includes(t))]
 
   const maxAreas = online ? MAX_AREAS.online : MAX_AREAS.paper
-  const tooManyAreas = () => notify(`Up to ${maxAreas} areas`, { tone: 'info', description: online ? 'An online assessment can cover up to 10 areas. Untick one to add another.' : 'An assessment can cover up to 20 areas. Untick one to add another.' })
+  const tooManyAreas = () => notify(t('createAssessment.toast.upToAreas', { max: maxAreas }), { tone: 'info', description: t(online ? 'createAssessment.toast.tooManyAreasOnline' : 'createAssessment.toast.tooManyAreasPaper', { max: maxAreas }) })
   const toggleTopic = (name: string) => {
     if (!topics.includes(name) && topics.length >= maxAreas) return tooManyAreas()
     setTopics((t) => (t.includes(name) ? t.filter((x) => x !== name) : [...t, name]))
@@ -88,13 +91,13 @@ export function CreateAssessmentPage() {
   // Online: the AI writes the questions for the chosen areas, then the assessment and its questions are saved and
   // the teacher reviews them. Nothing reaches the class until they press Approve & send there.
   const createOnline = async () => {
-    if (!topics.length) return notify('Choose what it covers', { tone: 'info', description: 'Pick or add at least one area, so the AI knows what to ask about.' })
-    if (topics.length > MAX_AREAS.online) return notify(`Up to ${MAX_AREAS.online} areas`, { tone: 'info', description: `An online assessment can cover up to ${MAX_AREAS.online} areas; ${topics.length} are chosen. Untick some first.` })
-    if (!students.length) return notify('This class has no students yet', { tone: 'info' })
-    if (students.length > MAX_STUDENTS_ONLINE) return notify(`Up to ${MAX_STUDENTS_ONLINE} students`, { tone: 'info', description: `An online assessment can go to up to ${MAX_STUDENTS_ONLINE} students at a time; this class has ${students.length}.` })
-    if (!questionTypes.length) return notify('Choose at least one question type', { tone: 'info' })
-    if (instructions.trim().length > MAX_INSTRUCTIONS) return notify('Instructions are too long', { tone: 'info', description: `Up to ${MAX_INSTRUCTIONS.toLocaleString()} characters; shorten them first.` })
-    setWorking('Writing the questions…')
+    if (!topics.length) return notify(t('createAssessment.toast.chooseCovers'), { tone: 'info', description: t('createAssessment.toast.chooseCoversOnline') })
+    if (topics.length > MAX_AREAS.online) return notify(t('createAssessment.toast.upToAreas', { max: MAX_AREAS.online }), { tone: 'info', description: t('createAssessment.toast.tooManyChosenOnline', { max: MAX_AREAS.online, chosen: topics.length }) })
+    if (!students.length) return notify(t('createAssessment.toast.noStudents'), { tone: 'info' })
+    if (students.length > MAX_STUDENTS_ONLINE) return notify(t('createAssessment.toast.upToStudents', { max: MAX_STUDENTS_ONLINE }), { tone: 'info', description: t('createAssessment.toast.tooManyStudents', { max: MAX_STUDENTS_ONLINE, n: students.length }) })
+    if (!questionTypes.length) return notify(t('createAssessment.toast.chooseQuestionType'), { tone: 'info' })
+    if (instructions.trim().length > MAX_INSTRUCTIONS) return notify(t('createAssessment.toast.instructionsTooLong'), { tone: 'info', description: t('createAssessment.toast.instructionsTooLongDescription', { max: MAX_INSTRUCTIONS.toLocaleString() }) })
+    setWorking(t('createAssessment.working.writing'))
     try {
       const draft = await generateAssessmentDraft({
         classId,
@@ -108,9 +111,9 @@ export function CreateAssessmentPage() {
         reportNotes: instructions.trim(),
       })
       if (!draft.questions.length) {
-        return notify('The questions could not be written', { tone: 'info', description: 'The AI is busy and the question bank has nothing for these areas yet. Nothing was saved — try again in a few minutes.' })
+        return notify(t('createAssessment.toast.notWritten'), { tone: 'info', description: t('createAssessment.toast.notWrittenDescription') })
       }
-      setWorking('Saving…')
+      setWorking(t('common:state.saving'))
       const made = await api<Assessment>('/assessments', {
         body: { title: title.trim(), type, subject, classId, date, maxScore: draft.questions.length, topics, status: 'scheduled' },
       })
@@ -125,10 +128,10 @@ export function CreateAssessmentPage() {
         ...(instructions.trim() ? { messageToStudents: instructions.trim() } : {}),
       })
       await refresh()
-      notify('Questions ready for your review', { description: 'Check them, then press Approve & send: the class receives the assessment and each score is entered here as students finish.' })
+      notify(t('createAssessment.toast.ready'), { description: t('createAssessment.toast.readyDescription') })
       navigate(`/ai-assessments/${saved.id}`)
     } catch (error) {
-      notify('Assessment not saved', { tone: 'info', description: (error as Error).message })
+      notify(t('createAssessment.toast.notSaved'), { tone: 'info', description: (error as Error).message })
     } finally {
       setWorking('')
     }
@@ -137,25 +140,25 @@ export function CreateAssessmentPage() {
   const submit = async (e: FormEvent, draft = false) => {
     e.preventDefault()
     if (!live) {
-      notify(draft ? 'Draft saved for preview' : 'Assessment created for preview', {
-        description: 'Offline — not saved. Sign in while connected to save assessments.',
+      notify(draft ? t('createAssessment.toast.previewDraft') : t('createAssessment.toast.previewCreated'), {
+        description: t('createAssessment.toast.offline'),
       })
       navigate('/assessments')
       return
     }
-    if (!title.trim()) return notify('Add a title first', { tone: 'info' })
-    if (topics.length > MAX_AREAS.paper) return notify(`Up to ${MAX_AREAS.paper} areas`, { tone: 'info', description: `An assessment can cover up to ${MAX_AREAS.paper} areas; ${topics.length} are chosen. Untick some first.` })
+    if (!title.trim()) return notify(t('createAssessment.toast.addTitle'), { tone: 'info' })
+    if (topics.length > MAX_AREAS.paper) return notify(t('createAssessment.toast.upToAreas', { max: MAX_AREAS.paper }), { tone: 'info', description: t('createAssessment.toast.tooManyChosenPaper', { max: MAX_AREAS.paper, chosen: topics.length }) })
     // Marks only reach a learner's progress through the areas an assessment covers: without one they would never show.
-    if (!draft && !topics.length) return notify('Choose what it covers', { tone: 'info', description: 'Pick or add at least one curriculum area. Results count towards learners’ progress only through the areas an assessment covers, so without one the marks would never reach the dashboards. (A draft can wait.)' })
+    if (!draft && !topics.length) return notify(t('createAssessment.toast.chooseCovers'), { tone: 'info', description: t('createAssessment.toast.chooseCoversPaper') })
     if (online && !draft) return createOnline()
-    setWorking('Saving…')
+    setWorking(t('common:state.saving'))
     try {
       await api('/assessments', { body: { title: title.trim(), type, subject, classId, date, maxScore: max, topics, status: draft ? 'draft' : 'scheduled' } })
       await refresh()
-      notify(draft ? 'Draft saved' : 'Assessment created', { description: `${title.trim()} · ${cls?.name ?? ''}` })
+      notify(draft ? t('createAssessment.toast.draftSaved') : t('createAssessment.toast.created'), { description: `${title.trim()} · ${cls?.name ?? ''}` })
       navigate('/assessments')
     } catch (error) {
-      notify('Assessment not saved', { tone: 'info', description: (error as Error).message })
+      notify(t('createAssessment.toast.notSaved'), { tone: 'info', description: (error as Error).message })
     } finally {
       setWorking('')
     }
@@ -163,48 +166,48 @@ export function CreateAssessmentPage() {
 
   return (
     <>
-      <PageHeader back={{ to: '/assessments', label: 'Assessments' }} title="Create assessment" description="Set up a test, quiz, assignment or teacher observation and link it to curriculum areas." />
+      <PageHeader back={{ to: '/assessments', label: t('common:words.assessments') }} title={t('createAssessment.title')} description={t('createAssessment.description')} />
       <form onSubmit={submit} className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
           <Card>
-            <CardHeader title="Assessment details" />
+            <CardHeader title={t('createAssessment.details')} />
             <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField
-                label="Title"
+                label={t('createAssessment.titleLabel')}
                 className="sm:col-span-2"
-                placeholder="e.g. Ratio and Proportion Quiz"
+                placeholder={t('createAssessment.titlePlaceholder')}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={200}
                 required
               />
               <fieldset className="sm:col-span-2">
-                <legend className="mb-1.5 text-sm font-medium text-ink">Type</legend>
+                <legend className="mb-1.5 text-sm font-medium text-ink">{t('common:words.type')}</legend>
                 <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                  {TYPES.map((t) => (
+                  {TYPES.map((ty) => (
                     <button
-                      key={t}
+                      key={ty}
                       type="button"
-                      aria-pressed={type === t}
-                      onClick={() => setType(t)}
+                      aria-pressed={type === ty}
+                      onClick={() => setType(ty)}
                       className={cn(
                         'rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors',
-                        type === t ? 'border-brand-500 bg-brand-soft text-brand-ink' : 'border-line text-ink-2 hover:bg-surface-2',
+                        type === ty ? 'border-brand-500 bg-brand-soft text-brand-ink' : 'border-line text-ink-2 hover:bg-surface-2',
                       )}
                     >
-                      {t}
+                      {t(assessmentTypeKey(ty))}
                     </button>
                   ))}
                 </div>
               </fieldset>
               {type !== 'Teacher Observation' && (
                 <fieldset className="sm:col-span-2">
-                  <legend className="mb-1.5 text-sm font-medium text-ink">How will students do it?</legend>
+                  <legend className="mb-1.5 text-sm font-medium text-ink">{t('createAssessment.howDone')}</legend>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {(
                       [
-                        { id: 'paper', label: 'On paper', detail: 'You mark it and enter each student’s score.' },
-                        { id: 'online', label: 'Online, in Sangezi Academia', detail: 'The AI writes the questions; students answer on their own account and are marked automatically.' },
+                        { id: 'paper', label: t('createAssessment.mode.paper'), detail: t('createAssessment.mode.paperDetail') },
+                        { id: 'online', label: t('createAssessment.mode.online'), detail: t('createAssessment.mode.onlineDetail') },
                       ] as const
                     ).map((m) => (
                       <button
@@ -222,13 +225,13 @@ export function CreateAssessmentPage() {
                 </fieldset>
               )}
               <SelectField
-                label="Class"
+                label={t('common:words.class')}
                 value={classId}
                 onChange={(e) => setClassId(e.target.value)}
                 options={classes.map((c) => ({ value: c.id, label: c.name }))}
               />
               <SelectField
-                label="Subject"
+                label={t('common:words.subject')}
                 value={subject}
                 onChange={(e) => {
                   setSubject(e.target.value as Subject)
@@ -236,21 +239,21 @@ export function CreateAssessmentPage() {
                 }}
                 options={subjects.map((s) => ({ value: s, label: s }))}
               />
-              <TextField label={online ? 'Date (due)' : 'Date'} type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <TextField label={online ? t('createAssessment.dateDue') : t('common:words.date')} type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
               {online ? (
                 <SelectField
-                  label="Number of questions"
-                  hint="One mark each: this is the maximum score."
+                  label={t('createAssessment.questionCount')}
+                  hint={t('createAssessment.questionCountHint')}
                   value={count}
                   onChange={(e) => setCount(e.target.value as (typeof COUNTS)[number])}
                   options={COUNTS.map((c) => ({ value: c, label: c }))}
                 />
               ) : (
-                <TextField label={type === 'Teacher Observation' ? 'Rating scale (max)' : 'Maximum score'} type="number" min={1} max={1000} value={maxScore || String(max)} onChange={(e) => setMaxScore(e.target.value)} />
+                <TextField label={type === 'Teacher Observation' ? t('createAssessment.ratingScale') : t('createAssessment.maximumScore')} type="number" min={1} max={1000} value={maxScore || String(max)} onChange={(e) => setMaxScore(e.target.value)} />
               )}
               {online && (
                 <fieldset className="sm:col-span-2">
-                  <legend className="mb-1.5 text-sm font-medium text-ink">Question types</legend>
+                  <legend className="mb-1.5 text-sm font-medium text-ink">{t('createAssessment.questionTypes')}</legend>
                   <div className="flex flex-wrap gap-4">
                     {QUESTION_TYPES.map((t) => (
                       <label key={t} className="flex items-center gap-2 text-sm text-ink-2">
@@ -264,31 +267,31 @@ export function CreateAssessmentPage() {
                       </label>
                     ))}
                   </div>
-                  <p className="mt-2 text-xs text-ink-3">Written work is done on paper and uploaded as a photo, which the AI marks. A photo it cannot mark waits for you and is not counted in the score.</p>
+                  <p className="mt-2 text-xs text-ink-3">{t('createAssessment.writtenWorkNote')}</p>
                 </fieldset>
               )}
               <TextArea
-                label={online ? 'Instructions for students (optional)' : 'Instructions (optional)'}
+                label={online ? t('createAssessment.instructionsOnline') : t('createAssessment.instructionsPaper')}
                 className="sm:col-span-2"
                 rows={3}
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
                 maxLength={MAX_INSTRUCTIONS}
-                hint={`Up to ${MAX_INSTRUCTIONS.toLocaleString()} characters${instructions.length > MAX_INSTRUCTIONS - 200 ? ` (${instructions.length.toLocaleString()} used)` : ''}.`}
-                placeholder={online ? 'Shown to students when they open the assessment, e.g. “Work alone. Show your working on paper before you answer.”' : 'Notes for learners or for recording results…'}
+                hint={instructions.length > MAX_INSTRUCTIONS - 200 ? t('createAssessment.charactersHintUsed', { max: MAX_INSTRUCTIONS.toLocaleString(), used: instructions.length.toLocaleString() }) : t('createAssessment.charactersHint', { max: MAX_INSTRUCTIONS.toLocaleString() })}
+                placeholder={online ? t('createAssessment.instructionsPlaceholderOnline') : t('createAssessment.instructionsPlaceholderPaper')}
               />
             </CardBody>
           </Card>
 
           <Card>
             <CardHeader
-              title="Curriculum areas assessed"
-              description={cls ? `Framework: ${FRAMEWORK_LABEL[cls.framework]} · ${cls.level}` : undefined}
+              title={t('createAssessment.areasTitle')}
+              description={cls ? t('createAssessment.framework', { framework: FRAMEWORK_LABEL[cls.framework], level: cls.level }) : undefined}
             />
             <CardBody>
               <p className="mb-3 text-sm text-ink-2">
-                {online ? 'Choose or add the areas this assessment covers. The AI writes the questions on these, and results are mapped to them.' : 'Select the competency areas this assessment covers. Results will be mapped to these areas.'}{' '}
-                Up to {maxAreas} areas ({topics.length} chosen).
+                {t(online ? 'createAssessment.areasIntroOnline' : 'createAssessment.areasIntroPaper')}{' '}
+                {t('createAssessment.areasLimit', { max: maxAreas, chosen: topics.length })}
               </p>
               <div className="flex flex-wrap gap-2">
                 {areas.map((name) => {
@@ -312,54 +315,54 @@ export function CreateAssessmentPage() {
               </div>
               <div className="mt-4 flex items-end gap-2">
                 <TextField
-                  label="Add an area"
+                  label={t('createAssessment.addArea')}
                   value={topicInput}
                   onChange={(e) => setTopicInput(e.target.value)}
                   onKeyDown={onTopicKey}
-                  placeholder="e.g. Fractions, Word problems with money"
+                  placeholder={t('createAssessment.addAreaPlaceholder')}
                   className="flex-1"
                 />
                 <Button variant="secondary" onClick={addTopics} disabled={!topicInput.trim()} icon={<Plus className="size-4" aria-hidden />}>
-                  Add
+                  {t('common:actions.add')}
                 </Button>
               </div>
-              <p className="mt-3 text-xs text-ink-3">The areas listed are the ones in your students’ records for this subject. Type any other and press Add.</p>
+              <p className="mt-3 text-xs text-ink-3">{t('createAssessment.areasNote')}</p>
             </CardBody>
           </Card>
         </div>
 
         <div className="space-y-6">
           <Card className="xl:sticky xl:top-24">
-            <CardHeader title="Summary" />
+            <CardHeader title={t('createAssessment.summary.title')} />
             <CardBody>
               <dl className="space-y-3 text-sm">
-                <SummaryRow label="Title" value={title || '—'} />
-                <SummaryRow label="Type" value={type} />
-                <SummaryRow label="Done" value={online ? 'Online, in Sangezi Academia' : 'On paper'} />
-                <SummaryRow label="Class" value={cls?.name ?? '—'} />
-                <SummaryRow label="Students" value={online && students.length > MAX_STUDENTS_ONLINE ? `${students.length} (online: up to ${MAX_STUDENTS_ONLINE})` : String(cls?.studentCount ?? 0)} />
-                {online && <SummaryRow label="Questions" value={count} />}
-                <SummaryRow label="Areas" value={topics.length ? topics.join(', ') : 'None yet — choose at least one for results to count'} />
+                <SummaryRow label={t('createAssessment.titleLabel')} value={title || '—'} />
+                <SummaryRow label={t('common:words.type')} value={t(assessmentTypeKey(type))} />
+                <SummaryRow label={t('createAssessment.summary.done')} value={online ? t('createAssessment.mode.online') : t('createAssessment.mode.paper')} />
+                <SummaryRow label={t('common:words.class')} value={cls?.name ?? '—'} />
+                <SummaryRow label={t('common:words.students')} value={online && students.length > MAX_STUDENTS_ONLINE ? t('createAssessment.summary.studentsOverLimit', { n: students.length, max: MAX_STUDENTS_ONLINE }) : String(cls?.studentCount ?? 0)} />
+                {online && <SummaryRow label={t('createAssessment.summary.questions')} value={count} />}
+                <SummaryRow label={t('createAssessment.summary.areas')} value={topics.length ? topics.join(', ') : t('createAssessment.summary.noAreas')} />
               </dl>
               <div className="mt-4 flex items-start gap-2 rounded-lg bg-info-soft p-3 text-sm text-brand-ink">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <p>
                   {online
-                    ? 'The AI writes the questions and you review them. When you approve, every student in the class receives the assessment, does it once, and is marked straight away. Each score is entered here by itself and updates the student’s competency profile.'
-                    : 'Once scores are entered, results update each student’s competency profile and may produce new teaching guidance for your review.'}
+                    ? t('createAssessment.infoOnline')
+                    : t('createAssessment.infoPaper')}
                 </p>
               </div>
               <div className="mt-5 flex flex-col gap-2">
                 <Button type="submit" disabled={working !== ''} icon={online ? <Sparkles className="size-4" aria-hidden /> : undefined}>
-                  {working || (online ? 'Write the questions' : 'Create assessment')}
+                  {working || (online ? t('createAssessment.writeQuestions') : t('createAssessment.title'))}
                 </Button>
                 {!online && (
                   <Button variant="secondary" disabled={working !== ''} onClick={(e) => submit(e, true)}>
-                    Save as draft
+                    {t('createAssessment.saveDraft')}
                   </Button>
                 )}
               </div>
-              {!live && <DemoNotice className="mt-4">Offline — assessments are not saved. Sign in while connected to save them.</DemoNotice>}
+              {!live && <DemoNotice className="mt-4">{t('createAssessment.offlineNotice')}</DemoNotice>}
             </CardBody>
           </Card>
         </div>

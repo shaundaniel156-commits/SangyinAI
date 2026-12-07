@@ -1,5 +1,6 @@
 import { KeyRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { PasswordField } from '../../../components/ui/Field'
 import { Modal } from '../../../components/ui/Modal'
@@ -9,6 +10,7 @@ import { api, ApiError } from '../../../lib/api'
 
 /** Lets the administrator give an account a new password. Open it by passing the account; null keeps it closed. */
 export function SetPasswordModal({ user, onClose }: { user: UserAccount | null; onClose: () => void }) {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -27,10 +29,10 @@ export function SetPasswordModal({ user, onClose }: { user: UserAccount | null; 
     setError('')
     try {
       await api(`/feed/users/${encodeURIComponent(user.id)}/password`, { method: 'PATCH', body: { password } })
-      notify(`New password set for ${user.name}`, { description: 'Pass it on to them; they should change it in Settings after signing in.' })
+      notify(t('setPassword.success', { name: user.name }), { description: t('setPassword.successDescription') })
       close()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
+      setError(err instanceof ApiError ? err.message : t('common:errors.generic'))
     } finally {
       setBusy(false)
     }
@@ -40,28 +42,28 @@ export function SetPasswordModal({ user, onClose }: { user: UserAccount | null; 
     <Modal
       open={user !== null}
       onClose={close}
-      title="Set password"
-      description={user ? `${user.name} (${user.email}) signs in with this password from now on.` : undefined}
+      title={t('setPassword.title')}
+      description={user ? t('setPassword.description', { name: user.name, email: user.email }) : undefined}
       footer={
         <>
           <Button variant="secondary" onClick={close}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button type="submit" form="set-password-form" disabled={busy} icon={<KeyRound className="size-4" aria-hidden />}>
-            {busy ? 'Saving…' : 'Set password'}
+            {busy ? t('common:state.saving') : t('setPassword.title')}
           </Button>
         </>
       }
     >
       <form id="set-password-form" onSubmit={save} className="space-y-3">
         <PasswordField
-          label="New password"
+          label={t('setPassword.newPassword')}
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           minLength={8}
           required
-          hint="At least 8 characters. Use the eye to check what you typed before passing it on."
+          hint={t('setPassword.hint')}
         />
         {error && <p className="text-sm text-bad-ink" role="alert">{error}</p>}
       </form>

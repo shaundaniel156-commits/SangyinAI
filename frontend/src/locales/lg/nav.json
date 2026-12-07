@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "subtitle": "Enkola y’okusomesa erungamizibwa AI, etuukana na buli muyizi"
+  },
+  "shell": {
+    "skipToContent": "Buuka ogende ku birimu",
+    "navigation": "Menyu",
+    "mainNav": "Menyu enkulu",
+    "quickNav": "Menyu ey’amangu",
+    "openNav": "Ggulawo menyu",
+    "offlineBanner": "Toli ku mutimbagano. Osobola okusoma ebyamaze okutikkibwa, naye okutereka tekujja kukola okutuusa ng’ozzeemu okubeera ku mutimbagano.",
+    "searchStudents": "Noonya abayizi",
+    "searchStudentsPlaceholder": "Noonya abayizi…",
+    "loadingApp": "Sangezi Academia etikkibwa",
+    "loadingData": "Ebikwata ku ssomero lyo bitikkibwa…"
+  },
+  "groups": {
+    "learners": "Abayizi",
+    "assessmentInsight": "Ebigezo n’okutegeera",
+    "planning": "Okuteekateeka",
+    "account": "Akawunti",
+    "school": "Essomero",
+    "academics": "Ebyokusoma"
+  },
+  "items": {
+    "dashboard": "Olupapula olukulu",
+    "students": "Abayizi",
+    "classes": "Ebibiina",
+    "addPeople": "Yongerako abayizi n’abazadde",
+    "assessments": "Ebigezo",
+    "performance": "Enkola mu masomo",
+    "diagnostics": "Okwekenneenya",
+    "analyseExam": "Kenneenya ebyava mu bigezo ebikulu",
+    "askAi": "Buuza Sangezi Academia",
+    "aiGuidance": "Okulungamya kwa AI",
+    "aiAssessmentBuilder": "Okukola ebigezo ne AI",
+    "curriculum": "Ensoma (Curriculum)",
+    "manualFeed": "Okuyingiza n’engalo",
+    "reports": "Alipoota",
+    "notifications": "Obubaka",
+    "settings": "Entegeka",
+    "academicStructure": "Ensengeka y’ebyokusoma",
+    "users": "Abakozesa",
+    "teachers": "Abasomesa",
+    "myChildren": "Abaana bange",
+    "progress": "Enkulaakulana",
+    "learningFocus": "Essira mu kuyiga kati",
+    "homeSupport": "Okuyamba omwana awaka",
+    "profileSettings": "Ebikukwatako n’entegeka",
+    "myLearning": "Okuyiga kwange",
+    "practice": "Okwegezaamu",
+    "feedback": "Okuddibwamu"
+  },
+  "mobile": {
+    "home": "Entandikwa",
+    "focus": "Essira",
+    "help": "Obuyambi",
+    "askAi": "Buuza AI",
+    "alerts": "Obubaka",
+    "learning": "Okuyiga"
+  },
+  "titles": {
+    "studentProfile": "Ebikwata ku muyizi",
+    "classDetails": "Ebikwata ku kibiina",
+    "createAssessment": "Tondawo ekigezo",
+    "importResults": "Yingiza ebyava mu bigezo",
+    "assessmentDetails": "Ebikwata ku kigezo",
+    "diagnosticReport": "Alipoota y’okwekenneenya",
+    "guidanceReview": "Okukebera okulungamya",
+    "generateAssessment": "Kola ekigezo ne AI",
+    "reviewAiAssessment": "Kebera ekigezo kya AI"
+  },
+  "notifications": {
+    "title": "Obubaka",
+    "unread_one": "Obubaka, {{count}} tebunnasomebwa",
+    "unread_other": "Obubaka, {{count}} tebunnasomebwa",
+    "markAllRead": "Bwonna bulage nga busomeddwa",
+    "viewAll": "Laba obubaka bwonna"
+  },
+  "connectivity": {
+    "online": "Oli ku mutimbagano",
+    "offline": "Toli ku mutimbagano",
+    "syncing": "Biweerezebwa…",
+    "lastSynced": "· Lwe byasembayo okukwataganyizibwa: {{when}}",
+    "dialogLabel": "Embeera y’omutimbagano",
+    "onlineText": "Oyungiddwa. Enkyukakyuka ziterekebwa ku seeva nga bw’ozikola.",
+    "offlineText": "Tewali mutimbagano. Okyasobola okulaba ebyamaze okutikkibwa; ddamu weeyunge okusobola okutereka enkyukakyuka.",
+    "syncingText": "Enkyukakyuka ezaaterekebwa ku kyuma kino ziweerezebwa.",
+    "lastLoaded": "Ebikwata ku ssomero lwe byasembayo okutikkibwa"
+  },
+  "error": {
+    "title": "Wabaddewo ekizibu",
+    "text": "Olupapula luno terusobodde kulagibwa. Emirimu gyo egyaterekebwa giri bulungi. Ddamu otikke olupapula, oba ddayo emabega oddemu ogezeeko.",
+    "reload": "Ddamu otikke",
+    "goStart": "Genda ku lupapula olusooka",
+    "goBack": "Ddayo emabega"
+  },
+  "roleRoute": {
+    "title": "Olupapula luno terukkirizibwa ku kawunti yo",
+    "description": "Lwa kika kya kawunti kirala. Byonna ebikwata ku kawunti yo biri mu menyu.",
+    "goHome": "Genda ku lupapula lwo olukulu"
+  }
+}

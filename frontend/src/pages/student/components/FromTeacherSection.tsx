@@ -1,5 +1,6 @@
 import { CalendarClock, CheckCircle2, ListChecks, Sparkles } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button, ButtonLink } from '../../../components/ui/Button'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
 import { useAiAssessments } from '../../../context/AiAssessmentsContext'
@@ -17,6 +18,7 @@ function useMyTeacherAssessments() {
 
 /** "From your teacher" group on the Practice page. Renders nothing until something is sent. */
 export function FromTeacherSection() {
+  const { t } = useTranslation('student')
   const { mine, attempts } = useMyTeacherAssessments()
   const [open, setOpen] = useState<AiAssessment | null>(null)
   if (mine.length === 0) return null
@@ -24,7 +26,7 @@ export function FromTeacherSection() {
   return (
     <section aria-labelledby="practice-teacher">
       <h2 id="practice-teacher" className="mb-3 flex items-center gap-2 text-base font-semibold text-ink">
-        From your teacher
+        {t('shared.fromTeacher')}
         <span className="tabular rounded-full bg-brand-soft px-2 text-xs font-medium text-brand-ink">{mine.length}</span>
       </h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -40,7 +42,7 @@ export function FromTeacherSection() {
                   </StatusBadge>
                 ) : (
                   <StatusBadge tone="info" icon={Sparkles}>
-                    {a.oneAttempt ? 'Assessment' : 'New'}
+                    {a.oneAttempt ? t('practice.badgeAssessment') : t('practice.badgeNew')}
                   </StatusBadge>
                 )}
               </div>
@@ -48,7 +50,7 @@ export function FromTeacherSection() {
               <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
                 <span className="inline-flex items-center gap-1">
                   <ListChecks className="size-3.5" aria-hidden />
-                  {a.questions.length} questions
+                  {t('shared.questions', { count: a.questions.length })}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <CalendarClock className="size-3.5" aria-hidden />
@@ -58,10 +60,10 @@ export function FromTeacherSection() {
               <div className="mt-4">
                 {/* A formal assessment is done once; practice can be tried again. */}
                 {attempt && a.oneAttempt ? (
-                  <p className="text-sm text-ink-3">Done. Your teacher has your result.</p>
+                  <p className="text-sm text-ink-3">{t('practice.doneOnce')}</p>
                 ) : (
                   <Button size="sm" variant={attempt ? 'secondary' : 'primary'} onClick={() => setOpen(a)}>
-                    {attempt ? 'Try again' : 'Start'}
+                    {attempt ? t('common:actions.tryAgain') : t('shared.start')}
                   </Button>
                 )}
               </div>
@@ -76,6 +78,7 @@ export function FromTeacherSection() {
 
 /** Dashboard nudge when the teacher has sent something the student hasn't started. */
 export function TeacherAssessmentBanner() {
+  const { t } = useTranslation('student')
   const { mine, attempts } = useMyTeacherAssessments()
   const pending = mine.filter((a) => !attempts[a.id])
   if (pending.length === 0) return null
@@ -89,15 +92,15 @@ export function TeacherAssessmentBanner() {
         </span>
         <div>
           <p className="text-sm font-semibold text-brand-ink">
-            New from your teacher{pending.length > 1 ? ` (${pending.length})` : ''}: {first.title}
+            {pending.length > 1 ? t('practice.bannerMany', { number: pending.length, title: first.title }) : t('practice.bannerOne', { title: first.title })}
           </p>
           <p className="text-sm text-ink-2">
-            {first.questions.length} questions · {formatDue(first.dueDate, true)}
+            {t('shared.questions', { count: first.questions.length })} · {formatDue(first.dueDate, true)}
           </p>
         </div>
       </div>
       <ButtonLink to="/student/practice" size="sm">
-        Open practice
+        {t('practice.openPractice')}
       </ButtonLink>
     </div>
   )

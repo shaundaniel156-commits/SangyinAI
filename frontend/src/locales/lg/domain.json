@@ -1,0 +1,138 @@
+{
+  "aiReview": {
+    "title": "Okwekenneenya okuyambibwako AI",
+    "plansNeedDecision_one": "Enteekateeka {{count}} yeetaaga omusomesa okugisalawo",
+    "plansNeedDecision_other": "Enteekateeka {{count}} zeetaaga omusomesa okuzisalawo",
+    "nothingWaiting": "Tewali kirindiridde — enteekateeka zonna zeekenneenyezeddwa.",
+    "improving": "Agenda alongooka",
+    "needsAttention": "Yeetaaga okuyambibwa",
+    "review": "Kebera"
+  },
+  "classTable": {
+    "caption": "Enkola y’ebibiina mu masomo mu bufunze",
+    "classTeacher": "Omusomesa w’ekibiina",
+    "framework": "Ensoma",
+    "change": "Enkyukakyuka",
+    "needSupport": "Abeetaaga okuyambibwa",
+    "averageOf": "Averegi ya {{name}}",
+    "frameworkShort": {
+      "uganda": "Uganda (NCDC)",
+      "cambridge": "Cambridge",
+      "institution": "Ensoma y’essomero yennyini"
+    }
+  },
+  "competency": {
+    "masteryOf": "Obukugu mu {{name}}"
+  },
+  "diagnostic": {
+    "processedLocal": "Kikoleddwako ku kyuma kino · okulongoosa kulindiridde",
+    "refinedAfterSync": "Kirongooseddwa oluvannyuma lw’okukwataganya",
+    "strengths": "Amaanyi",
+    "developing": "Ebikyayigibwa",
+    "needsSupport": "Ebyetaaga okuyambibwa",
+    "areasRequiringSupport": "Ebitundu ebyetaaga okuyambibwa",
+    "summary": "{{strengths}} bya maanyi · {{developing}} bikyayigibwa · {{needsSupport}} byetaaga okuyambibwa"
+  },
+  "framework": {
+    "uganda": "Uganda National Curriculum",
+    "cambridge": "Cambridge International",
+    "institution": "Ensoma y’essomero yennyini",
+    "ownShort": "Ya ssomero",
+    "ownDescription": "Yongerako pulogulaamu, kkoosi n’emitwe gy’amasomo ebibyo ku lupapula lw’okuyingiza ebintu n’omukono (Okuyingiza n’engalo).",
+    "ugandaDescription": "Ensoma eyeesigamye ku bukugu, ekozesebwa mu masomero agayambibwa gavumenti n’ag’obwannannyini mangi mu Uganda. Okulungamya kukwatagana n’ebiruubirirwa by’okuyiga ebya NCDC era kuyamba ku bigendererwa by’ebigezo bya UNEB mu kwetegekera ebigezo ebikulu.",
+    "cambridgeDescription": "Ensoma y’ensi yonna ekozesebwa amasomero agasomesa pulogulaamu n’ebigezo bya Cambridge (Primary, Lower Secondary ne IGCSE). Okulungamya kukwatagana n’ebigendererwa by’okuyiga n’eby’ebigezo ebya Cambridge.",
+    "disclaimer": "Ebiri mu nsoma bye bufunze bwa Sangezi Academia mu bigambo byayo, awamu n’ebyo essomero lyo bye lyongeddeko — bigeraageranye n’ebiwandiiko ebitongole ebya NCDC oba Cambridge."
+  },
+  "notification": {
+    "unread": "Tebunnasomebwa",
+    "kind": {
+      "assessment_results": "Ebyava mu bigezo",
+      "guidance_review": "Okulungamya kwa AI",
+      "student_attention": "Kyetaaga okufiibwako",
+      "parent_communication": "Okuwuliziganya n’abazadde",
+      "practice_update": "Okwegezaamu",
+      "system": "Sisitemu"
+    }
+  },
+  "student": {
+    "focus": "Essira: {{focus}}",
+    "focusNotSet": "terinnateekebwawo",
+    "averageBadge": "averegi {{value}}%",
+    "needsSupport": "Yeetaaga okuyambibwa",
+    "onTrack": "Atambula bulungi",
+    "developing": "Akyayiga"
+  },
+  "assessmentStatus": {
+    "draft": "Ekibaga",
+    "scheduled": "Kitegekeddwa",
+    "awaiting_scores": "Kirindiridde obubonero",
+    "completed": "Kiwedde"
+  },
+  "guidanceStatus": {
+    "pending_review": "Kulindiridde okwekenneenyezebwa",
+    "approved": "Kukkiriziddwa",
+    "revision_requested": "Kusabiddwa okulongoosebwa",
+    "overridden": "Kusaziddwamu"
+  },
+  "roleTitle": {
+    "parent": "Omuzadde / Omukuza",
+    "student": "Omuyizi"
+  },
+  "school": {
+    "yourSchool": "Essomero lyo"
+  },
+  "pilot": {
+    "notMeasured": "Tekinnapimibwa",
+    "scores": {
+      "metric": "Okulongooka kw’obubonero mu bukugu obugendereddwa",
+      "target": "Averegi okweyongera ≥ 15%",
+      "measurement": "Okugeraageranya ebigezo eby’olubereberye n’eby’oluvannyuma"
+    },
+    "adoption": {
+      "metric": "Abasomesa abakozesa sisitemu (buli wiiki)",
+      "target": "≥ 70% ku basomesa abali mu kugezesa",
+      "measurement": "Ebiwandiiko by’enkozesa ya sisitemu"
+    },
+    "parents": {
+      "metric": "Abazadde okwenyigira mu kulaba enkulaakulana",
+      "target": "≥ 50% ku maka agali mu kugezesa",
+      "measurement": "Ebiwandiiko by’enkozesa ya app/SMS"
+    },
+    "offline": {
+      "metric": "Sisitemu okukola nga tewali mutimbagano",
+      "target": "Ebikulu byonna bikola bulungi nga tewali mutimbagano",
+      "measurement": "Okugezesa mu bifo ebirina omutimbagano omunafu"
+    },
+    "alignment": {
+      "metric": "Obutuufu bw’okukwatagana n’ensoma",
+      "target": "100% bikwataganyiziddwa n’ebigendererwa bya NCDC/Cambridge",
+      "measurement": "Okwekenneenya ensoma"
+    }
+  },
+  "dataQuality": {
+    "completeScores": "Ebigezo ebirina obubonero bwonna",
+    "frameworkSet": "Ebibiina ebirina ensoma eteekeddwawo",
+    "guardianRecorded": "Abayizi abalina omuzadde oba omukuza awandiikiddwa"
+  },
+  "activity": {
+    "scoresRecorded": "Obubonero buwandiikiddwa ku {{title}}",
+    "scoresRecordedClass": "Obubonero buwandiikiddwa ku {{title}} ({{className}})",
+    "guidanceReady": "Okulungamya kwa {{student}} kwetegekedde okwekenneenyezebwa — {{gap}}",
+    "guidanceReviewed": "Okulungamya kwa {{student}} kwekenneenyezeddwa — {{gap}}",
+    "aStudent": "omuyizi"
+  },
+  "practice": {
+    "completed": "“{{title}}” kiwedde",
+    "yourTeacher": "Omusomesa wo",
+    "difficulty": {
+      "easy": "Kyangu",
+      "okay": "Kya bulijjo",
+      "difficult": "Kizibu"
+    },
+    "confidence": {
+      "confident": "Nneekakasa",
+      "unsure": "Sikakasa bulungi",
+      "need_help": "Nneetaaga okuyambibwa okusingawo"
+    }
+  }
+}

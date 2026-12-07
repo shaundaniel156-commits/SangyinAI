@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import i18n from '../../i18n'
 import { cn } from '../../lib/cn'
 
 interface ErrorBoundaryProps {
@@ -31,21 +32,23 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, { failed: boole
   render() {
     if (!this.state.failed) return this.props.children
     const { fullScreen } = this.props
+    // A class cannot use useTranslation; the texts are read here, each time this is drawn.
+    const t = (key: string) => i18n.t(`nav:error.${key}`)
     return (
       <div role="alert" className={cn('grid place-items-center px-4 text-center', fullScreen ? 'min-h-screen bg-canvas' : 'py-16')}>
         <div className="max-w-sm">
-          <p className="text-base font-semibold text-ink">Something went wrong</p>
-          <p className="mt-1 text-sm text-ink-3">This page could not be shown. Your saved work is safe. Reload the page, or go back and try again.</p>
+          <p className="text-base font-semibold text-ink">{t('title')}</p>
+          <p className="mt-1 text-sm text-ink-3">{t('text')}</p>
           <div className="mt-4 flex justify-center gap-2">
             <button type="button" onClick={() => window.location.reload()} className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
-              Reload
+              {t('reload')}
             </button>
             <button
               type="button"
               onClick={() => (fullScreen ? window.location.assign('/') : window.history.back())}
               className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-2 hover:bg-surface-2"
             >
-              {fullScreen ? 'Go to the start page' : 'Go back'}
+              {fullScreen ? t('goStart') : t('goBack')}
             </button>
           </div>
         </div>

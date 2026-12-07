@@ -1,5 +1,6 @@
 import { ArrowRight, Camera, Check, Download, FileSpreadsheet, Mic, Server, UploadCloud, X } from 'lucide-react'
 import { useRef, useState, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
@@ -16,7 +17,8 @@ import { api } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import { downloadCsv } from '../../lib/csv'
 
-const STEPS = ['Upload file', 'Match columns', 'Review & confirm']
+// Each step's name is the text importResults.steps.<step>.
+const STEPS = ['upload', 'match', 'review']
 
 /** The server's reading of an uploaded file: which column means what, and each row matched to a student (or why not). */
 interface ImportPreview {
@@ -28,44 +30,36 @@ interface ImportPreview {
   saved: boolean
 }
 
-/** Example column mapping, shown until a file has been read. */
+/** Example column mapping, shown until a file has been read. `field` is a translation key. */
 const EXAMPLE_MAPPING = [
-  { column: 'Learner Name', field: 'Student name' },
-  { column: 'Class', field: 'Class' },
-  { column: 'Marks', field: 'Score' },
-  { column: 'Comment', field: 'Remark (optional)' },
+  { column: 'Learner Name', field: 'importResults.fields.studentName' },
+  { column: 'Class', field: 'common:words.class' },
+  { column: 'Marks', field: 'common:words.score' },
+  { column: 'Comment', field: 'shared.remarkOptional' },
 ]
 
-/** Alternative data sources from the project spec (SIS connector, paper-report capture). UI only. */
+/**
+ * Alternative data sources from the project spec (SIS connector, paper-report capture). UI only.
+ * Their texts are importResults.sources.<id>.label / description / action / later.
+ */
 const OTHER_SOURCES = [
   {
     id: 'sis',
     icon: Server,
-    label: 'School Information System',
-    description: 'Sync class lists and scores from your school’s existing information system.',
-    action: 'Connect SIS',
-    later: 'SIS connectors will be added with the backend.',
   },
   {
     id: 'photo',
     icon: Camera,
-    label: 'Photo of a paper report',
-    description: 'Take a photo of a paper mark sheet or report card to capture the scores.',
-    action: 'Take photo',
-    later: 'Photo capture will be added with the backend. Scores will be shown for you to check before saving.',
   },
   {
     id: 'voice',
     icon: Mic,
-    label: 'Voice note',
-    description: 'Read out scores or observations and have them turned into records.',
-    action: 'Record voice note',
-    later: 'Voice capture will be added with the backend. You will review every record before saving.',
   },
 ]
 
 export function ImportResultsPage() {
   const { role } = useSession()
+  const { t } = useTranslation('staff')
   const { notify } = useToast()
   const { live, refresh } = useLiveData()
   const navigate = useNavigate()
@@ -92,7 +86,7 @@ export function ImportResultsPage() {
     try {
       setPreview(await upload(f, id))
     } catch (error) {
-      notify('The file could not be read', { tone: 'info', description: (error as Error).message })
+      notify(t('importResults.toast.notRead'), { tone: 'info', description: (error as Error).message })
     } finally {
       setBusy(false)
     }
@@ -100,18 +94,18 @@ export function ImportResultsPage() {
 
   const confirmImport = async () => {
     if (!live || !file || !preview) {
-      notify('Import preview only', { tone: 'info', description: 'Offline — sign in while connected to import results.' })
+      notify(t('importResults.toast.previewOnly'), { tone: 'info', description: t('importResults.toast.previewOnlyDescription') })
       return
     }
     setBusy(true)
     try {
       const saved = await upload(file, assessmentId, true)
       await refresh()
-      const skipped = saved.problems ? ` ${saved.problems} row(s) were skipped.` : ''
-      notify('Scores imported', { description: `${saved.ready} score${saved.ready === 1 ? '' : 's'} saved to “${saved.assessment.title}”.${skipped}` })
+      const skipped = saved.problems ? ` ${t('importResults.toast.skipped', { n: saved.problems })}` : ''
+      notify(t('importResults.toast.imported'), { description: `${t('importResults.toast.savedTo', { count: saved.ready, title: saved.assessment.title })}${skipped}` })
       navigate(`/assessments/${saved.assessment.id}`)
     } catch (error) {
-      notify('Scores not imported', { tone: 'info', description: (error as Error).message })
+      notify(t('importResults.toast.notImported'), { tone: 'info', description: (error as Error).message })
       setBusy(false)
     }
   }
@@ -131,37 +125,37 @@ export function ImportResultsPage() {
     const rows = students.length ? students.map((s) => [s.name, s.id, '', '']) : [['Amina Nakato', '', '15', '']]
     const slug = chosen ? `-${chosen.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` : ''
     downloadCsv(`sangezi-results-template${slug}.csv`, [['Learner Name', 'Student ID', 'Marks', 'Comment'], ...rows])
-    notify('Template downloaded', {
+    notify(t('importResults.toast.templateDownloaded'), {
       description: students.length
-        ? `One row for each student in ${getClass(chosen!.classId)?.name ?? 'the class'}. Fill in the Marks column (out of ${chosen!.maxScore}) and upload the file here.`
-        : 'Fill in one row per student (Learner Name and Marks) and upload the file here.',
+        ? t('importResults.toast.templateForClass', { className: getClass(chosen!.classId)?.name ?? t('importResults.toast.theClass'), max: chosen!.maxScore })
+        : t('importResults.toast.templateBlank'),
     })
   }
 
   // Column mapping from the file once read, otherwise the example.
   const mapping = preview
     ? [
-        ...(preview.columns.name ? [{ column: preview.columns.name, field: 'Student name' }] : []),
-        ...(preview.columns.studentId ? [{ column: preview.columns.studentId, field: 'Student ID' }] : []),
-        { column: preview.columns.score, field: 'Score' },
-        ...(preview.columns.remark ? [{ column: preview.columns.remark, field: 'Remark (optional)' }] : []),
+        ...(preview.columns.name ? [{ column: preview.columns.name, field: t('importResults.fields.studentName') }] : []),
+        ...(preview.columns.studentId ? [{ column: preview.columns.studentId, field: t('importResults.fields.studentId') }] : []),
+        { column: preview.columns.score, field: t('common:words.score') },
+        ...(preview.columns.remark ? [{ column: preview.columns.remark, field: t('shared.remarkOptional') }] : []),
       ]
-    : EXAMPLE_MAPPING
+    : EXAMPLE_MAPPING.map((m) => ({ column: m.column, field: t(m.field) }))
 
   return (
     <>
       <PageHeader
-        back={{ to: '/assessments', label: 'Assessments' }}
-        title="Import results"
-        description="Bring in scores from an Excel or CSV report card, your School Information System or a paper report instead of typing them one by one."
+        back={{ to: '/assessments', label: t('common:words.assessments') }}
+        title={t('shared.importResults')}
+        description={t('importResults.description')}
         actions={
           <Button variant="secondary" icon={<Download className="size-4" aria-hidden />} onClick={downloadTemplate}>
-            Download template
+            {t('importResults.downloadTemplate')}
           </Button>
         }
       />
 
-      <ol className="mb-6 flex flex-wrap items-center gap-2 text-sm" aria-label="Import steps">
+      <ol className="mb-6 flex flex-wrap items-center gap-2 text-sm" aria-label={t('importResults.stepsLabel')}>
         {STEPS.map((s, i) => {
           const done = (i === 0 && file !== null) || (i === 1 && preview !== null)
           const current = (i === 0 && !file) || (i === 1 && file !== null && !preview) || (i === 2 && preview !== null)
@@ -176,7 +170,7 @@ export function ImportResultsPage() {
                 {done ? <Check className="size-3.5" aria-hidden /> : i + 1}
               </span>
               <span className={cn(current ? 'font-medium text-ink' : 'text-ink-3')} aria-current={current ? 'step' : undefined}>
-                {s}
+                {t(`importResults.steps.${s}`)}
               </span>
               {i < STEPS.length - 1 && <ArrowRight className="mx-1 size-4 text-ink-3" aria-hidden />}
             </li>
@@ -187,10 +181,10 @@ export function ImportResultsPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
           <Card>
-            <CardHeader title="1. Choose where the results belong" />
+            <CardHeader title={t('importResults.chooseTitle')} />
             <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <SelectField
-                label="Assessment"
+                label={t('common:words.assessment')}
                 value={assessmentId}
                 onChange={(e) => {
                   setAssessmentId(e.target.value)
@@ -198,11 +192,11 @@ export function ImportResultsPage() {
                 }}
                 options={[
                   ...assessments.map((a) => ({ value: a.id, label: a.title })),
-                  ...(live ? [] : [{ value: 'new', label: 'Create a new assessment from the file' }]),
+                  ...(live ? [] : [{ value: 'new', label: t('importResults.newFromFile') }]),
                 ]}
               />
               <SelectField
-                label="File type"
+                label={t('importResults.fileType')}
                 options={[
                   { value: 'xlsx', label: 'Excel (.xlsx, .xls)' },
                   { value: 'csv', label: 'CSV (.csv)' },
@@ -212,7 +206,7 @@ export function ImportResultsPage() {
           </Card>
 
           <Card>
-            <CardHeader title="2. Upload file" />
+            <CardHeader title={t('importResults.uploadTitle')} />
             <CardBody>
               {file ? (
                 <div className="flex items-center gap-3 rounded-lg border border-line bg-surface-2 p-4">
@@ -221,10 +215,10 @@ export function ImportResultsPage() {
                     <p className="truncate text-sm font-medium text-ink">{file.name}</p>
                     <p className="text-xs text-ink-3">
                       {(file.size / 1024).toFixed(1)} KB ·{' '}
-                      {!live ? 'selected — offline, not processed' : busy ? 'reading…' : preview ? `${preview.ready} ready, ${preview.problems} to check` : 'selected'}
+                      {!live ? t('importResults.fileStatus.offline') : busy ? t('importResults.fileStatus.reading') : preview ? t('importResults.fileStatus.checked', { ready: preview.ready, problems: preview.problems }) : t('importResults.fileStatus.selected')}
                     </p>
                   </div>
-                  <button type="button" onClick={() => void choose(null)} className="rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Remove file">
+                  <button type="button" onClick={() => void choose(null)} className="rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label={t('importResults.removeFile')}>
                     <X className="size-5" aria-hidden />
                   </button>
                 </div>
@@ -242,10 +236,10 @@ export function ImportResultsPage() {
                   )}
                 >
                   <UploadCloud className="size-10 text-ink-3" aria-hidden />
-                  <p className="mt-3 text-sm font-medium text-ink">Drag and drop your file here</p>
-                  <p className="mt-1 text-sm text-ink-3">Excel or CSV · one row per student</p>
+                  <p className="mt-3 text-sm font-medium text-ink">{t('importResults.dropHere')}</p>
+                  <p className="mt-1 text-sm text-ink-3">{t('importResults.dropHint')}</p>
                   <Button variant="secondary" className="mt-4" onClick={() => inputRef.current?.click()}>
-                    Browse files
+                    {t('importResults.browse')}
                   </Button>
                   <input
                     ref={inputRef}
@@ -253,7 +247,7 @@ export function ImportResultsPage() {
                     accept=".xlsx,.xls,.csv"
                     className="sr-only"
                     tabIndex={-1}
-                    aria-label="Choose results file"
+                    aria-label={t('importResults.chooseFile')}
                     onChange={(e) => void choose(e.target.files?.[0] ?? null)}
                   />
                 </div>
@@ -263,15 +257,15 @@ export function ImportResultsPage() {
 
           <Card className={cn(!file && 'opacity-60')}>
             <CardHeader
-              title="3. Match columns"
-              description={preview ? 'The columns found in your file and what they were matched to.' : 'Example of how spreadsheet columns will be matched to Sangezi Academia fields.'}
+              title={t('importResults.matchTitle')}
+              description={preview ? t('importResults.matchDescriptionFound') : t('importResults.matchDescriptionExample')}
             />
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-line bg-surface-2">
-                    <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">Column in your file</th>
-                    <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">Maps to</th>
+                    <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">{t('importResults.columnInFile')}</th>
+                    <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">{t('importResults.mapsTo')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -289,18 +283,18 @@ export function ImportResultsPage() {
           {preview && (
             <Card>
               <CardHeader
-                title="4. Review"
-                description={`${preview.ready} row${preview.ready === 1 ? '' : 's'} ready to save · ${preview.problems} to check · max score ${preview.assessment.maxScore}`}
+                title={t('importResults.reviewTitle')}
+                description={t('importResults.reviewDescription', { count: preview.ready, problems: preview.problems, max: preview.assessment.maxScore })}
               />
               <div className="max-h-105 overflow-y-auto">
                 <table className="w-full text-sm">
-                  <caption className="sr-only">Rows read from the file</caption>
+                  <caption className="sr-only">{t('importResults.rowsCaption')}</caption>
                   <thead className="sticky top-0 bg-surface-2">
                     <tr className="border-b border-line">
-                      <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">Row</th>
-                      <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">Student</th>
-                      <th scope="col" className="px-5 py-2.5 text-right text-xs font-medium uppercase tracking-wide text-ink-3">Score</th>
-                      <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">Result</th>
+                      <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">{t('importResults.row')}</th>
+                      <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">{t('common:words.student')}</th>
+                      <th scope="col" className="px-5 py-2.5 text-right text-xs font-medium uppercase tracking-wide text-ink-3">{t('common:words.score')}</th>
+                      <th scope="col" className="px-5 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">{t('shared.result')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -309,7 +303,7 @@ export function ImportResultsPage() {
                         <td className="tabular px-5 py-2.5 text-ink-3">{p.row}</td>
                         <td className="px-5 py-2.5 text-ink">{p.name || p.studentId || '—'}</td>
                         <td className="tabular px-5 py-2.5 text-right">{p.score ?? '—'}</td>
-                        <td className={cn('px-5 py-2.5', p.problem ? 'text-bad-ink' : 'text-good-ink')}>{p.problem ?? 'Ready'}</td>
+                        <td className={cn('px-5 py-2.5', p.problem ? 'text-bad-ink' : 'text-good-ink')}>{p.problem ?? t('importResults.ready')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -321,7 +315,7 @@ export function ImportResultsPage() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Other ways to add results" description="For schools that keep results in another system or on paper" />
+            <CardHeader title={t('importResults.otherWaysTitle')} description={t('importResults.otherWaysDescription')} />
             <ul className="divide-y divide-line">
               {OTHER_SOURCES.map((s) => (
                 <li key={s.id} className="flex items-start gap-3 px-6 py-4">
@@ -329,15 +323,15 @@ export function ImportResultsPage() {
                     <s.icon className="size-4" aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-ink">{s.label}</p>
-                    <p className="mt-0.5 text-sm text-ink-3">{s.description}</p>
+                    <p className="text-sm font-medium text-ink">{t(`importResults.sources.${s.id}.label`)}</p>
+                    <p className="mt-0.5 text-sm text-ink-3">{t(`importResults.sources.${s.id}.description`)}</p>
                     <Button
                       variant="secondary"
                       size="sm"
                       className="mt-2"
-                      onClick={() => notify(`${s.label} is not connected in this prototype`, { tone: 'info', description: s.later })}
+                      onClick={() => notify(t('importResults.sources.notConnected', { source: t(`importResults.sources.${s.id}.label`) }), { tone: 'info', description: t(`importResults.sources.${s.id}.later`) })}
                     >
-                      {s.action}
+                      {t(`importResults.sources.${s.id}.action`)}
                     </Button>
                   </div>
                 </li>
@@ -346,30 +340,30 @@ export function ImportResultsPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Before you import" />
+            <CardHeader title={t('importResults.beforeTitle')} />
             <CardBody>
               <ul className="space-y-3 text-sm text-ink-2">
                 {[
-                  'Use one row per student and one column for scores.',
-                  'Student names or IDs should match the class list.',
-                  'Scores must not be higher than the assessment’s maximum score.',
-                  'Rows that cannot be matched will be listed for you to review before anything is saved.',
-                ].map((t) => (
-                  <li key={t} className="flex gap-2">
+                  t('importResults.tips.oneRow'),
+                  t('importResults.tips.namesMatch'),
+                  t('importResults.tips.maxScore'),
+                  t('importResults.tips.unmatched'),
+                ].map((tip) => (
+                  <li key={tip} className="flex gap-2">
                     <Check className="mt-0.5 size-4 shrink-0 text-good" aria-hidden />
-                    {t}
+                    {tip}
                   </li>
                 ))}
               </ul>
               <Button className="mt-6 w-full" disabled={!file || busy || (live && !preview?.ready)} onClick={confirmImport}>
-                {busy ? 'Working…' : preview ? `Save ${preview.ready} matched score${preview.ready === 1 ? '' : 's'}` : 'Continue to review'}
+                {busy ? t('importResults.working') : preview ? t('importResults.saveMatched', { count: preview.ready }) : t('importResults.continueToReview')}
               </Button>
             </CardBody>
           </Card>
           {!live && (
             <DemoNotice>
-              <p className="font-medium text-ink">Offline — import is a visual preview</p>
-              <p className="mt-0.5">Sign in while connected to read, check and save a CSV or Excel (.xlsx) file.</p>
+              <p className="font-medium text-ink">{t('importResults.offlineTitle')}</p>
+              <p className="mt-0.5">{t('importResults.offlineDescription')}</p>
             </DemoNotice>
           )}
         </div>

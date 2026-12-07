@@ -1,9 +1,171 @@
 {
+  "page": {
+    "title": "Settings",
+    "titlePersonal": "Profile & Settings",
+    "description": "Manage your account and preferences.",
+    "descriptionPersonal": "Your details and how the app works for you.",
+    "navLabel": "Settings sections"
+  },
+  "sections": {
+    "profile": "Profile",
+    "school": "School information",
+    "curriculum": "Curriculum framework",
+    "notifications": "Notification preferences",
+    "privacy": "Privacy & data",
+    "appearance": "Appearance",
+    "language": "Language",
+    "security": "Security"
+  },
+  "offline": "Offline",
+  "notSaved": "Not saved",
+  "profile": {
+    "title": "Profile",
+    "description": "Your name and email, as recorded by your school.",
+    "descriptionStudent": "Your name and account details.",
+    "fullName": "Full name",
+    "emailAddress": "Email address",
+    "cannotChange": {
+      "student": "These cannot be changed here yet. If something is wrong, ask your teacher.",
+      "parent": "These cannot be changed here yet. If something is wrong, ask the school to correct it.",
+      "staff": "These cannot be changed here yet. They were set when the account was added. An administrator can correct a teacher’s by adding them again in Manual feed (Staff and classes) with the same email."
+    }
+  },
+  "school": {
+    "title": "School information",
+    "description": "The school’s name, type and district, as shown across the app and on reports.",
+    "save": "Save school details",
+    "name": "School name",
+    "type": "Type of school",
+    "typeHint": "With the curriculum, decides the class names offered.",
+    "types": {
+      "primary": "Primary school",
+      "secondary": "Secondary school",
+      "mixed": "Primary and secondary",
+      "university": "University or college"
+    },
+    "district": "District",
+    "districtPlaceholder": "e.g. Wakiso",
+    "offlineDescription": "Sign in while connected to change the school’s details.",
+    "nameMissing": "Give the school a name",
+    "saved": "School details saved",
+    "savedDescription": "They show across the app and on reports."
+  },
+  "curriculum": {
+    "title": "Curriculum framework",
+    "descriptionAdmin": "The school’s curriculum. With the type of school, it decides the class names offered. Each class can follow its own.",
+    "descriptionTeacher": "The curriculum your school follows, set by your school administrator.",
+    "save": "Save curriculum",
+    "legend": "School curriculum",
+    "frameworks": {
+      "uganda": "Competency-based framework used in government-aided and many private schools in Uganda. Guidance maps to NCDC learning outcomes and supports UNEB assessment objectives for exam preparation.",
+      "cambridge": "International framework used by schools running Cambridge programmes and examinations (Primary, Lower Secondary and IGCSE). Guidance maps to Cambridge learning and assessment objectives."
+    },
+    "classes": "Classes",
+    "yourClasses": "Your classes",
+    "ownCurriculum": "Own curriculum",
+    "classNoteAdmin": "A class’s curriculum is set when the class is added or updated in <0>Manual feed</0> (Staff and classes, the Curriculum column).",
+    "classNoteTeacher": "Class curricula are set by your school administrator.",
+    "offlineDescription": "Sign in while connected to change the curriculum.",
+    "saved": "Curriculum saved",
+    "savedDescription": "The class names offered now follow it."
+  },
+  "notifications": {
+    "title": "Notification preferences",
+    "description": "Choose which in-app notifications you receive.",
+    "descriptionSimple": "Choose what you want to hear about.",
+    "save": "Save preferences",
+    "inAppLegend": "In-app notifications",
+    "inApp": {
+      "teacher": {
+        "results": { "label": "New assessment results", "description": "When scores are recorded or imported for your classes." },
+        "guidance": { "label": "AI guidance ready for review", "description": "When a new teaching plan needs your decision." },
+        "attention": { "label": "Student requires attention", "description": "When a learner shows areas requiring support." },
+        "parents": { "label": "Parent communication", "description": "When home-support notes are sent to parents." },
+        "practice": { "label": "Practice activity updates", "description": "When students complete practice activities." }
+      },
+      "admin": {
+        "results": { "label": "New assessment results", "description": "Summary when assessments are recorded across the school." },
+        "system": { "label": "System and data quality", "description": "Sync status, missing scores and pending invitations." }
+      },
+      "parent": {
+        "results": { "label": "New results", "description": "When your child has new results to view." },
+        "focus": { "label": "Learning focus and home tips", "description": "When your child starts working on something new." },
+        "practice": { "label": "Practice updates", "description": "When your child finishes a practice activity." }
+      },
+      "student": {
+        "practice": { "label": "New practice", "description": "When new practice is ready for you." },
+        "feedback": { "label": "Feedback", "description": "When your quiz feedback is ready." }
+      }
+    },
+    "deliveryLegend": "Email and SMS",
+    "deliveryDescription": "Copies of updates, sent outside the app. Sign-in details and password resets are always emailed.",
+    "email": "Email",
+    "emailDescription": "A copy of new practice, home-support notes and other updates by email.",
+    "sms": "SMS",
+    "smsTo": "Short text messages to {{phone}}.",
+    "smsNoPhone": "Short text messages. Ask your school to add your phone number.",
+    "channelsLegend": "How updates reach you",
+    "channelsDescription": "Pick one or more ways to get updates about your child.",
+    "channels": {
+      "app": { "label": "Mobile app", "description": "Updates in the Sangezi Academia app." },
+      "ussd": { "label": "USSD", "description": "Dial a short code to hear your child’s latest summary — no smartphone or data bundle needed." },
+      "print": { "label": "Printed take-home note", "description": "A paper note sent home with your child." }
+    },
+    "notConnected": "Not connected in this prototype",
+    "channelsNotice": "USSD and printed notes are not connected in this prototype. Channel choices are shown for layout only.",
+    "saved": "Preferences saved",
+    "savedPreview": "Saved on this device for preview.",
+    "savedDescription": "Email and SMS choices apply from the next update.",
+    "notSaved": "Preferences not saved"
+  },
+  "privacy": {
+    "title": "Privacy & data",
+    "description": "How student data is handled, in line with the {{law}}.",
+    "descriptionStudent": "How your school keeps your information safe.",
+    "promise": "Student performance data is used only to support learning. Access is limited by role, and handling follows the {{law}}.",
+    "promiseStudent": "Only your teachers, your parent or guardian and you can see your results. Your information is stored safely and never sold.",
+    "consent": {
+      "student": "If you have a question about your information, ask your teacher.",
+      "parent": "Consent for your child’s results to be used in Sangezi Academia is given to the school. Recording or withdrawing it here is not available yet; speak to the school if you want to change it.",
+      "staff": "Consent records, local-only storage and research sharing are not available in Sangezi Academia yet. Consent is kept by the school for now, so there is nothing to set here."
+    }
+  },
+  "appearance": {
+    "title": "Appearance",
+    "description": "Choose how Sangezi Academia looks on this device. Changes apply straight away.",
+    "legend": "Theme",
+    "options": {
+      "light": { "label": "Light", "description": "Bright background" },
+      "dark": { "label": "Dark", "description": "Easier in low light" },
+      "system": { "label": "System", "description": "Match this device" }
+    }
+  },
   "language": {
     "screenTitle": "Language of the app",
     "screenDescription": "The language of the menus, buttons and pages. It changes straight away.",
     "contentTitle": "Language for learning content",
     "contentDescription": "The language the AI uses for explanations, questions, feedback and learning materials. It can differ from the language of the app.",
     "contentNote": "Mathematical formulas, scientific symbols, programming code and examination notation stay as they are in every language."
+  },
+  "security": {
+    "title": "Change password",
+    "minLength": "Use at least 8 characters.",
+    "update": "Update password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "offlineDescription": "Sign in while connected to change your password.",
+    "offlineNotice": "Offline — sign in while connected to change your password.",
+    "tooShort": "Password too short",
+    "mismatch": "Passwords do not match",
+    "mismatchDescription": "Type the new password the same way twice.",
+    "updated": "Password updated",
+    "updatedDescription": "Use your new password next time you sign in.",
+    "notChanged": "Password not changed",
+    "devicesTitle": "Signed-in devices",
+    "devicesDescription": "Other devices aren’t listed yet. Sign-ins expire after 8 hours; change your password to be safe if a device is lost.",
+    "thisBrowser": "This browser",
+    "activeNow": "Active now",
+    "currentDevice": "Current"
   }
 }

@@ -1,0 +1,401 @@
+{
+  "counts": {
+    "students_one": "mwanafunzi {{count}}",
+    "students_other": "wanafunzi {{count}}"
+  },
+  "filters": {
+    "byStatus": "Chuja kwa hali",
+    "allStatuses": "Hali zote",
+    "tryDifferent": "Jaribu utafutaji tofauti au ondoa vichujio."
+  },
+  "accountStatus": {
+    "active": "Hai",
+    "invited": "Amealikwa",
+    "inactive": "Si hai"
+  },
+  "dashboard": {
+    "welcome": "Karibu tena, {{name}}",
+    "description": "Muhtasari wa shule nzima wa {{school}}, {{year}}.",
+    "descriptionWithTerm": "Muhtasari wa shule nzima wa {{school}} · {{term}}, {{year}}.",
+    "primaryFramework": "Mfumo mkuu wa mtaala: {{framework}}",
+    "actions": {
+      "structure": "Muundo wa kitaaluma",
+      "addStudents": "Ongeza wanafunzi",
+      "manageUsers": "Simamia watumiaji"
+    },
+    "stats": {
+      "acrossClasses_one": "katika darasa {{count}}",
+      "acrossClasses_other": "katika madarasa {{count}}",
+      "avgDelta": "alama {{points}} za wastani",
+      "teachersHint": "{{active}} hai · {{invited}} wamealikwa",
+      "classesHint": "{{national}} ya Kitaifa · {{cambridge}} Cambridge",
+      "needsAttention": "Wanahitaji msaada",
+      "needsAttentionHint": "wanafunzi wanaohitaji msaada"
+    },
+    "performance": {
+      "title": "Ufaulu wa hivi karibuni",
+      "description": "Wastani wa shule nzima kwa mwezi (%)",
+      "month": "Mwezi",
+      "chartLabel": "Chati ya mstari ya wastani wa shule nzima kwa mwezi",
+      "series": "Wastani wa shule"
+    },
+    "subjects": {
+      "title": "Ufaulu kwa somo",
+      "description": "Wastani wa umahiri, madarasa yote"
+    },
+    "students": {
+      "title": "Ufaulu wa wanafunzi",
+      "description": "Wastani wa chini zaidi shuleni — wanaoweza kuhitaji msaada wa ziada",
+      "focus": "Eneo la mkazo"
+    },
+    "review": {
+      "description_one": "Mpango {{count}} wa kufundisha unasubiri kupitiwa na mwalimu",
+      "description_other": "Mipango {{count}} ya kufundisha inasubiri kupitiwa na mwalimu"
+    },
+    "assessments": {
+      "title": "Tathmini za hivi karibuni"
+    },
+    "activity": {
+      "title": "Shughuli za hivi karibuni"
+    },
+    "usage": {
+      "title": "Matumizi ya mfumo",
+      "description": "Jinsi walimu, wazazi na wanafunzi walivyoutumia mfumo wiki hii",
+      "activeTeachers": "Walimu wanaotumia mfumo",
+      "activeParents": "Wazazi wanaotumia mfumo",
+      "signedInThisWeek": "wameingia wiki hii",
+      "guidanceReviewed": "Miongozo iliyopitiwa",
+      "byTeachers": "na walimu",
+      "assessmentsRecorded": "Tathmini zilizorekodiwa",
+      "withScores": "zenye alama zilizoingizwa",
+      "signIns": {
+        "title": "Kuingia kwa hivi karibuni",
+        "description": "Akaunti ambazo ziliingia mara ya mwisho katika kila moja ya siku saba zilizopita",
+        "day": "Siku",
+        "accounts": "Akaunti",
+        "chartLabel": "Chati ya nguzo ya akaunti kulingana na siku ya kuingia mara ya mwisho"
+      }
+    },
+    "governance": {
+      "title": "Majaribio na usimamizi wa data",
+      "description": "Malengo, mpangilio wa mtaala na ukamilifu wa data"
+    },
+    "classOverview": {
+      "title": "Muhtasari wa ufaulu wa madarasa",
+      "description": "Wastani wa tathmini za hivi karibuni na mabadiliko tangu muhula uliopita"
+    }
+  },
+  "pilot": {
+    "title": "Vigezo vya mafanikio ya majaribio",
+    "description": "Malengo ya muhula wa majaribio na maendeleo hadi sasa",
+    "onTarget": "Lengo limefikiwa",
+    "belowTarget": "Chini ya lengo"
+  },
+  "dataQuality": {
+    "title": "Ubora wa data",
+    "description": "Ukamilifu wa kumbukumbu zinazotumika kwa uchunguzi",
+    "complete": "(imekamilika)",
+    "incomplete": "(haijakamilika)"
+  },
+  "frameworks": {
+    "title": "Mifumo ya mtaala",
+    "description": "Hupangwa kwa shule na kwa kila darasa",
+    "configure": "Panga",
+    "schoolPrimary": "Mfumo mkuu wa mtaala wa shule",
+    "classCount_one": "darasa {{count}}",
+    "classCount_other": "madarasa {{count}}",
+    "noClasses": "Hakuna madarasa"
+  },
+  "structure": {
+    "title": "Muundo wa Kitaaluma",
+    "description": "Maelezo ya shule, ngazi na madarasa, na mfumo wa mtaala unaofuatwa na kila darasa.",
+    "offlineDescription": "Ingia ukiwa umeunganishwa ili kubadilisha mtaala.",
+    "saved": "Mtaala wa shule umehifadhiwa",
+    "savedDescription": "Majina ya madarasa yanayotolewa sasa yanaufuata.",
+    "notSaved": "Haijahifadhiwa",
+    "framework": {
+      "title": "Mfumo wa mtaala wa shule",
+      "description": "Mfumo wa msingi wa shule. Pamoja na aina ya shule, huamua majina ya madarasa yanayotolewa. Darasa moja moja linaweza kufuata mfumo tofauti hapa chini."
+    },
+    "levels": {
+      "title": "Ngazi na madarasa",
+      "description": "Mfumo wa mtaala unaofuatwa na kila darasa. Uchunguzi na mwongozo huufuata."
+    },
+    "differs": "Ni tofauti na mfumo wa shule",
+    "noClasses": "Bado hakuna madarasa. Yaongeze katika Kuingiza data kwa mkono (Wafanyakazi na madarasa).",
+    "changeHint": "Ili kubadilisha mtaala wa darasa, ongeza au sasisha darasa katika <0>Kuingiza data kwa mkono</0> (Wafanyakazi na madarasa, safu ya Curriculum)."
+  },
+  "schoolInfo": {
+    "title": "Taarifa za shule",
+    "description": "Kama zilivyorekodiwa kwa shule yako",
+    "schoolName": "Jina la shule",
+    "location": "Mahali",
+    "academicYear": "Mwaka wa masomo",
+    "classesStudents": "Madarasa / wanafunzi"
+  },
+  "users": {
+    "title": "Watumiaji",
+    "description": "Akaunti za walimu, wasimamizi, wazazi na wanafunzi wa shule yako.",
+    "invite": "Alika mtumiaji",
+    "searchPlaceholder": "Tafuta kwa jina au barua pepe",
+    "searchLabel": "Tafuta watumiaji",
+    "filterRole": "Chuja kwa jukumu",
+    "allRoles": "Majukumu yote",
+    "caption": "Akaunti za watumiaji",
+    "emptyTitle": "Hakuna mtumiaji anayelingana",
+    "role": "Jukumu",
+    "linkedTo": "Ameunganishwa na",
+    "lastActive": "Mara ya mwisho kutumia",
+    "setPasswordFor": "Weka nenosiri la {{name}}",
+    "deleteName": "Futa {{name}}"
+  },
+  "teachers": {
+    "title": "Walimu",
+    "description": "Walimu, masomo yao na madarasa waliyopangiwa.",
+    "invite": "Alika mwalimu",
+    "search": "Tafuta walimu",
+    "filterSubject": "Chuja kwa somo",
+    "allSubjects": "Masomo yote",
+    "caption": "Walimu — chagua mstari kuona maelezo",
+    "emptyTitle": "Hakuna mwalimu anayelingana",
+    "assignClass": "Mpangie darasa",
+    "emailTeacher": "Mtumie mwalimu barua pepe"
+  },
+  "teacherDetails": {
+    "lastActive": "Mara ya mwisho kutumia: {{when}}",
+    "studentsInClasses": "Wanafunzi katika madarasa haya",
+    "assigned": "Madarasa aliyopangiwa",
+    "noneAssigned": "Bado hajapangiwa darasa.",
+    "averageLabel": "Wastani wa {{name}}",
+    "noResults": "Bado hakuna matokeo"
+  },
+  "assignClass": {
+    "description": "Chagua darasa la {{name}}.",
+    "descriptionWithClasses": "Chagua darasa la {{name}}. Tayari anafundisha {{classes}}.",
+    "success": "{{name}} sasa anafundisha {{className}}",
+    "successDescription": "Anaweza kuongeza wanafunzi na wazazi wa darasa hilo kutoka kwenye menyu yake ya Wanafunzi.",
+    "assigning": "Inapanga…",
+    "choose": "Chagua darasa"
+  },
+  "deleteUser": {
+    "title": "Futa mtumiaji?",
+    "description": "Hatua hii haiwezi kutenduliwa.",
+    "deleting": "Inafuta…",
+    "confirm": "Futa mtumiaji",
+    "deleted": "{{name}} amefutwa",
+    "body": "<0>{{name}}</0> ({{role}}, {{email}}) hataweza kuingia tena.",
+    "kept": {
+      "teacher": "Tathmini na rasimu za AI alizounda zinabaki na kuorodheshwa chini yako. Anaondolewa kwenye madarasa yake.",
+      "admin": "Tathmini na rasimu za AI alizounda zinabaki na kuorodheshwa chini yako.",
+      "parent": "Kumbukumbu za watoto wake zinabaki; ni akaunti ya kuingia ya mzazi na viunganishi vyake na watoto tu vinavyoondolewa.",
+      "student": "Kumbukumbu na matokeo ya mwanafunzi vinabaki; ni akaunti yake ya kuingia tu inayoondolewa."
+    }
+  },
+  "setPassword": {
+    "title": "Weka nenosiri",
+    "description": "{{name}} ({{email}}) ataingia kwa nenosiri hili kuanzia sasa.",
+    "success": "Nenosiri jipya la {{name}} limewekwa",
+    "successDescription": "Mpatie; anapaswa kulibadilisha katika Mipangilio baada ya kuingia.",
+    "newPassword": "Nenosiri jipya",
+    "hint": "Angalau herufi 8. Tumia alama ya jicho kukagua ulichoandika kabla ya kumpatia."
+  },
+  "invite": {
+    "description": "Mtu huyo atapokea barua pepe yenye maelezo yake ya kuingia na nenosiri la mara moja.",
+    "creating": "Inaunda…",
+    "send": "Tuma mwaliko",
+    "alreadyHad": "{{name}} tayari alikuwa na akaunti",
+    "alreadyHadDescription": "Maelezo yake yamesasishwa; nenosiri lake halikubadilishwa.",
+    "emailNotSent": "Barua pepe haikuweza kutumwa.",
+    "createdEmailed": "Akaunti ya <0>{{email}}</0> imeundwa. Maelezo yake ya kuingia yametumwa kwake kwa barua pepe.",
+    "createdNotEmailed": "Akaunti ya <0>{{email}}</0> imeundwa. Barua pepe haikutumwa: {{reason}} Mpatie nenosiri hili wewe mwenyewe.",
+    "passwordNote": "Nenosiri lake (linaonyeshwa sasa tu, haliwezi kutazamwa baadaye). Anapaswa kulibadilisha katika Mipangilio baada ya kuingia.",
+    "fullName": "Jina kamili",
+    "namePlaceholder": "mf. Jane Akello",
+    "email": "Anwani ya barua pepe",
+    "passwordOptional": "Nenosiri (si lazima)",
+    "passwordPlaceholder": "Acha wazi ili kupata nenosiri la mara moja la nasibu",
+    "passwordHint": "Angalau herufi 8. Anapaswa kulibadilisha katika Mipangilio baada ya kuingia.",
+    "phoneOptional": "Simu (si lazima)",
+    "assignOptional": "Mpangie darasa (si lazima)",
+    "selectLater": "Chagua baadaye",
+    "studentAccounts": "Akaunti za wanafunzi huundwa katika <0>Kuingiza data kwa mkono → Wanafunzi na wazazi</0>: ongeza kila mwanafunzi hapo pamoja na barua pepe ya mwanafunzi na ya mzazi. Walimu wanaweza kufanya vivyo hivyo kwa madarasa wanayofundisha, kwa hiyo hakikisha kila mwalimu amepangiwa madarasa yake (kwenye <1>Kuingiza data kwa mkono</1> chini ya <2>Wafanyakazi na madarasa</2>, au unapomwalika).",
+    "parentAccounts": "Akaunti za wazazi huundwa katika <0>Kuingiza data kwa mkono → Wanafunzi na wazazi</0>: ongeza kila mwanafunzi hapo pamoja na barua pepe ya mwanafunzi na ya mzazi. Walimu wanaweza kufanya vivyo hivyo kwa madarasa wanayofundisha, kwa hiyo hakikisha kila mwalimu amepangiwa madarasa yake (kwenye <1>Kuingiza data kwa mkono</1> chini ya <2>Wafanyakazi na madarasa</2>, au unapomwalika)."
+  },
+  "emailTeacher": {
+    "description": "Andika ujumbe wako hapa. Unatumwa kutoka Sangezi Academia kwa jina lako.",
+    "sent": "Barua pepe imetumwa kwa {{name}}",
+    "to": "Kwa",
+    "subject": "Kichwa cha ujumbe",
+    "message": "Ujumbe",
+    "replies": "Majibu yatatumwa kwenye anwani yako ya barua pepe ({{email}})."
+  },
+  "feed": {
+    "title": "Kuingiza data kwa mkono",
+    "description": "Ongeza data ya taasisi yako kwa mkono au kutoka kwenye lahajedwali: mtaala na kozi, nyenzo za marejeo kwa AI, maswali yaliyopitiwa, na watu na madarasa. Kwa shule za msingi, sekondari na vyuo vikuu.",
+    "offline": "Nje ya mtandao — ingia ukiwa umeunganishwa na seva ili kuongeza data.",
+    "tabsLabel": "Sehemu za Kuingiza data kwa mkono",
+    "tabs": {
+      "curriculum": "Mtaala na kozi",
+      "references": "Nyenzo za marejeo",
+      "questions": "Benki ya maswali",
+      "staff": "Wafanyakazi na madarasa",
+      "students": "Wanafunzi na wazazi"
+    },
+    "bulkTitle": "Ongeza vingi kutoka kwenye lahajedwali",
+    "bulkDescription": "CSV au Excel (.xlsx), mstari mmoja kwa kila kipengee.",
+    "notSaved": "Haijahifadhiwa",
+    "notDeleted": "Haijafutwa",
+    "deleteName": "Futa {{name}}",
+    "curriculum": {
+      "confirmDelete": "Futa {{label}} na kila kitu kilicho chini yake (mada, matokeo na malengo)?",
+      "deleted": "{{label}} imefutwa",
+      "formTitle": "Ongeza mada au tokeo la kujifunza",
+      "title": "Mtaala wa taasisi yako",
+      "description": "Programu, miaka au ngazi na masomo au vitengo vyake vya kozi. Fungua ukurasa wa Mtaala kuona mada na matokeo.",
+      "empty": "Bado hakuna kilichoongezwa. Ongeza mstari hapo juu, au pakia kiolezo.",
+      "years_one": "mwaka {{count}}",
+      "years_other": "miaka {{count}}",
+      "ownLevel": "Ngazi ya mtaala wa taasisi",
+      "classesLinked_one": "darasa {{count}} limeunganishwa",
+      "classesLinked_other": "madarasa {{count}} yameunganishwa",
+      "creditUnits": "{{units}} CU",
+      "topics_one": "mada {{count}}",
+      "topics_other": "mada {{count}}",
+      "openCurriculum": "Fungua ukurasa wa Mtaala →"
+    },
+    "references": {
+      "kinds": {
+        "notes": "Notisi",
+        "scheme_of_work": "Azimio la kazi",
+        "lesson_plan": "Andalio la somo",
+        "course_outline": "Muhtasari wa kozi",
+        "past_paper": "Mtihani wa zamani (wenu wenyewe)",
+        "other": "Nyingine"
+      },
+      "confirmRights": "Tafadhali thibitisha haki kwanza",
+      "chooseFile": "Chagua faili kwanza",
+      "added": "Nyenzo za marejeo zimeongezwa",
+      "addedDescription_one": "“{{title}}” — kifungu {{count}} ambacho AI inaweza kutumia.",
+      "addedDescription_other": "“{{title}}” — vifungu {{count}} ambavyo AI inaweza kutumia.",
+      "notAdded": "Haijaongezwa",
+      "confirmDelete": "Futa “{{title}}”?",
+      "title": "Ongeza nyenzo za marejeo",
+      "description": "Notisi zenu wenyewe, maazimio ya kazi, maandalio ya masomo au mihtasari ya kozi. Inapoandaa tathmini na mwongozo, AI husoma vifungu vinavyolingana na somo na mada.",
+      "modeFile": "Pakia faili",
+      "modeText": "Bandika maandishi",
+      "fileLabel": "Faili (PDF, Word .docx, .txt au .md, hadi MB 10)",
+      "textLabel": "Maandishi",
+      "textPlaceholder": "Bandika notisi au muhtasari…",
+      "titleOptional": "Kichwa (si lazima)",
+      "titleLabel": "Kichwa",
+      "subjectLabel": "Somo au kitengo cha kozi",
+      "subjectPlaceholder": "mf. Mathematics au CSC1101",
+      "subjectHint": "Husaidia AI kuchagua nyenzo sahihi.",
+      "levelLabel": "Ngazi au mwaka",
+      "levelPlaceholder": "mf. Primary 6 au Year 1",
+      "rights": "Taasisi yangu iliandika nyenzo hizi au ina haki ya kuzitumia. (Usipakie mihtasari au vitabu vya kiada vyenye hakimiliki bila ruhusa.)",
+      "adding": "Inaongeza…",
+      "add": "Ongeza nyenzo",
+      "listTitle": "Nyenzo zako za marejeo",
+      "listDescription": "Ni taasisi yako tu inayoziona.",
+      "empty": "Bado hakuna nyenzo.",
+      "anySubject": "Somo lolote",
+      "passages_one": "kifungu {{count}}",
+      "passages_other": "vifungu {{count}}",
+      "addedBy": "imeongezwa na {{name}}"
+    },
+    "questions": {
+      "confirmDelete": "Futa swali hili?",
+      "formTitle": "Ongeza swali",
+      "title": "Benki yako ya maswali",
+      "titleCount": "Benki yako ya maswali ({{number}})",
+      "description": "Hutumika nje ya mtandao, kwa “Tengeneza swali upya”, na kama mifano ya mtindo kwa AI.",
+      "searchPlaceholder": "Tafuta kwa somo, mada au maandishi…",
+      "noMatch": "Hakuna swali linalolingana.",
+      "empty": "Bado hakuna maswali.",
+      "answer": "Jibu: {{answer}}",
+      "deleteQuestion": "Futa swali"
+    },
+    "students": {
+      "introAdmin": "Madarasa ya shule yako: <0>{{classes}}</0>. Weka barua pepe ya mwanafunzi ili kuunda akaunti ya kuingia ya mwanafunzi, na barua pepe ya mzazi ili kuunda ya mzazi; kila mmoja hupata nenosiri la mara moja.",
+      "introTeacher": "Madarasa yako: <0>{{classes}}</0>. Weka barua pepe ya mwanafunzi ili kuunda akaunti ya kuingia ya mwanafunzi, na barua pepe ya mzazi ili kuunda ya mzazi; kila mmoja hupata nenosiri la mara moja.",
+      "noClassesAdmin": "Shule yako bado haina madarasa. Ongeza darasa kwanza chini ya Wafanyakazi na madarasa, kisha ongeza wanafunzi wake hapa.",
+      "noClassesTeacher": "Bado hujapangiwa darasa lolote. Mwombe msimamizi wako akuongeze kwenye darasa, kisha ongeza wanafunzi wake hapa.",
+      "formTitle": "Ongeza mwanafunzi"
+    },
+    "people": {
+      "institutionSaved": "Maelezo ya taasisi yamehifadhiwa",
+      "institutionTitle": "Taasisi yako",
+      "institutionDescription": "Aina huamua jinsi Sangezi Academia inavyotaja ngazi: madarasa na masomo, au programu, miaka na vitengo vya kozi.",
+      "types": {
+        "primary": "Shule ya msingi",
+        "secondary": "Shule ya sekondari",
+        "mixed": "Msingi na sekondari",
+        "university": "Chuo kikuu au chuo"
+      },
+      "whatToAdd": "Cha kuongeza",
+      "sectionStaff": "1. Wafanyakazi (walimu, wahadhiri)",
+      "sectionClasses": "2. Madarasa na makundi",
+      "order": "Ongeza wafanyakazi kwanza (ili madarasa yaweze kutaja mwalimu wake), kisha madarasa. Baada ya hapo, unaongeza wanafunzi na wazazi chini ya Wanafunzi na wazazi, au walimu wanawaongeza katika madarasa yao wenyewe.",
+      "formStaff": "Ongeza mfanyakazi",
+      "formClass": "Ongeza darasa au kundi",
+      "staffAccounts": "Akaunti za wafanyakazi",
+      "roleAdmin": "Msimamizi",
+      "roleTeacher": "Mwalimu / mhadhiri"
+    },
+    "upload": {
+      "unreadable": "Faili haikuweza kusomwa",
+      "saved": "{{label}}: imehifadhiwa",
+      "nothingSaved": "Hakuna kilichohifadhiwa",
+      "templateFailed": "Kiolezo hakijapakuliwa",
+      "downloadTemplate": "Pakua kiolezo",
+      "reading": "Inasoma…",
+      "chooseFile": "Chagua faili ya CSV au Excel",
+      "chooseFileLabel": "Chagua faili ya {{label}}",
+      "help": "Jaza kiolezo (mstari mmoja kwa kila kipengee) katika Excel au Google Sheets, kihifadhi, kisha ukichague hapa. Utaona kila mstari ukiwa umekaguliwa kabla ya chochote kuhifadhiwa.",
+      "ready": "{{number}} tayari",
+      "toFix": "{{number}} ya kurekebisha",
+      "row": "Mstari",
+      "result": "Matokeo",
+      "rowReady": "Tayari",
+      "saveRows_one": "Hifadhi mstari {{count}}",
+      "saveRows_other": "Hifadhi mistari {{count}}",
+      "downloadFailed": "Upakuaji umeshindikana ({{status}})."
+    },
+    "results": {
+      "notSaved_one": "Mstari {{count}} haukuhifadhiwa:",
+      "notSaved_other": "Mistari {{count}} haikuhifadhiwa:",
+      "rowProblems": "Mstari {{row}}: {{problems}}",
+      "newAccounts": "Akaunti mpya — manenosiri ya mara moja",
+      "note": "Yanaonyeshwa sasa tu. Kila mtu pia ametumiwa maelezo yake kwa barua pepe (na SMS ikiwa namba ya simu ilitolewa) — angalia safu ya Imetumwa. Mpatie faraghani yeyote ambaye hakufikiwa; atalibadilisha katika Mipangilio baada ya kuingia.",
+      "role": "Jukumu",
+      "oneTimePassword": "Nenosiri la mara moja",
+      "sent": "Imetumwa",
+      "emailOk": "Barua pepe ✓",
+      "emailFailed": "Barua pepe ✗",
+      "downloadPasswords": "Pakua manenosiri (CSV)",
+      "dismiss": "Ondoa"
+    },
+    "choices": {
+      "type": {
+        "multiple_choice": "Chaguo nyingi",
+        "short_answer": "Jibu fupi",
+        "written_work": "Kazi ya kuandika (kupakia picha)"
+      },
+      "difficulty": {
+        "foundation": "Msingi",
+        "core": "Kiini",
+        "stretch": "Changamoto"
+      },
+      "framework": {
+        "uganda": "Uganda National Curriculum",
+        "cambridge": "Cambridge International",
+        "institution": "Mtaala wa taasisi / programu ya chuo kikuu"
+      },
+      "role": {
+        "teacher": "Mwalimu / mhadhiri",
+        "admin": "Msimamizi"
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import i18n from '../i18n'
 import type { AiDraft } from '../lib/aiAssessment'
 import { api } from '../lib/api'
 import { LIVE_AI_ASSESSMENTS } from '../lib/liveData'
@@ -118,7 +119,7 @@ export function AiAssessmentsProvider({ children }: { children: ReactNode }) {
     // Typing calls this on every key; save once the teacher pauses.
     const prev = pending.current.get(id)
     if (prev) clearTimeout(prev.timer)
-    const timer = setTimeout(() => { flush(id).catch(failed('Changes not saved')) }, SAVE_DELAY_MS)
+    const timer = setTimeout(() => { flush(id).catch(failed(i18n.t('ui:toast.changesNotSaved'))) }, SAVE_DELAY_MS)
     pending.current.set(id, { patch: { ...prev?.patch, ...patch }, timer })
   }, [live, flush, failed])
 
@@ -126,7 +127,7 @@ export function AiAssessmentsProvider({ children }: { children: ReactNode }) {
     const entry = pending.current.get(id)
     if (entry) { clearTimeout(entry.timer); pending.current.delete(id) }
     setItems((list) => list.filter((a) => a.id !== id))
-    if (live) api(`/ai/assessments/${id}`, { method: 'DELETE' }).catch(failed('Draft not discarded'))
+    if (live) api(`/ai/assessments/${id}`, { method: 'DELETE' }).catch(failed(i18n.t('ui:toast.draftNotDiscarded')))
   }, [live, failed])
 
   const send = useCallback(async (id: string) => {
@@ -136,7 +137,7 @@ export function AiAssessmentsProvider({ children }: { children: ReactNode }) {
         const sent = await api<AiAssessment>(`/ai/assessments/${id}/send`, { method: 'POST' })
         setItems((list) => list.map((a) => (a.id === id ? { ...a, ...sent } : a)))
       } catch (error) {
-        failed('Not sent')(error as Error)
+        failed(i18n.t('ui:toast.notSent'))(error as Error)
         throw error
       }
       return
@@ -152,7 +153,7 @@ export function AiAssessmentsProvider({ children }: { children: ReactNode }) {
     const item = items.find((a) => a.id === id)
     if (!live) return null
     // Signed in, the result must reach the server, or it would be lost on the next visit and never reach the teacher.
-    if (!item?.practiceId) throw new Error('This practice is not linked to your account yet. Refresh the page and try again.')
+    if (!item?.practiceId) throw new Error(i18n.t('ui:toast.practiceNotLinked'))
     const marked = await api<MarkedAttempt>(`/practice/${item.practiceId}/answers`, { body: { answers, ...(Object.keys(work).length ? { work } : {}) } })
     setAttempts((a) => ({ ...a, [id]: { score: marked.score, total: marked.total, completedOn: marked.completedOn } }))
     return marked

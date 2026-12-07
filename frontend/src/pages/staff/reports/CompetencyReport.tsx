@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { LevelBadge } from '../../../components/ui/StatusBadge'
 import { getClassCompetencyAverages } from '../../../data/classes'
 import { COMPETENCIES, getStudentsByClass } from '../../../data/students'
@@ -17,6 +18,7 @@ interface Row {
 }
 
 export function CompetencyReport({ classes, filters }: { classes: SchoolClass[]; filters: ReportFilters }) {
+  const { t } = useTranslation('staff')
   const averages = new Map(classes.map((c) => [c.id, getClassCompetencyAverages(c.id)]))
   const students = classes.flatMap((c) => getStudentsByClass(c.id))
   const pupils = classes.reduce((n, c) => n + c.studentCount, 0)
@@ -44,7 +46,7 @@ export function CompetencyReport({ classes, filters }: { classes: SchoolClass[];
 
   const columns: DocColumn<Row>[] = [
     {
-      header: 'Competency',
+      header: t('common:words.competency'),
       cell: (r) => (
         <>
           <span className="font-medium">{r.name}</span>
@@ -55,30 +57,30 @@ export function CompetencyReport({ classes, filters }: { classes: SchoolClass[];
     ...(classes.length > 1
       ? classes.map((c) => ({ header: c.name, align: 'right' as const, cell: (r: Row) => (r.perClass[c.id] === undefined ? '—' : `${r.perClass[c.id]}%`) }))
       : []),
-    { header: classes.length > 1 ? 'Overall' : 'Average', align: 'right', cell: (r) => <span className="font-medium">{r.overall}%</span> },
-    { header: 'Level', cell: (r) => <LevelBadge level={levelFromScore(r.overall)} /> },
-    { header: 'Needing support', align: 'right', cell: (r) => r.needing },
+    { header: classes.length > 1 ? t('reports.competency.overall') : t('common:words.average'), align: 'right', cell: (r) => <span className="font-medium">{r.overall}%</span> },
+    { header: t('shared.level'), cell: (r) => <LevelBadge level={levelFromScore(r.overall)} /> },
+    { header: t('shared.needingSupport'), align: 'right', cell: (r) => r.needing },
   ]
 
   return (
     <>
       <p className="text-sm text-ink-2">
-        {classes.length === 1 ? classes[0]!.name : `${classes.length} classes`} · {pupils} students ·{' '}
-        {filters.subject === 'all' ? 'All subjects' : filters.subject}
+        {classes.length === 1 ? classes[0]!.name : t('reports.competency.classCount', { count: classes.length })} · {t('shared.studentCount', { count: pupils })} ·{' '}
+        {filters.subject === 'all' ? t('shared.allSubjects') : filters.subject}
       </p>
       <DocStats
         items={[
-          { label: 'Competencies', value: rows.length },
-          { label: 'Strength', value: count('strength') },
-          { label: 'Developing', value: count('developing') },
-          { label: 'Needs support', value: count('needs_support') },
+          { label: t('reports.competency.competencies'), value: rows.length },
+          { label: t('shared.strength'), value: count('strength') },
+          { label: t('shared.developing'), value: count('developing') },
+          { label: t('shared.needsSupport'), value: count('needs_support') },
         ]}
       />
       <DocSection
-        title="Competency averages across classes"
-        description="Average mastery (%), over the learners who have results. A dash means no results yet."
+        title={t('reports.competency.acrossClassesTitle')}
+        description={t('reports.competency.acrossClassesDescription')}
       >
-        <DocTable caption="Competency averages across classes" rows={rows} rowKey={(r) => r.id} columns={columns} />
+        <DocTable caption={t('reports.competency.acrossClassesTitle')} rows={rows} rowKey={(r) => r.id} columns={columns} />
       </DocSection>
     </>
   )

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { chatStream } from '../ai/chat.ts'
 import { aiAvailable } from '../ai/ask.ts'
 import { logAiError } from '../ai/errors.ts'
+import { BodyLanguageSchema, contentLanguageOf } from '../ai/language.ts'
 import type { SessionUser } from '../auth/session.ts'
 import { requireUser } from '../auth/session.ts'
 import { prisma } from '../db/client.ts'
@@ -39,7 +40,8 @@ const TurnSchema = z.object({ role: z.enum(['user', 'ai']), text: z.string().tri
 const dropEmpty = <T extends { messages: { text: string }[] }>(b: T): T => ({ ...b, messages: b.messages.filter((m) => m.text) })
 const ChatSchema = z
   // context: where the user is and what they are doing (e.g. the assessment builder's current choices).
-  .object({ messages: z.array(TurnSchema).min(1).max(40), context: z.string().max(3000).optional() })
+  // language: the language to answer in (en, sw or lg). Left out: the user's own content language.
+  .object({ messages: z.array(TurnSchema).min(1).max(40), context: z.string().max(3000).optional(), language: BodyLanguageSchema })
   .transform(dropEmpty)
   .refine((b) => b.messages.at(-1)?.role === 'user', { message: 'The last message must be from the user.' })
 
@@ -73,10 +75,11 @@ export async function aiChatRoutes(app: FastifyInstance) {
       const school = await prisma.school.findUnique({ where: { id: user.schoolId }, select: { name: true, type: true, framework: true } })
       if (!school) return reply.code(404).send({ error: 'School not found.' })
       const facts = await factsFor(user).catch(() => undefined)
+      const language = await contentLanguageOf(request, parsed.data.language)
 
       // The first piece is waited for before anything is sent: if the AI can't be reached at all, the browser gets
       // a proper error (and shows Try again) instead of an error sentence that looks like an answer.
-      const stream = chatStream(parsed.data.messages, { school, user: { name: user.name, role: user.role }, facts, context: parsed.data.context })
+      const stream = chatStream(parsed.data.messages, { school, user: { name: user.name, role: user.role }, facts, context: parsed.data.context, language })
       let first: IteratorResult<string>
       try {
         first = await stream.next()

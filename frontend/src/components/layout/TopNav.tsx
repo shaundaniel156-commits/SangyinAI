@@ -1,5 +1,6 @@
 import { ChevronDown, Menu, Search } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useSession } from '../../context/SessionContext'
 import { cn } from '../../lib/cn'
@@ -20,9 +21,10 @@ import { usePopover } from './usePopover'
 export function TopNav({ onOpenNav }: { onOpenNav: () => void }) {
   const { role } = useSession()
   const navigate = useNavigate()
+  const { t } = useTranslation('nav')
   const [query, setQuery] = useState('')
   const staff = role === 'teacher' || role === 'admin'
-  const groups = NAVIGATION[role].filter((g) => g.label !== 'Account')
+  const groups = NAVIGATION[role].filter((g) => g.id !== 'account')
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault()
@@ -37,13 +39,13 @@ export function TopNav({ onOpenNav }: { onOpenNav: () => void }) {
           type="button"
           onClick={onOpenNav}
           className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-surface-3 lg:hidden"
-          aria-label="Open navigation"
+          aria-label={t('shell.openNav')}
         >
           <Menu className="size-5" aria-hidden />
         </button>
-        <Logo inverted showSubtitle={false} />
+        <Logo inverted showSubtitle={false} className="shrink-0 whitespace-nowrap" />
 
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label={t('shell.mainNav')} className="ml-4 hidden items-center gap-1 lg:flex">
           {groups.map((g, gi) =>
             g.label ? <NavDropdown key={gi} group={g} /> : g.items.map((item) => <TopLink key={item.to} item={item} />),
           )}
@@ -57,9 +59,9 @@ export function TopNav({ onOpenNav }: { onOpenNav: () => void }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search students…"
-                aria-label="Search students"
-                className="h-9 w-52 rounded-lg border border-line bg-surface-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-3 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                placeholder={t('shell.searchStudentsPlaceholder')}
+                aria-label={t('shell.searchStudents')}
+                className="h-9 w-40 rounded-lg 2xl:w-52 border border-line bg-surface-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-3 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               />
             </form>
           )}

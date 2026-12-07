@@ -1,61 +1,21 @@
 import { MessageSquarePlus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChatComposer, ChatThread, useAiChat } from '../../components/domain/AiChat'
+import { useTranslation } from 'react-i18next'
+import { AnswerLanguageNote, ChatComposer, ChatThread, useAiChat } from '../../components/domain/AiChat'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useLiveData } from '../../context/LiveDataContext'
 import { useSession } from '../../context/SessionContext'
 import { useToast } from '../../context/ToastContext'
+import i18n from '../../i18n'
 import { api } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import { formatShortDate } from '../../lib/format'
 import { readStorage, writeStorage } from '../../lib/storage'
-import type { Role } from '../../types'
 
-// What the page says, and the questions it suggests, for whoever is signed in. The AI is told who is asking too
-// (backend ai/chat.ts): a teaching assistant for staff, a tutor for a student, home-support help for a parent.
-const FOR_ROLE: Record<Role, { description: string; suggestions: string[] }> = {
-  teacher: {
-    description: 'Ask anything about teaching, your learners or the app — explain a topic, plan a lesson, write questions or a note to parents.',
-    suggestions: [
-      'Explain long division to a Primary 4 class in simple steps, with two examples.',
-      'Plan a 40-minute lesson on photosynthesis for Senior 2 with a quick check at the end.',
-      'Write a short note to parents about a learner who is behind in reading, and how they can help at home.',
-      'Give me five word problems about money in shillings for Primary 6, with answers.',
-      'How do I use Analyse exam results and the AI Assessment Builder together?',
-    ],
-  },
-  admin: {
-    description: 'Ask anything about running the school in Sangezi Academia, supporting your teachers, or teaching and learning.',
-    suggestions: [
-      'How do I add a new teacher and give them a class?',
-      'What should I look at each week to see which classes need help?',
-      'Write a short message to parents explaining how to use Sangezi Academia to follow their child’s progress.',
-      'How can teachers use Analyse exam results and AI Guidance after end-of-term exams?',
-      'Suggest a simple plan for a class that is behind in reading.',
-    ],
-  },
-  student: {
-    description: 'Your study helper. Ask about anything you are learning: it explains step by step and helps you work things out yourself.',
-    suggestions: [
-      'Explain fractions to me with an example.',
-      'I don’t understand ratio. Can you show me step by step?',
-      'Give me three practice questions on what I find hard, one at a time.',
-      'How do I write a good composition?',
-      'Help me make a plan to revise for my exams.',
-    ],
-  },
-  parent: {
-    description: 'Ask how to help your child learn at home: what a topic means, what to practise, and how to encourage them.',
-    suggestions: [
-      'What can I do at home in 10 minutes a day to help my child with maths?',
-      'My child says they hate reading. How can I help?',
-      'Explain what my child is working on in simple words.',
-      'What should I ask the teacher at the next parents’ meeting?',
-      'How do I help my child when they are stuck on homework, without doing it for them?',
-    ],
-  },
-}
+// What the page says, and the questions it suggests, for whoever is signed in, are in the texts under askAi.description
+// and askAi.suggestions, by role. The AI is told who is asking too (backend ai/chat.ts): a teaching assistant for staff,
+// a tutor for a student, home-support help for a parent.
 
 /** A saved conversation, as listed under "Recent chats" (backend GET /ai/chats). */
 interface ChatSummary {
@@ -70,7 +30,7 @@ const newId = () => (typeof crypto.randomUUID === 'function' ? crypto.randomUUID
 
 /** A conversation's title: its first question, shortened. */
 function titleOf(messages: Message[]): string {
-  const first = (messages.find((m) => m.role === 'user')?.text ?? 'Conversation').replace(/\s+/g, ' ').trim()
+  const first = (messages.find((m) => m.role === 'user')?.text ?? i18n.t('askAi.untitled', { ns: 'shared' })).replace(/\s+/g, ' ').trim()
   return first.length > 70 ? `${first.slice(0, 67)}…` : first
 }
 
@@ -86,8 +46,10 @@ function when(iso: string): string {
  * under "Recent chats" to reopen and carry on, on any device.
  */
 export function AskAiPage() {
+  const { t } = useTranslation('shared')
   const { user, role } = useSession()
-  const { description, suggestions } = FOR_ROLE[role]
+  const description = t(`askAi.description.${role}`)
+  const suggestions = t(`askAi.suggestions.${role}`, { returnObjects: true }) as string[]
   const { live } = useLiveData()
   const { notify } = useToast()
   const [chats, setChats] = useState<ChatSummary[]>([])
@@ -157,20 +119,20 @@ export function AskAiPage() {
       chat.reset(saved.messages.map((m, i) => ({ id: i + 1, role: m.role, text: m.text })))
       setCurrentId(id)
     } catch (error) {
-      notify('That conversation could not be opened', { tone: 'info', description: (error as Error).message })
+      notify(t('askAi.couldNotOpen'), { tone: 'info', description: (error as Error).message })
     } finally {
       setOpening(null)
     }
   }
 
   const remove = async (c: ChatSummary) => {
-    if (!window.confirm(`Delete “${c.title}”?`)) return
+    if (!window.confirm(t('askAi.confirmDelete', { title: c.title }))) return
     try {
       await api(`/ai/chats/${c.id}`, { method: 'DELETE' })
       setChats((list) => list.filter((x) => x.id !== c.id))
       if (c.id === currentId) startNew()
     } catch (error) {
-      notify('Not deleted', { tone: 'info', description: (error as Error).message })
+      notify(t('askAi.notDeleted'), { tone: 'info', description: (error as Error).message })
     }
   }
 
@@ -178,25 +140,25 @@ export function AskAiPage() {
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <Button className="w-full" disabled={chat.busy} onClick={startNew} icon={<MessageSquarePlus className="size-4" aria-hidden />}>
-          New chat
+          {t('askAi.newChat')}
         </Button>
-        <h2 className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wider text-ink-3">Recent chats</h2>
+        <h2 className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wider text-ink-3">{t('askAi.recentChats')}</h2>
         {chats.length === 0 ? (
-          <p className="text-sm text-ink-3">{live ? 'Your conversations are saved here, so you can come back to them.' : 'Sign in to keep your conversations.'}</p>
+          <p className="text-sm text-ink-3">{live ? t('askAi.savedHere') : t('askAi.signInToKeep')}</p>
         ) : (
           <ul className="max-h-56 space-y-1 overflow-y-auto lg:max-h-[62vh]">
             {chats.map((c) => (
               <li key={c.id} className={cn('flex items-center gap-1 rounded-lg', c.id === currentId ? 'bg-brand-soft' : 'hover:bg-surface-2')}>
                 <button type="button" onClick={() => void open(c.id)} disabled={chat.busy} className="min-w-0 flex-1 px-3 py-2 text-left disabled:opacity-60">
                   <span className={cn('block truncate text-sm', c.id === currentId ? 'font-medium text-brand-ink' : 'text-ink')}>{c.title}</span>
-                  <span className="block text-xs text-ink-3">{opening === c.id ? 'Opening…' : when(c.updatedOn)}</span>
+                  <span className="block text-xs text-ink-3">{opening === c.id ? t('askAi.opening') : when(c.updatedOn)}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void remove(c)}
                   disabled={chat.busy}
-                  aria-label={`Delete ${c.title}`}
-                  title="Delete"
+                  aria-label={t('askAi.deleteChat', { title: c.title })}
+                  title={t('actions.delete', { ns: 'common' })}
                   className="mr-1 shrink-0 rounded p-1.5 text-ink-3 transition-colors hover:bg-surface-3 hover:text-bad-ink disabled:opacity-60"
                 >
                   <Trash2 className="size-4" aria-hidden />
@@ -209,7 +171,7 @@ export function AskAiPage() {
 
       <div className="flex min-h-[calc(100vh-8rem)] min-w-0 flex-col">
         <PageHeader
-          title="Ask Sangezi Academia"
+          title={t('askAi.title')}
           description={description}
         />
 
@@ -219,7 +181,7 @@ export function AskAiPage() {
           className="flex-1 space-y-8 pb-8"
           empty={
             <div className="rounded-2xl border border-dashed border-line px-5 py-6">
-              <p className="text-sm font-medium text-ink">Try asking</p>
+              <p className="text-sm font-medium text-ink">{t('askAi.tryAsking')}</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {suggestions.map((s) => (
                   <li key={s}>
@@ -241,13 +203,13 @@ export function AskAiPage() {
           multiline
           busy={chat.busy}
           onSend={(text) => void chat.send(text)}
-          placeholder="Ask Sangezi Academia anything… (Enter to send, Shift+Enter for a new line)"
+          placeholder={t('askAi.placeholder')}
           // On a phone, students and parents have a tab bar along the bottom: the box sits above it.
           className={cn('sticky rounded-2xl border border-line bg-surface p-2 shadow-lg', role === 'student' || role === 'parent' ? 'bottom-20 lg:bottom-4' : 'bottom-4')}
         />
-        <p className="mt-3 text-center text-xs text-ink-3">
-          {role === 'student' ? 'The AI can make mistakes. If something does not look right, ask your teacher.' : role === 'parent' ? 'The AI can make mistakes. For anything important, check with your child’s teacher.' : 'The AI can make mistakes — check anything you will use with learners.'}{' '}
-          {live ? 'Your conversations are saved to your account.' : 'This conversation is kept only in this browser.'}
+        <AnswerLanguageNote className="mt-3" />
+        <p className="mt-1 text-center text-xs text-ink-3">
+          {t(role === 'student' || role === 'parent' ? `askAi.disclaimer.${role}` : 'askAi.disclaimer.staff')} {live ? t('askAi.savedToAccount') : t('askAi.keptInBrowser')}
         </p>
       </div>
     </div>

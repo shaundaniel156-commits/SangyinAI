@@ -1,5 +1,6 @@
 import { GraduationCap, UserPlus, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../../components/ui/Avatar'
 import { ButtonLink } from '../../components/ui/Button'
@@ -22,6 +23,7 @@ import { cn } from '../../lib/cn'
 
 export function StudentsPage() {
   const { role } = useSession()
+  const { t } = useTranslation('staff')
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [classId, setClassId] = useState('all')
@@ -57,52 +59,52 @@ export function StudentsPage() {
   return (
     <>
       <PageHeader
-        title="Students"
-        description={role === 'admin' ? 'All students enrolled at the school.' : 'Students in the classes you teach.'}
+        title={t('common:words.students')}
+        description={role === 'admin' ? t('students.descriptionAdmin') : t('students.descriptionTeacher')}
         actions={
           role === 'admin' && (
             <ButtonLink to="/data?tab=students" icon={<UserPlus className="size-4" aria-hidden />}>
-              Add students
+              {t('shared.addStudents')}
             </ButtonLink>
           )
         }
         meta={
           <>
-            <StatusBadge icon={Users}>{all.length} students</StatusBadge>
-            <StatusBadge tone="bad">{all.filter((s) => s.needsSupport).length} needing support</StatusBadge>
+            <StatusBadge icon={Users}>{t('shared.studentCount', { count: all.length })}</StatusBadge>
+            <StatusBadge tone="bad">{t('students.needingSupportCount', { n: all.filter((s) => s.needsSupport).length })}</StatusBadge>
           </>
         }
       />
       <Card>
         <div className="border-b border-line p-4">
           <FilterBar
-            search={<SearchBar value={query} onChange={(v) => setParam('q', v)} placeholder="Search by name…" label="Search students" />}
+            search={<SearchBar value={query} onChange={(v) => setParam('q', v)} placeholder={t('students.searchPlaceholder')} label={t('students.searchLabel')} />}
             filters={[
               {
                 id: 'class',
-                label: 'Class',
+                label: t('common:words.class'),
                 value: classId,
                 onChange: setClassId,
-                options: [{ value: 'all', label: 'All classes' }, ...classes.map((c) => ({ value: c.id, label: c.name }))],
+                options: [{ value: 'all', label: t('shared.allClasses') }, ...classes.map((c) => ({ value: c.id, label: c.name }))],
               },
               {
                 id: 'status',
-                label: 'Support status',
+                label: t('students.supportStatus'),
                 value: status,
                 onChange: (v) => setParam('status', v === 'all' ? '' : v),
                 options: [
-                  { value: 'all', label: 'All students' },
-                  { value: 'support', label: 'Needs support' },
-                  { value: 'ontrack', label: 'On track' },
+                  { value: 'all', label: t('students.allStudents') },
+                  { value: 'support', label: t('shared.needsSupport') },
+                  { value: 'ontrack', label: t('shared.onTrack') },
                 ],
               },
               {
                 id: 'focus',
-                label: 'Current focus',
+                label: t('shared.currentFocus'),
                 value: focus,
                 onChange: setFocus,
                 options: [
-                  { value: 'all', label: 'Any learning focus' },
+                  { value: 'all', label: t('students.anyFocus') },
                   ...COMPETENCIES.filter((c) => c.subject === 'Mathematics').map((c) => ({ value: c.name, label: c.name })),
                 ],
               },
@@ -111,16 +113,16 @@ export function StudentsPage() {
         </div>
         <DataTable
           key={`${classId}-${focus}-${status}-${query}`}
-          caption="Students"
+          caption={t('common:words.students')}
           rows={rows}
           rowKey={(s) => s.id}
           onRowClick={(s) => navigate(`/students/${s.id}`)}
           pageSize={12}
-          empty={<EmptyState icon={GraduationCap} title="No students match your filters" description="Try a different search or clear the filters." />}
+          empty={<EmptyState icon={GraduationCap} title={t('students.emptyTitle')} description={t('students.emptyDescription')} />}
           columns={[
             {
               id: 'name',
-              header: 'Student',
+              header: t('common:words.student'),
               cell: (s) => (
                 <div className="flex items-center gap-3">
                   <Avatar initials={s.initials} size="sm" />
@@ -131,15 +133,15 @@ export function StudentsPage() {
                 </div>
               ),
             },
-            { id: 'class', header: 'Class', hideBelow: 'md', className: 'whitespace-nowrap text-ink-2', cell: (s) => getClass(s.classId)?.name },
+            { id: 'class', header: t('common:words.class'), hideBelow: 'md', className: 'whitespace-nowrap text-ink-2', cell: (s) => getClass(s.classId)?.name },
             {
               id: 'average',
-              header: 'Average',
+              header: t('common:words.average'),
               cell: (s) => (
                 <div className="flex min-w-24 items-center gap-2.5">
                   {hasResults(s) ? (
                     <>
-                      <ProgressBar value={s.average} tone={toneForScore(s.average)} size="sm" className="hidden flex-1 sm:block" srLabel={`${s.name} average`} />
+                      <ProgressBar value={s.average} tone={toneForScore(s.average)} size="sm" className="hidden flex-1 sm:block" srLabel={t('shared.averageOf', { name: s.name })} />
                       <span className="tabular w-9 text-right font-medium">{s.average}%</span>
                     </>
                   ) : (
@@ -150,17 +152,17 @@ export function StudentsPage() {
             },
             {
               id: 'trend',
-              header: 'Change',
+              header: t('shared.change'),
               hideBelow: 'lg',
               align: 'right',
               cell: (s) => <span className={cn('tabular', s.trend >= 0 ? 'text-good-ink' : 'text-bad-ink')}>{formatSignedPoints(s.trend)}</span>,
             },
-            { id: 'focus', header: 'Current focus', hideBelow: 'sm', className: 'whitespace-nowrap text-ink-2', cell: (s) => s.currentFocus },
+            { id: 'focus', header: t('shared.currentFocus'), hideBelow: 'sm', className: 'whitespace-nowrap text-ink-2', cell: (s) => s.currentFocus },
             {
               id: 'status',
-              header: 'Status',
+              header: t('common:words.status'),
               hideBelow: 'sm',
-              cell: (s) => (s.needsSupport ? <StatusBadge tone="bad">Needs support</StatusBadge> : <StatusBadge tone="good">On track</StatusBadge>),
+              cell: (s) => (s.needsSupport ? <StatusBadge tone="bad">{t('shared.needsSupport')}</StatusBadge> : <StatusBadge tone="good">{t('shared.onTrack')}</StatusBadge>),
             },
           ]}
         />

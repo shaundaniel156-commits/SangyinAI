@@ -1,5 +1,6 @@
 import { FileText, Plus, Sparkles, Stethoscope, Trash2, Upload, X } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
@@ -11,6 +12,7 @@ import { useSession } from '../../context/SessionContext'
 import { useToast } from '../../context/ToastContext'
 import { getClass } from '../../data/classes'
 import { studentsInScope } from '../../data/selectors'
+import { LANGUAGES, contentLanguage, type Language } from '../../i18n'
 import { api, ApiError } from '../../lib/api'
 import { readBase64, shrinkPhoto } from '../../lib/photo'
 import { subjectChoices } from '../../lib/subjects'
@@ -34,6 +36,7 @@ const MAX_MB = 3
  * and the AI diagnoses the competency gaps. The result opens as a diagnostic report.
  */
 export function AnalyseExamPage() {
+  const { t } = useTranslation('staffAi')
   const { role } = useSession()
   const { refresh } = useLiveData()
   const { notify } = useToast()
@@ -43,6 +46,8 @@ export function AnalyseExamPage() {
   const [studentId, setStudentId] = useState(params.get('student') ?? '')
   const [subject, setSubject] = useState('Mathematics')
   const [examTitle, setExamTitle] = useState('')
+  // The language the AI writes the diagnosis and the guidance plan in: starts at the teacher's learning-content language.
+  const [language, setLanguage] = useState<Language>(contentLanguage)
   const [rows, setRows] = useState<Row[]>([{ ...EMPTY_ROW }, { ...EMPTY_ROW }, { ...EMPTY_ROW }])
   const [report, setReport] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -60,7 +65,7 @@ export function AnalyseExamPage() {
     e.target.value = ''
     if (!picked) return
     const chosen = picked.type.startsWith('image/') ? await shrinkPhoto(picked).catch(() => picked) : picked
-    if (chosen.size > MAX_MB * 1024 * 1024) return setError(`That file is over ${MAX_MB} MB. Try a smaller scan, fewer pages, or a photo.`)
+    if (chosen.size > MAX_MB * 1024 * 1024) return setError(t('analyseExam.errorTooBig', { max: MAX_MB }))
     setError('')
     setFile(chosen)
   }
@@ -69,8 +74,8 @@ export function AnalyseExamPage() {
     e.preventDefault()
     setError('')
     const incomplete = filled.find((r) => !r.topic.trim() || r.score === '' || !Number(r.outOf))
-    if (incomplete) return setError('Each mark row needs a topic, the marks scored and what it is out of.')
-    if (!filled.length && report.trim().length < 20 && !file) return setError('Enter marks for at least one topic, paste the report, or upload a document.')
+    if (incomplete) return setError(t('analyseExam.errorIncomplete'))
+    if (!filled.length && report.trim().length < 20 && !file) return setError(t('analyseExam.errorNothing'))
     setBusy(true)
     setStage('diagnosis')
     try {
@@ -81,21 +86,22 @@ export function AnalyseExamPage() {
           examTitle: examTitle.trim(),
           items: filled.map((r) => ({ topic: r.topic.trim(), score: Number(r.score), outOf: Number(r.outOf) })),
           report: report.trim(),
+          language,
           ...(file ? { document: { name: file.name, data: await readBase64(file) } } : {}),
         },
       })
       // Straight away, the AI drafts a guidance plan for the gaps it found, for the teacher to review. If that
       // fails the diagnosis still stands; the plan can be generated later from AI Guidance.
       setStage('guidance')
-      const guidance = await api<{ plans: GuidancePlan[] }>('/guidance/generate', { body: { studentId, subject: subject.trim() } }).catch(() => null)
+      const guidance = await api<{ plans: GuidancePlan[] }>('/guidance/generate', { body: { studentId, subject: subject.trim(), language } }).catch(() => null)
       const drafted = guidance?.plans.length ?? 0
       await refresh()
-      notify('Competency gaps diagnosed', {
-        description: `${created.processing === 'refined' ? 'Review the AI’s assessment.' : 'Worked out from the marks; the AI was not available.'}${drafted ? ` ${drafted} guidance plan${drafted === 1 ? ' is' : 's are'} waiting for your review under AI Guidance.` : ''}`,
+      notify(t('analyseExam.toast'), {
+        description: `${created.processing === 'refined' ? t('analyseExam.toastRefined') : t('analyseExam.toastLocal')}${drafted ? ` ${t('analyseExam.toastPlans', { count: drafted })}` : ''}`,
       })
       navigate(`/diagnostics/${created.id}`)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
+      setError(err instanceof ApiError ? err.message : t('common:errors.generic'))
     } finally {
       setBusy(false)
     }
@@ -104,59 +110,65 @@ export function AnalyseExamPage() {
   return (
     <>
       <PageHeader
-        back={{ to: '/diagnostics', label: 'Diagnostics' }}
-        title="Analyse exam results"
-        description="Enter a student’s marks from an exam or test, paste their report, or upload the marked script or report card. The AI finds the competency gaps and suggests next steps."
+        back={{ to: '/diagnostics', label: t('diagnostics.title') }}
+        title={t('shared.analyseExam')}
+        description={t('analyseExam.description')}
       />
 
       {students.length === 0 ? (
         <Card>
-          <EmptyState icon={Stethoscope} title="No students yet" description="Add students to your classes first (Learners → Add students & parents)." />
+          <EmptyState icon={Stethoscope} title={t('analyseExam.noStudentsTitle')} description={t('analyseExam.noStudentsDescription')} />
         </Card>
       ) : (
         <form onSubmit={submit} className="grid grid-cols-1 gap-6 xl:grid-cols-5">
           <div className="space-y-6 xl:col-span-3">
             <Card>
-              <CardHeader title="The exam" />
+              <CardHeader title={t('analyseExam.exam')} />
               <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <SelectField
-                  label="Student"
+                  label={t('common:words.student')}
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
                   required
                   className="sm:col-span-2"
                   options={[
-                    { value: '', label: 'Choose a student' },
+                    { value: '', label: t('analyseExam.chooseStudent') },
                     ...students.map((s) => ({ value: s.id, label: `${s.name} · ${getClass(s.classId)?.name ?? ''}` })),
                   ]}
                 />
-                <TextField label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} required placeholder="e.g. Mathematics" list="exam-subjects" />
+                <TextField label={t('common:words.subject')} value={subject} onChange={(e) => setSubject(e.target.value)} required placeholder={t('analyseExam.subjectPlaceholder')} list="exam-subjects" />
                 <datalist id="exam-subjects">
                   {subjectChoices(students.find((s) => s.id === studentId)?.subjects ?? []).map((s) => (
                     <option key={s} value={s} />
                   ))}
                 </datalist>
-                <TextField label="Exam or test" value={examTitle} onChange={(e) => setExamTitle(e.target.value)} required placeholder="e.g. End of term 2 exam" />
+                <TextField label={t('analyseExam.examLabel')} value={examTitle} onChange={(e) => setExamTitle(e.target.value)} required placeholder={t('analyseExam.examPlaceholder')} />
+                <SelectField
+                  label={t('shared.contentLanguage')}
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as Language)}
+                  options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+                />
               </CardBody>
             </Card>
 
             <Card>
-              <CardHeader title="Marks by topic or question" description="One row per topic or question. The more detail, the sharper the diagnosis." />
+              <CardHeader title={t('analyseExam.marksTitle')} description={t('analyseExam.marksDescription')} />
               <CardBody className="space-y-3">
                 <div className="hidden grid-cols-[1fr_6rem_6rem_2.5rem] gap-2 text-xs font-medium uppercase tracking-wide text-ink-3 sm:grid">
-                  <span>Topic or question</span>
-                  <span>Scored</span>
-                  <span>Out of</span>
+                  <span>{t('analyseExam.colTopic')}</span>
+                  <span>{t('analyseExam.colScored')}</span>
+                  <span>{t('analyseExam.colOutOf')}</span>
                 </div>
                 {rows.map((r, i) => (
                   <div key={i} className="grid grid-cols-[1fr_5rem_5rem_2.5rem] items-end gap-2 sm:grid-cols-[1fr_6rem_6rem_2.5rem]">
-                    <TextField label={`Topic ${i + 1}`} hideLabel value={r.topic} onChange={(e) => setRow(i, { topic: e.target.value })} placeholder="e.g. Fractions: Q1–4" />
-                    <TextField label={`Scored, topic ${i + 1}`} hideLabel type="number" min={0} step="any" inputMode="decimal" value={r.score} onChange={(e) => setRow(i, { score: e.target.value })} placeholder="6" />
-                    <TextField label={`Out of, topic ${i + 1}`} hideLabel type="number" min={0} step="any" inputMode="decimal" value={r.outOf} onChange={(e) => setRow(i, { outOf: e.target.value })} placeholder="10" />
+                    <TextField label={t('analyseExam.topicN', { number: i + 1 })} hideLabel value={r.topic} onChange={(e) => setRow(i, { topic: e.target.value })} placeholder={t('analyseExam.topicPlaceholder')} />
+                    <TextField label={t('analyseExam.scoredN', { number: i + 1 })} hideLabel type="number" min={0} step="any" inputMode="decimal" value={r.score} onChange={(e) => setRow(i, { score: e.target.value })} placeholder="6" />
+                    <TextField label={t('analyseExam.outOfN', { number: i + 1 })} hideLabel type="number" min={0} step="any" inputMode="decimal" value={r.outOf} onChange={(e) => setRow(i, { outOf: e.target.value })} placeholder="10" />
                     <button
                       type="button"
                       onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((_, j) => j !== i) : [{ ...EMPTY_ROW }]))}
-                      aria-label={`Remove topic ${i + 1}`}
+                      aria-label={t('analyseExam.removeN', { number: i + 1 })}
                       className="flex h-10 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-3 hover:text-bad-ink"
                     >
                       <Trash2 className="size-4" aria-hidden />
@@ -164,7 +176,7 @@ export function AnalyseExamPage() {
                   </div>
                 ))}
                 <Button variant="secondary" size="sm" onClick={() => setRows((rs) => [...rs, { ...EMPTY_ROW }])} icon={<Plus className="size-4" aria-hidden />} disabled={rows.length >= 60}>
-                  Add row
+                  {t('analyseExam.addRow')}
                 </Button>
               </CardBody>
             </Card>
@@ -172,7 +184,7 @@ export function AnalyseExamPage() {
 
           <div className="space-y-6 xl:col-span-2">
             <Card>
-              <CardHeader title="Upload a document" description="Optional. A marked exam script, mark sheet or report card: PDF, photo, Word or text. Photos are made smaller automatically; other files up to 3 MB." />
+              <CardHeader title={t('analyseExam.uploadTitle')} description={t('analyseExam.uploadDescription')} />
               <CardBody>
                 <input ref={fileInput} type="file" accept={ACCEPT} onChange={chooseFile} className="sr-only" tabIndex={-1} aria-hidden />
                 {file ? (
@@ -180,32 +192,32 @@ export function AnalyseExamPage() {
                     <FileText className="size-5 shrink-0 text-brand-ink" aria-hidden />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">{file.name}</p>
-                      <p className="text-xs text-ink-3">{(file.size / 1024 / 1024).toFixed(1)} MB · the AI will read it</p>
+                      <p className="text-xs text-ink-3">{t('analyseExam.fileMeta', { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
                     </div>
-                    <button type="button" onClick={() => setFile(null)} aria-label="Remove document" className="rounded-md p-1.5 text-ink-3 hover:bg-surface-3 hover:text-bad-ink">
+                    <button type="button" onClick={() => setFile(null)} aria-label={t('analyseExam.removeDocument')} className="rounded-md p-1.5 text-ink-3 hover:bg-surface-3 hover:text-bad-ink">
                       <X className="size-4" aria-hidden />
                     </button>
                   </div>
                 ) : (
                   <Button variant="secondary" onClick={() => fileInput.current?.click()} className="w-full" icon={<Upload className="size-4" aria-hidden />}>
-                    Upload document
+                    {t('analyseExam.uploadButton')}
                   </Button>
                 )}
-                <p className="mt-2 text-xs text-ink-3">The document goes to the AI as it is, including any names written on it.</p>
+                <p className="mt-2 text-xs text-ink-3">{t('analyseExam.uploadNote')}</p>
               </CardBody>
             </Card>
 
             <Card>
-              <CardHeader title="Report or comments" description="Optional. Paste the report card comments, or describe the mistakes you saw." />
+              <CardHeader title={t('analyseExam.reportTitle')} description={t('analyseExam.reportDescription')} />
               <CardBody>
                 <TextArea
-                  label="Report"
+                  label={t('analyseExam.reportLabel')}
                   rows={8}
                   value={report}
                   onChange={(e) => setReport(e.target.value)}
                   maxLength={5000}
-                  placeholder="e.g. Good at mental arithmetic but mixes up numerator and denominator; left the word problems blank."
-                  hint="The student’s name is not sent to the AI."
+                  placeholder={t('analyseExam.reportPlaceholder')}
+                  hint={t('analyseExam.reportHint')}
                 />
               </CardBody>
             </Card>
@@ -216,7 +228,7 @@ export function AnalyseExamPage() {
               </p>
             )}
             <Button type="submit" disabled={busy || !studentId} className="w-full" icon={<Sparkles className="size-4" aria-hidden />}>
-              {busy ? (stage === 'guidance' ? 'Drafting teaching guidance…' : 'Analysing…') : 'Find competency gaps'}
+              {busy ? (stage === 'guidance' ? t('analyseExam.drafting') : t('analyseExam.analysing')) : t('analyseExam.submit')}
             </Button>
           </div>
         </form>

@@ -1,0 +1,129 @@
+{
+  "noResults": "Bado hakuna matokeo",
+  "table": {
+    "range": "{{from}}–{{to}} kati ya {{total}}",
+    "previousPage": "Ukurasa uliotangulia",
+    "nextPage": "Ukurasa unaofuata",
+    "pageOf": "Ukurasa {{page}} kati ya {{pages}}"
+  },
+  "field": {
+    "hidePassword": "Ficha nenosiri",
+    "showPassword": "Onyesha nenosiri"
+  },
+  "search": {
+    "placeholder": "Tafuta…"
+  },
+  "chart": {
+    "view": "Mwonekano wa chati",
+    "showChart": "Onyesha chati",
+    "showTable": "Onyesha jedwali",
+    "noResults": "Bado hakuna matokeo yaliyorekodiwa."
+  },
+  "level": {
+    "strength": "Imara",
+    "developing": "Anaendelea kukua",
+    "needs_support": "Anahitaji msaada"
+  },
+  "levelFriendly": {
+    "strength": "Anafanya vizuri",
+    "developing": "Anakaribia",
+    "needs_support": "Anahitaji mazoezi zaidi"
+  },
+  "date": {
+    "due": "Mwisho: {{date}}",
+    "noDueDate": "Hakuna tarehe ya mwisho",
+    "today": "Leo",
+    "yesterday": "Jana",
+    "daysAgo_one": "Siku {{count}} iliyopita",
+    "daysAgo_other": "Siku {{count}} zilizopita",
+    "todayAt": "Leo, {{time}}",
+    "notYet": "Bado",
+    "month": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mac",
+      "apr": "Apr",
+      "may": "Mei",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Ago",
+      "sep": "Sep",
+      "oct": "Okt",
+      "nov": "Nov",
+      "dec": "Des"
+    },
+    "day": {
+      "sun": "Jpl",
+      "mon": "Jtt",
+      "tue": "Jnn",
+      "wed": "Jtn",
+      "thu": "Alh",
+      "fri": "Iju",
+      "sat": "Jmo"
+    }
+  },
+  "points": "alama {{value}}",
+  "greeting": {
+    "morning": "Habari za asubuhi",
+    "afternoon": "Habari za mchana",
+    "evening": "Habari za jioni"
+  },
+  "difficulty": {
+    "foundation": "Msingi",
+    "core": "Kati",
+    "stretch": "Changamoto",
+    "mixed": "Mchanganyiko"
+  },
+  "questionType": {
+    "multiple_choice": "Chaguo nyingi",
+    "short_answer": "Jibu fupi",
+    "written_work": "Kazi ya kuandika"
+  },
+  "schoolType": {
+    "primary": "Shule ya msingi",
+    "secondary": "Shule ya sekondari",
+    "university": "Chuo kikuu",
+    "mixed": "Msingi na sekondari"
+  },
+  "curriculumChoice": {
+    "uganda": "Mtaala wa taifa",
+    "cambridge": "Mtaala wa Cambridge"
+  },
+  "draft": {
+    "title": "{{focus}} — Mazoezi ya Kufidia",
+    "focusAreas": "maeneo {{n}} ya kuzingatia",
+    "messageToStudents": "Mazoezi haya yatakusaidia kuimarisha {{topics}}. Chukua muda wako, onyesha njia uliyotumia, na usome maelezo baada ya kila jibu.",
+    "parentNote": "Wiki hii mtoto wako anafanya mazoezi ya {{topics}} kwa maswali machache kutoka shuleni. Unaweza kumsaidia kwa kumwomba akuonyeshe swali moja alilolitatua na aeleze jinsi alivyolifanya. Dakika chache zinatosha.",
+    "rationaleGap": "{{competency}}: wanafunzi {{needsSupport}} kati ya {{total}} wanahitaji msaada na {{developing}} bado wanaendelea kukua (umahiri wa darasa {{average}}%).",
+    "rationaleFoundation_one": "Maswali yanaanza na swali {{count}} la msingi ili kurejesha kujiamini, kisha yanaendelea na maswali ya kiwango cha kati na ya changamoto ili maendeleo yaweze kupimwa.",
+    "rationaleFoundation_other": "Maswali yanaanza na maswali {{count}} ya msingi ili kurejesha kujiamini, kisha yanaendelea na maswali ya kiwango cha kati na ya changamoto ili maendeleo yaweze kupimwa.",
+    "rationaleNone": "Huduma ya AI haikupatikana na hazina ya maswali bado haina chochote kuhusu {{topics}}, kwa hiyo hakuna maswali yaliyoandikwa. Jaribu tena baada ya dakika chache.",
+    "rationaleShort": "Ni maswali {{found}} tu yanayofaa yaliyolingana na mipangilio yako — ongeza aina zaidi za maswali au mapengo ili kupata tathmini ndefu zaidi.",
+    "rationaleNotes": "Maelezo ya ripoti yako yalitumika kama muktadha wakati wa kuchagua na kupanga maswali.",
+    "rationaleAligned": "Maswali yanaendana na {{framework}} kwa {{level}} — tazama marejeo ya mtaala hapa chini.",
+    "planOverview": "Shughulikia mapengo moja baada ya jingine, ukianza na lililo dhaifu zaidi: {{topics}}. Takriban dakika 40 kwa kila pengo ndani ya wiki moja kwa kawaida zinatosha; endelea mbele mara tu wanafunzi wanapofaulu jaribio fupi.",
+    "planApproach": "Mifano iliyotatuliwa pamoja na mazoezi ya kuongozwa: onyesha mbinu hatua kwa hatua, kisha waache wanafunzi wajaribu wawili wawili huku ukikagua. (Mpango wa jumla — tengeneza tena ukiwa mtandaoni ili kupata mpango unaotokana na ushahidi wa darasa.)",
+    "step1Title": "Kagua maarifa ya awali",
+    "step1Detail": "Maswali mawili ya haraka kuhusu ujuzi ambao {{topic}} inajengwa juu yake.",
+    "step2Title": "Onyesha {{topic}}",
+    "step2Detail": "Tatua mifano miwili kwa sauti, ukitaja kila hatua.",
+    "step3Title": "Mazoezi ya kuongozwa",
+    "step3Detail": "Wanafunzi wanajaribu maswali mawili wakiwa wawili wawili huku ukizunguka na kukagua.",
+    "step4Title": "Jaribio fupi",
+    "step4Detail": "Maswali matano mafupi, kila mwanafunzi akifanya peke yake.",
+    "planTime": "Vipindi viwili vya dakika 20 ndani ya wiki moja",
+    "planStopWhen": "Wanafunzi wengi wanapata maswali 4 kati ya 5 ya jaribio fupi katika siku mbili tofauti."
+  },
+  "toast": {
+    "dismiss": "Ondoa",
+    "changesNotSaved": "Mabadiliko hayajahifadhiwa",
+    "draftNotDiscarded": "Rasimu haijaondolewa",
+    "notSent": "Haijatumwa",
+    "decisionNotSaved": "Uamuzi haujahifadhiwa",
+    "practiceNotLinked": "Mazoezi haya bado hayajaunganishwa na akaunti yako. Onyesha upya ukurasa kisha ujaribu tena."
+  },
+  "load": {
+    "failedTitle": "Imeshindikana kupakia data ya shule yako",
+    "failedBody": "Seva ya Sangezi Academia haikujibu. Angalia muunganisho wako, kisha ujaribu tena."
+  }
+}

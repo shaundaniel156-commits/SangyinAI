@@ -1,4 +1,5 @@
 import { GitBranch, LifeBuoy } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { TOPIC_PREREQUISITES } from '../../../data/prerequisites'
 import { Card, CardBody, CardHeader } from '../../../components/ui/Card'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
@@ -16,6 +17,7 @@ interface TopicSupportPanelProps {
  * matches are shown — no inferred mapping.
  */
 export function TopicSupportPanel({ topics, students }: TopicSupportPanelProps) {
+  const { t: tr } = useTranslation('staffAi')
   const rows = topics
     .map((t) => ({
       topic: t.name,
@@ -28,26 +30,26 @@ export function TopicSupportPanel({ topics, students }: TopicSupportPanelProps) 
     <Card>
       <CardHeader
         icon={<LifeBuoy className="size-5" aria-hidden />}
-        title="Support needs by topic"
-        description="Students in your scope needing support in a matching competency"
+        title={tr('curriculum.supportTitle')}
+        description={tr('curriculum.supportDescription')}
       />
       <CardBody>
         {rows.length === 0 ? (
-          <p className="text-sm text-ink-3">No tracked competencies match topics at this level for students in your scope.</p>
+          <p className="text-sm text-ink-3">{tr('curriculum.supportNone')}</p>
         ) : (
           <ul className="space-y-2">
             {rows.map((r) => (
               <li key={r.topic} className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2 text-sm">
                 <span className="text-ink">{r.topic}</span>
                 <StatusBadge tone={r.count > 0 ? 'bad' : 'good'} className="tabular">
-                  {r.count} {r.count === 1 ? 'student' : 'students'}
+                  {tr('shared.students', { count: r.count })}
                 </StatusBadge>
               </li>
             ))}
           </ul>
         )}
         <p className="mt-3 text-xs text-ink-3">
-          Based on mastery estimates for {students.length} students on this framework. Matched by competency name only.
+          {tr('curriculum.supportBasis', { count: students.length })}
         </p>
       </CardBody>
     </Card>
@@ -56,14 +58,15 @@ export function TopicSupportPanel({ topics, students }: TopicSupportPanelProps) 
 
 /** Which earlier topics each topic builds on — used to trace a gap back to its foundations. */
 export function PrerequisitesPanel({ topics }: { topics: CurriculumTopic[] }) {
+  const { t: tr } = useTranslation('staffAi')
   const rows = topics.filter((t) => TOPIC_PREREQUISITES[t.name]?.length)
   if (rows.length === 0) return null
   return (
     <Card>
       <CardHeader
         icon={<GitBranch className="size-5" aria-hidden />}
-        title="Prerequisites"
-        description="What each topic builds on — a gap here may start in an earlier topic"
+        title={tr('curriculum.prereqTitle')}
+        description={tr('curriculum.prereqDescription')}
       />
       <CardBody>
         <ul className="space-y-3">
@@ -71,7 +74,7 @@ export function PrerequisitesPanel({ topics }: { topics: CurriculumTopic[] }) {
             <li key={t.id} className="text-sm">
               <p className="font-medium text-ink">{t.name}</p>
               <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-ink-3">Builds on</span>
+                <span className="text-xs text-ink-3">{tr('curriculum.buildsOn')}</span>
                 {TOPIC_PREREQUISITES[t.name]!.map((p) => (
                   <StatusBadge key={p} tone="info">
                     {p}
@@ -81,7 +84,7 @@ export function PrerequisitesPanel({ topics }: { topics: CurriculumTopic[] }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-ink-3">Starter prerequisite links, not yet expert-reviewed.</p>
+        <p className="mt-3 text-xs text-ink-3">{tr('curriculum.prereqNote')}</p>
       </CardBody>
     </Card>
   )

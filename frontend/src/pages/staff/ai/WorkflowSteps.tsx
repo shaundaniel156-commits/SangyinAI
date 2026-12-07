@@ -1,17 +1,20 @@
 import { Check, ClipboardList, SendHorizontal, Sparkles, UserCheck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/cn'
 
+// Labels and hints are translation keys (staffAi), translated where they are drawn.
 const STEPS = [
-  { label: 'Report data', hint: 'You submit results & notes', icon: ClipboardList },
-  { label: 'AI draft', hint: 'Questions for each gap', icon: Sparkles },
-  { label: 'Your review', hint: 'Edit, then approve', icon: UserCheck },
-  { label: 'Sent to students', hint: 'Practice + a note for parents', icon: SendHorizontal },
+  { label: 'workflow.reportLabel', hint: 'workflow.reportHint', icon: ClipboardList },
+  { label: 'workflow.draftLabel', hint: 'workflow.draftHint', icon: Sparkles },
+  { label: 'workflow.reviewLabel', hint: 'workflow.reviewHint', icon: UserCheck },
+  { label: 'workflow.sentLabel', hint: 'workflow.sentHint', icon: SendHorizontal },
 ]
 
 /** The teacher-in-the-loop flow; `current` is the 0-based active step (steps before it show as done). */
 export function WorkflowSteps({ current, className }: { current: number; className?: string }) {
+  const { t } = useTranslation('staffAi')
   return (
-    <ol className={cn('grid grid-cols-2 gap-3 lg:grid-cols-4', className)} aria-label="Assessment workflow">
+    <ol className={cn('grid grid-cols-2 gap-3 lg:grid-cols-4', className)} aria-label={t('workflow.label')}>
       {STEPS.map((s, i) => {
         const done = i < current
         const active = i === current
@@ -35,10 +38,10 @@ export function WorkflowSteps({ current, className }: { current: number; classNa
             </span>
             <span className="min-w-0">
               <span className={cn('block text-sm font-semibold', active ? 'text-brand-ink' : 'text-ink')}>
-                <span className="sr-only">Step {i + 1}: </span>
-                {s.label}
+                <span className="sr-only">{t('workflow.stepNumber', { number: i + 1 })} </span>
+                {t(s.label)}
               </span>
-              <span className="block truncate text-xs text-ink-3">{s.hint}</span>
+              <span className="block truncate text-xs text-ink-3">{t(s.hint)}</span>
             </span>
           </li>
         )

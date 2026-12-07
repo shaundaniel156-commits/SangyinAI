@@ -1,5 +1,6 @@
 import { Building2, FolderOpen, Library, School, Star } from 'lucide-react'
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { FrameworkBadge } from '../../components/domain/FrameworkBadge'
 import { Button, ButtonLink } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
@@ -21,6 +22,7 @@ import { HierarchyPath } from './curriculum/HierarchyPath'
 import { PrerequisitesPanel, TopicSupportPanel } from './curriculum/TopicSupportPanel'
 
 export function CurriculumPage() {
+  const { t } = useTranslation('staffAi')
   const { role } = useSession()
   const { notify } = useToast()
   const isAdmin = role === 'admin'
@@ -37,9 +39,9 @@ export function CurriculumPage() {
               const added = await api<LearningObjective>('/curriculum/objectives', { body: { competencyId: competency.id, code, text } })
               competency.objectives.push(added)
               setRevision((n) => n + 1)
-              notify('Objective added', { description: `${code} is now linked to this competency for your school.` })
+              notify(t('curriculum.addedToast'), { description: t('curriculum.addedToastDescription', { code }) })
             } catch (error) {
-              notify('Objective not saved', { tone: 'info', description: (error as Error).message })
+              notify(t('curriculum.notSavedToast'), { tone: 'info', description: (error as Error).message })
               throw error
             }
           },
@@ -48,9 +50,9 @@ export function CurriculumPage() {
               await api(`/curriculum/objectives/${objectiveId}`, { method: 'DELETE' })
               competency.objectives.splice(competency.objectives.findIndex((o) => o.id === objectiveId), 1)
               setRevision((n) => n + 1)
-              notify('Objective removed', { tone: 'info' })
+              notify(t('curriculum.removedToast'), { tone: 'info' })
             } catch (error) {
-              notify('Objective not removed', { tone: 'info', description: (error as Error).message })
+              notify(t('curriculum.notRemovedToast'), { tone: 'info', description: (error as Error).message })
             }
           },
         }
@@ -120,8 +122,8 @@ export function CurriculumPage() {
 
   const setAsPrimary = () => {
     setPrimary(frameworkId)
-    notify(`${framework.name} set as school primary framework`, {
-      description: 'Saved for preview — not persisted.',
+    notify(t('curriculum.primaryToast', { name: framework.name }), {
+      description: t('curriculum.primaryToastDescription'),
       tone: 'info',
     })
   }
@@ -132,34 +134,32 @@ export function CurriculumPage() {
   return (
     <>
       <PageHeader
-        title="Curriculum"
-        description="Browse the curriculum structure that competencies, assessments and guidance are mapped to."
+        title={t('curriculum.title')}
+        description={t('curriculum.description')}
         meta={<FrameworkBadge framework={primary} />}
         actions={
           isAdmin ? (
             <ButtonLink to="/admin/structure" variant="secondary" icon={<Building2 className="size-4" aria-hidden />}>
-              Per-class configuration
+              {t('curriculum.perClass')}
             </ButtonLink>
           ) : undefined
         }
       />
 
       <DemoNotice className="mb-6">
-        <strong className="font-semibold text-ink">Sangezi Academia curriculum outline.</strong> Topics and competencies are written by Sangezi Academia in
-        plain words to guide practice and AI drafts; they are not copied from NCDC or Cambridge documents. Official learning objectives
-        appear here when your school adds them{editing ? ' — open a topic and choose “Add objective”' : ''}. Only your school sees them.
+        <Trans t={t} i18nKey={editing ? 'curriculum.noticeEditing' : 'curriculum.notice'} components={[<strong key="0" className="font-semibold text-ink" />]} />
       </DemoNotice>
 
       <section aria-labelledby="framework-heading">
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 id="framework-heading" className="text-[15px] font-semibold text-ink">
-              Framework
+              {t('curriculum.frameworkHeading')}
             </h2>
             <p className="text-sm text-ink-3">
               {isAdmin
-                ? 'Choose a framework to review. Frameworks are configured per school, or per class in Academic Structure.'
-                : 'Choose which framework to browse. Frameworks are configured per school or per class by administrators.'}
+                ? t('curriculum.frameworkAdmin')
+                : t('curriculum.frameworkTeacher')}
             </p>
           </div>
           {isAdmin && (
@@ -169,7 +169,7 @@ export function CurriculumPage() {
               onClick={setAsPrimary}
               icon={<Star className="size-4" aria-hidden />}
             >
-              {frameworkId === primary ? 'School primary framework' : 'Set as school primary framework'}
+              {frameworkId === primary ? t('curriculum.isPrimary') : t('curriculum.setPrimary')}
             </Button>
           )}
         </div>
@@ -186,36 +186,36 @@ export function CurriculumPage() {
         <Card className="xl:col-span-2">
           <CardHeader
             icon={<Library className="size-5" aria-hidden />}
-            title="Curriculum browser"
-            description={`${framework.name} · Sangezi Academia outline`}
+            title={t('curriculum.browser')}
+            description={t('curriculum.outline', { name: framework.name })}
           />
           <div className="space-y-4 border-b border-line px-5 py-4">
             <HierarchyPath
               steps={[
-                { kind: 'Framework', value: framework.shortName },
-                { kind: 'Level', value: level?.name },
-                { kind: 'Subject', value: subject?.name },
-                { kind: 'Topic', value: focusTopic?.name },
-                { kind: 'Competency', value: competencyCount !== undefined ? `${competencyCount} listed` : undefined },
-                { kind: 'Learning objective', value: objectiveCount !== undefined ? `${objectiveCount} listed` : undefined },
+                { kind: t('curriculum.frameworkHeading'), value: framework.shortName },
+                { kind: t('curriculum.level'), value: level?.name },
+                { kind: t('common:words.subject'), value: subject?.name },
+                { kind: t('common:words.topic'), value: focusTopic?.name },
+                { kind: t('common:words.competency'), value: competencyCount !== undefined ? t('curriculum.listed', { count: competencyCount }) : undefined },
+                { kind: t('curriculum.objective'), value: objectiveCount !== undefined ? t('curriculum.listed', { count: objectiveCount }) : undefined },
               ]}
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <SelectField
-                label="Level"
+                label={t('curriculum.level')}
                 value={level?.id ?? ''}
                 onChange={(e) => selectLevel(e.target.value)}
                 options={framework.levels.map((l) => ({ value: l.id, label: `${l.name} · ${l.stage}` }))}
               />
               <SelectField
-                label="Subject"
+                label={t('common:words.subject')}
                 value={subject?.id ?? ''}
                 onChange={(e) => selectSubject(e.target.value)}
                 disabled={!level?.subjects.length}
                 options={
                   level?.subjects.length
                     ? level.subjects.map((s) => ({ value: s.id, label: s.name }))
-                    : [{ value: '', label: 'No subjects loaded' }]
+                    : [{ value: '', label: t('curriculum.noSubjects') }]
                 }
               />
             </div>
@@ -225,11 +225,11 @@ export function CurriculumPage() {
           ) : (
             <EmptyState
               icon={FolderOpen}
-              title={subject ? 'No topics for this subject yet' : 'No subjects for this level yet'}
+              title={subject ? t('curriculum.emptyTopicsTitle') : t('curriculum.emptySubjectsTitle')}
               description={
                 subject
-                  ? `${subject.name} at ${level?.name} has no topics yet. Add them in the Manual feed.`
-                  : `${level?.name ?? 'This level'} has no subjects yet. Add them in the Manual feed, or load Sangezi Academia’s outline on the server (npm run curriculum:outline).`
+                  ? t('curriculum.emptyTopics', { subject: subject.name, level: level?.name })
+                  : t('curriculum.emptySubjects', { level: level?.name ?? t('curriculum.thisLevel') })
               }
             />
           )}
@@ -241,8 +241,8 @@ export function CurriculumPage() {
           <Card>
             <CardHeader
               icon={<School className="size-5" aria-hidden />}
-              title="Classes on this framework"
-              description={isAdmin ? 'All classes in the school' : 'Classes you teach'}
+              title={t('curriculum.classesTitle')}
+              description={isAdmin ? t('curriculum.classesAdmin') : t('curriculum.classesTeacher')}
             />
             <CardBody>
               {frameworkClasses.length ? (
@@ -253,12 +253,12 @@ export function CurriculumPage() {
                         <span className="block truncate font-medium text-ink">{c.name}</span>
                         <span className="block truncate text-xs text-ink-3">{c.level}</span>
                       </span>
-                      <span className="tabular shrink-0 text-ink-3">{c.studentCount} students</span>
+                      <span className="tabular shrink-0 text-ink-3">{t('shared.students', { count: c.studentCount })}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-ink-3">No classes in your scope use {FRAMEWORK_LABEL[frameworkId]}.</p>
+                <p className="text-sm text-ink-3">{t('curriculum.noClasses', { framework: FRAMEWORK_LABEL[frameworkId] })}</p>
               )}
             </CardBody>
           </Card>

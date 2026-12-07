@@ -8,6 +8,7 @@ import { AI_QUESTION_BANK, type QuestionBank } from '../data/aiQuestionBank'
 import { ASSESSMENTS, LIVE_RESULTS } from '../data/assessments'
 import { CLASSES } from '../data/classes'
 import { CURRICULUM_FRAMEWORKS } from '../data/curriculum'
+import i18n from '../i18n'
 import { DIAGNOSTIC_REPORTS } from '../data/diagnostics'
 import { GUIDANCE_PLANS } from '../data/guidance'
 import { liveState } from '../data/liveState'
@@ -20,6 +21,7 @@ import { TEACHERS } from '../data/teachers'
 import { ROLE_USERS } from '../data/users'
 import type { AiAssessment, AppNotification, CurriculumFramework, CurriculumFrameworkData, Assessment, AssessmentResult, DiagnosticReport, GuidancePlan, PracticeActivity, Role, SchoolClass, Student, Teacher } from '../types'
 import { api, getAuthProfile } from './api'
+import { formatRecentDay } from './format'
 
 /** AI assessments loaded for the signed-in user; AiAssessmentsContext starts from these. */
 export const LIVE_AI_ASSESSMENTS: AiAssessment[] = []
@@ -33,17 +35,12 @@ function replace<T>(list: T[], items: T[]) {
 
 interface StaffRow { id: string; name: string; email: string; role: string; status: Teacher['status']; subjects: string[]; classes: string[]; lastActiveAt: string | null }
 interface AccountRow { id: string; name: string; email: string; role: Role; status: UserAccount['status']; detail: string; lastActiveAt: string | null }
-const SCHOOL_TYPE: Record<string, string> = { primary: 'Primary school', secondary: 'Secondary school', university: 'University', mixed: 'Primary & secondary' }
 
 const initials = (name: string) => {
   const w = name.trim().split(/\s+/)
   return ((w[0]?.[0] ?? '') + (w.length > 1 ? (w.at(-1)?.[0] ?? '') : '')).toUpperCase()
 }
-const lastActive = (iso: string | null) => {
-  if (!iso) return '—'
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5)
-  return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : days < 7 ? `${days} days ago` : new Date(iso).toLocaleDateString()
-}
+const lastActive = (iso: string | null) => (iso ? formatRecentDay(iso) || new Date(iso).toLocaleDateString() : '—')
 
 export async function loadLiveData(role: Role): Promise<void> {
   const staff = role === 'teacher' || role === 'admin'
@@ -73,7 +70,7 @@ export async function loadLiveData(role: Role): Promise<void> {
   Object.assign(SCHOOL, {
     name: school.name,
     location: school.district ?? '',
-    type: SCHOOL_TYPE[school.type] ?? school.type,
+    // SCHOOL.type is worked out from the level, in the language of the screens (data/school.ts).
     level: school.type,
     primaryFramework: school.framework,
   })
@@ -86,6 +83,11 @@ export async function loadLiveData(role: Role): Promise<void> {
   replace(NOTIFICATIONS, notifications)
   replace(LIVE_AI_ASSESSMENTS, aiAssessments)
   replace(CURRICULUM_FRAMEWORKS, curriculum)
+  // The two built-in curricula are described in the language of the screens, not in the server's English.
+  for (const f of CURRICULUM_FRAMEWORKS) {
+    const key = f.id === 'uganda' ? 'ugandaDescription' : f.id === 'cambridge' ? 'cambridgeDescription' : null
+    if (key) Object.defineProperty(f, 'description', { get: () => i18n.t(`domain:framework.${key}`), enumerable: true, configurable: true })
+  }
   for (const key of Object.keys(AI_QUESTION_BANK)) if (!(key in BUILT_IN_BANK)) delete AI_QUESTION_BANK[key]
   for (const [key, list] of Object.entries(BUILT_IN_BANK)) AI_QUESTION_BANK[key] = [...list]
   for (const q of schoolBank) {
@@ -110,12 +112,12 @@ export async function loadLiveData(role: Role): Promise<void> {
     staffList
       ? staffList
           .filter((t) => t.role === 'teacher')
-          .map((t) => ({ id: t.id, name: t.name, initials: initials(t.name), email: t.email, subjects: t.subjects, classIds: t.classes.map((n) => classIdByName.get(n)).filter((id): id is string => !!id), status: t.status, lastActive: lastActive(t.lastActiveAt) }))
+          .map((t) => ({ id: t.id, name: t.name, initials: initials(t.name), email: t.email, subjects: t.subjects, classIds: t.classes.map((n) => classIdByName.get(n)).filter((id): id is string => !!id), status: t.status, get lastActive() { return lastActive(t.lastActiveAt) } }))
       : classTeachers.map((c) => ({ id: c.teacherId, name: c.teacherName!, initials: initials(c.teacherName!), email: '', subjects: c.subjects, classIds: classes.filter((k) => k.teacherId === c.teacherId).map((k) => k.id), status: 'active' as const, lastActive: '—' })),
   )
   replace(
     USER_ACCOUNTS,
-    (accounts ?? []).map((u) => ({ id: u.id, name: u.name, initials: initials(u.name), email: u.email, role: u.role, status: u.status, detail: u.detail, lastActive: lastActive(u.lastActiveAt), ...(u.lastActiveAt ? { lastActiveAt: u.lastActiveAt } : {}) })),
+    (accounts ?? []).map((u) => ({ id: u.id, name: u.name, initials: initials(u.name), email: u.email, role: u.role, status: u.status, detail: u.detail, get lastActive() { return lastActive(u.lastActiveAt) }, ...(u.lastActiveAt ? { lastActiveAt: u.lastActiveAt } : {}) })),
   )
 
   // The signed-in account for this role; parents and students get their own children / record.

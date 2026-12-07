@@ -1,4 +1,5 @@
 import { Bell } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useNotifications } from '../../context/NotificationsContext'
 import { NotificationItem } from '../domain/NotificationItem'
@@ -7,13 +8,14 @@ import { usePopover } from './usePopover'
 export function NotificationMenu() {
   const { items, unreadCount, markRead, markAllRead } = useNotifications()
   const { open, setOpen, ref } = usePopover()
+  const { t } = useTranslation('nav')
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
+        aria-label={unreadCount ? t('notifications.unread', { count: unreadCount }) : t('notifications.title')}
         className="relative grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-surface-3 hover:text-ink"
       >
         <Bell className="size-5" aria-hidden />
@@ -26,10 +28,10 @@ export function NotificationMenu() {
       {open && (
         <div className="fixed inset-x-3 top-16 z-40 overflow-hidden rounded-xl border border-line bg-surface shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-sm font-semibold text-ink">Notifications</p>
+            <p className="text-sm font-semibold text-ink">{t('notifications.title')}</p>
             {unreadCount > 0 && (
               <button type="button" onClick={markAllRead} className="text-sm font-medium text-brand-ink hover:underline">
-                Mark all as read
+                {t('notifications.markAllRead')}
               </button>
             )}
           </div>
@@ -51,7 +53,7 @@ export function NotificationMenu() {
             onClick={() => setOpen(false)}
             className="block border-t border-line px-4 py-3 text-center text-sm font-medium text-brand-ink hover:bg-surface-2"
           >
-            View all notifications
+            {t('notifications.viewAll')}
           </Link>
         </div>
       )}

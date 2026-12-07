@@ -1,9 +1,171 @@
 {
+  "page": {
+    "title": "Mipangilio",
+    "titlePersonal": "Wasifu na Mipangilio",
+    "description": "Simamia akaunti yako na mapendeleo yako.",
+    "descriptionPersonal": "Taarifa zako na jinsi programu inavyokufanyia kazi.",
+    "navLabel": "Sehemu za mipangilio"
+  },
+  "sections": {
+    "profile": "Wasifu",
+    "school": "Taarifa za shule",
+    "curriculum": "Mfumo wa mtaala",
+    "notifications": "Mapendeleo ya arifa",
+    "privacy": "Faragha na data",
+    "appearance": "Mwonekano",
+    "language": "Lugha",
+    "security": "Usalama"
+  },
+  "offline": "Nje ya mtandao",
+  "notSaved": "Haijahifadhiwa",
+  "profile": {
+    "title": "Wasifu",
+    "description": "Jina lako na barua pepe yako, kama vilivyorekodiwa na shule yako.",
+    "descriptionStudent": "Jina lako na taarifa za akaunti yako.",
+    "fullName": "Jina kamili",
+    "emailAddress": "Anwani ya barua pepe",
+    "cannotChange": {
+      "student": "Haya hayawezi kubadilishwa hapa kwa sasa. Kama kuna kosa, mwambie mwalimu wako.",
+      "parent": "Haya hayawezi kubadilishwa hapa kwa sasa. Kama kuna kosa, iombe shule irekebishe.",
+      "staff": "Haya hayawezi kubadilishwa hapa kwa sasa. Yaliwekwa akaunti ilipoongezwa. Msimamizi anaweza kurekebisha ya mwalimu kwa kumwongeza tena katika Kuingiza data kwa mkono (Wafanyakazi na madarasa) kwa barua pepe ileile."
+    }
+  },
+  "school": {
+    "title": "Taarifa za shule",
+    "description": "Jina la shule, aina yake na wilaya, kama vinavyoonekana katika programu nzima na kwenye ripoti.",
+    "save": "Hifadhi taarifa za shule",
+    "name": "Jina la shule",
+    "type": "Aina ya shule",
+    "typeHint": "Pamoja na mtaala, huamua majina ya madarasa yanayotolewa.",
+    "types": {
+      "primary": "Shule ya msingi",
+      "secondary": "Shule ya sekondari",
+      "mixed": "Msingi na sekondari",
+      "university": "Chuo kikuu au chuo"
+    },
+    "district": "Wilaya",
+    "districtPlaceholder": "mf. Wakiso",
+    "offlineDescription": "Ingia ukiwa umeunganishwa kwenye mtandao ili kubadilisha taarifa za shule.",
+    "nameMissing": "Ipe shule jina",
+    "saved": "Taarifa za shule zimehifadhiwa",
+    "savedDescription": "Zinaonekana katika programu nzima na kwenye ripoti."
+  },
+  "curriculum": {
+    "title": "Mfumo wa mtaala",
+    "descriptionAdmin": "Mtaala wa shule. Pamoja na aina ya shule, huamua majina ya madarasa yanayotolewa. Kila darasa linaweza kufuata mtaala wake.",
+    "descriptionTeacher": "Mtaala ambao shule yako inafuata, uliowekwa na msimamizi wa shule yako.",
+    "save": "Hifadhi mtaala",
+    "legend": "Mtaala wa shule",
+    "frameworks": {
+      "uganda": "Mfumo unaojikita katika umahiri, unaotumika katika shule zinazosaidiwa na serikali na shule nyingi za binafsi nchini Uganda. Mwongozo hufuata matokeo ya kujifunza ya NCDC na husaidia malengo ya tathmini ya UNEB katika maandalizi ya mitihani.",
+      "cambridge": "Mfumo wa kimataifa unaotumiwa na shule zinazoendesha programu na mitihani ya Cambridge (Primary, Lower Secondary na IGCSE). Mwongozo hufuata malengo ya kujifunza na ya tathmini ya Cambridge."
+    },
+    "classes": "Madarasa",
+    "yourClasses": "Madarasa yako",
+    "ownCurriculum": "Mtaala wa shule yenyewe",
+    "classNoteAdmin": "Mtaala wa darasa huwekwa darasa linapoongezwa au kusasishwa katika <0>Kuingiza data kwa mkono</0> (Wafanyakazi na madarasa, safu ya Mtaala).",
+    "classNoteTeacher": "Mitaala ya madarasa huwekwa na msimamizi wa shule yako.",
+    "offlineDescription": "Ingia ukiwa umeunganishwa kwenye mtandao ili kubadilisha mtaala.",
+    "saved": "Mtaala umehifadhiwa",
+    "savedDescription": "Majina ya madarasa yanayotolewa sasa yanaufuata."
+  },
+  "notifications": {
+    "title": "Mapendeleo ya arifa",
+    "description": "Chagua arifa za ndani ya programu unazotaka kupokea.",
+    "descriptionSimple": "Chagua mambo unayotaka kujulishwa.",
+    "save": "Hifadhi mapendeleo",
+    "inAppLegend": "Arifa za ndani ya programu",
+    "inApp": {
+      "teacher": {
+        "results": { "label": "Matokeo mapya ya tathmini", "description": "Alama zinaporekodiwa au kuingizwa kwa madarasa yako." },
+        "guidance": { "label": "Mwongozo wa AI uko tayari kukaguliwa", "description": "Mpango mpya wa kufundisha unapohitaji uamuzi wako." },
+        "attention": { "label": "Mwanafunzi anahitaji msaada", "description": "Mwanafunzi anapoonyesha maeneo yanayohitaji msaada." },
+        "parents": { "label": "Mawasiliano na wazazi", "description": "Maelezo ya msaada wa nyumbani yanapotumwa kwa wazazi." },
+        "practice": { "label": "Taarifa za mazoezi", "description": "Wanafunzi wanapomaliza mazoezi." }
+      },
+      "admin": {
+        "results": { "label": "Matokeo mapya ya tathmini", "description": "Muhtasari tathmini zinaporekodiwa katika shule nzima." },
+        "system": { "label": "Mfumo na ubora wa data", "description": "Hali ya usawazishaji, alama zinazokosekana na mialiko inayosubiri." }
+      },
+      "parent": {
+        "results": { "label": "Matokeo mapya", "description": "Mtoto wako anapokuwa na matokeo mapya ya kutazama." },
+        "focus": { "label": "Lengo la kujifunza na vidokezo vya nyumbani", "description": "Mtoto wako anapoanza kushughulikia jambo jipya." },
+        "practice": { "label": "Taarifa za mazoezi", "description": "Mtoto wako anapomaliza zoezi." }
+      },
+      "student": {
+        "practice": { "label": "Mazoezi mapya", "description": "Mazoezi mapya yanapokuwa tayari kwa ajili yako." },
+        "feedback": { "label": "Mrejesho", "description": "Mrejesho wa jaribio lako unapokuwa tayari." }
+      }
+    },
+    "deliveryLegend": "Barua pepe na SMS",
+    "deliveryDescription": "Nakala za taarifa, zinazotumwa nje ya programu. Taarifa za kuingia na za kuweka upya nenosiri hutumwa kwa barua pepe kila mara.",
+    "email": "Barua pepe",
+    "emailDescription": "Nakala ya mazoezi mapya, maelezo ya msaada wa nyumbani na taarifa nyingine kwa barua pepe.",
+    "sms": "SMS",
+    "smsTo": "Ujumbe mfupi wa maandishi kwenda {{phone}}.",
+    "smsNoPhone": "Ujumbe mfupi wa maandishi. Iombe shule yako iongeze namba yako ya simu.",
+    "channelsLegend": "Jinsi taarifa zinavyokufikia",
+    "channelsDescription": "Chagua njia moja au zaidi za kupata taarifa kuhusu mtoto wako.",
+    "channels": {
+      "app": { "label": "Programu ya simu", "description": "Taarifa ndani ya programu ya Sangezi Academia." },
+      "ussd": { "label": "USSD", "description": "Piga namba fupi ili kusikia muhtasari wa hivi karibuni wa mtoto wako — hakuna haja ya simu janja wala kifurushi cha data." },
+      "print": { "label": "Barua iliyochapishwa ya kupeleka nyumbani", "description": "Barua ya karatasi inayotumwa nyumbani na mtoto wako." }
+    },
+    "notConnected": "Haijaunganishwa katika toleo hili la majaribio",
+    "channelsNotice": "USSD na barua zilizochapishwa hazijaunganishwa katika toleo hili la majaribio. Chaguo za njia zinaonyeshwa kwa ajili ya mpangilio tu.",
+    "saved": "Mapendeleo yamehifadhiwa",
+    "savedPreview": "Yamehifadhiwa kwenye kifaa hiki kwa ajili ya onyesho.",
+    "savedDescription": "Chaguo za barua pepe na SMS zitatumika kuanzia taarifa inayofuata.",
+    "notSaved": "Mapendeleo hayajahifadhiwa"
+  },
+  "privacy": {
+    "title": "Faragha na data",
+    "description": "Jinsi data za wanafunzi zinavyoshughulikiwa, kwa mujibu wa {{law}}.",
+    "descriptionStudent": "Jinsi shule yako inavyolinda taarifa zako.",
+    "promise": "Data za ufaulu wa wanafunzi hutumika tu kusaidia kujifunza. Ufikiaji hutegemea nafasi ya mtumiaji, na ushughulikiaji hufuata {{law}}.",
+    "promiseStudent": "Ni walimu wako, mzazi au mlezi wako na wewe tu mnaoweza kuona matokeo yako. Taarifa zako huhifadhiwa kwa usalama na haziuzwi kamwe.",
+    "consent": {
+      "student": "Ukiwa na swali kuhusu taarifa zako, muulize mwalimu wako.",
+      "parent": "Idhini ya matokeo ya mtoto wako kutumika katika Sangezi Academia hutolewa kwa shule. Kuirekodi au kuiondoa hapa bado hakupatikani; zungumza na shule ukitaka kuibadilisha.",
+      "staff": "Rekodi za idhini, uhifadhi wa ndani ya kifaa pekee na kushiriki data kwa ajili ya utafiti bado havipatikani katika Sangezi Academia. Kwa sasa idhini huhifadhiwa na shule, kwa hiyo hakuna cha kuweka hapa."
+    }
+  },
+  "appearance": {
+    "title": "Mwonekano",
+    "description": "Chagua jinsi Sangezi Academia inavyoonekana kwenye kifaa hiki. Mabadiliko hutumika papo hapo.",
+    "legend": "Mandhari",
+    "options": {
+      "light": { "label": "Angavu", "description": "Mandharinyuma angavu" },
+      "dark": { "label": "Giza", "description": "Rahisi kwa macho penye mwanga hafifu" },
+      "system": { "label": "Kifaa", "description": "Fuata mpangilio wa kifaa hiki" }
+    }
+  },
   "language": {
     "screenTitle": "Lugha ya programu",
     "screenDescription": "Lugha ya menyu, vitufe na kurasa. Inabadilika papo hapo.",
     "contentTitle": "Lugha ya maudhui ya kujifunzia",
     "contentDescription": "Lugha ambayo AI hutumia kwa maelezo, maswali, mrejesho na nyenzo za kujifunzia. Inaweza kuwa tofauti na lugha ya programu.",
     "contentNote": "Fomula za hisabati, alama za kisayansi, msimbo wa programu na alama za mitihani hubaki vilevile katika kila lugha."
+  },
+  "security": {
+    "title": "Badilisha nenosiri",
+    "minLength": "Tumia angalau herufi 8.",
+    "update": "Sasisha nenosiri",
+    "current": "Nenosiri la sasa",
+    "new": "Nenosiri jipya",
+    "confirm": "Thibitisha nenosiri jipya",
+    "offlineDescription": "Ingia ukiwa umeunganishwa kwenye mtandao ili kubadilisha nenosiri lako.",
+    "offlineNotice": "Nje ya mtandao — ingia ukiwa umeunganishwa kwenye mtandao ili kubadilisha nenosiri lako.",
+    "tooShort": "Nenosiri ni fupi mno",
+    "mismatch": "Manenosiri hayalingani",
+    "mismatchDescription": "Andika nenosiri jipya kwa namna ileile mara mbili.",
+    "updated": "Nenosiri limesasishwa",
+    "updatedDescription": "Tumia nenosiri lako jipya utakapoingia tena.",
+    "notChanged": "Nenosiri halijabadilishwa",
+    "devicesTitle": "Vifaa vilivyoingia",
+    "devicesDescription": "Vifaa vingine bado havijaorodheshwa. Muda wa kuingia huisha baada ya saa 8; kifaa kikipotea, badilisha nenosiri lako kwa usalama.",
+    "thisBrowser": "Kivinjari hiki",
+    "activeNow": "Kinatumika sasa",
+    "currentDevice": "Cha sasa"
   }
 }

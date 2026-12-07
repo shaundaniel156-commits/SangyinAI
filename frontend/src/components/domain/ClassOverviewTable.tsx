@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { classHasResults } from '../../data/classes'
 import { getTeacher } from '../../data/teachers'
@@ -11,17 +12,18 @@ import { ProgressBar, toneForScore } from '../ui/ProgressBar'
 
 /** Table summarising class performance; rows open the class details. */
 export function ClassOverviewTable({ classes, showTeacher = false }: { classes: SchoolClass[]; showTeacher?: boolean }) {
+  const { t } = useTranslation('domain')
   const navigate = useNavigate()
   return (
     <DataTable
-      caption="Class performance overview"
+      caption={t('classTable.caption')}
       rows={classes}
       rowKey={(c) => c.id}
       onRowClick={(c) => navigate(`/classes/${c.id}`)}
       columns={[
         {
           id: 'name',
-          header: 'Class',
+          header: t('common:words.class'),
           cell: (c) => (
             <div>
               <p className="whitespace-nowrap font-medium text-ink">{c.name}</p>
@@ -29,17 +31,17 @@ export function ClassOverviewTable({ classes, showTeacher = false }: { classes: 
             </div>
           ),
         },
-        ...(showTeacher ? [{ id: 'teacher', header: 'Class teacher', hideBelow: 'md' as const, cell: (c: SchoolClass) => getTeacher(c.teacherId)?.name }] : []),
-        { id: 'framework', header: 'Framework', hideBelow: 'lg', className: 'whitespace-nowrap', cell: (c) => <span className="text-ink-2">{c.framework === 'uganda' ? 'Uganda (NCDC)' : c.framework === 'cambridge' ? 'Cambridge' : 'Own curriculum'}</span> },
-        { id: 'students', header: 'Students', align: 'right', hideBelow: 'sm', cell: (c) => <span className="tabular">{c.studentCount}</span> },
+        ...(showTeacher ? [{ id: 'teacher', header: t('classTable.classTeacher'), hideBelow: 'md' as const, cell: (c: SchoolClass) => getTeacher(c.teacherId)?.name }] : []),
+        { id: 'framework', header: t('classTable.framework'), hideBelow: 'lg', className: 'whitespace-nowrap', cell: (c) => <span className="text-ink-2">{c.framework === 'uganda' ? t('classTable.frameworkShort.uganda') : c.framework === 'cambridge' ? t('classTable.frameworkShort.cambridge') : t('classTable.frameworkShort.institution')}</span> },
+        { id: 'students', header: t('common:words.students'), align: 'right', hideBelow: 'sm', cell: (c) => <span className="tabular">{c.studentCount}</span> },
         {
           id: 'average',
-          header: 'Average',
+          header: t('common:words.average'),
           cell: (c) => (
             <div className="flex min-w-28 items-center gap-3">
               {classHasResults(c.id) ? (
                 <>
-                  <ProgressBar value={c.average} tone={toneForScore(c.average)} size="sm" className="flex-1" srLabel={`${c.name} average`} />
+                  <ProgressBar value={c.average} tone={toneForScore(c.average)} size="sm" className="flex-1" srLabel={t('classTable.averageOf', { name: c.name })} />
                   <span className="tabular w-9 text-right font-medium">{c.average}%</span>
                 </>
               ) : (
@@ -50,7 +52,7 @@ export function ClassOverviewTable({ classes, showTeacher = false }: { classes: 
         },
         {
           id: 'trend',
-          header: 'Change',
+          header: t('classTable.change'),
           align: 'right',
           hideBelow: 'sm',
           cell: (c) => (
@@ -59,7 +61,7 @@ export function ClassOverviewTable({ classes, showTeacher = false }: { classes: 
         },
         {
           id: 'support',
-          header: 'Need support',
+          header: t('classTable.needSupport'),
           align: 'right',
           hideBelow: 'md',
           cell: (c) => <span className="tabular">{getStudentsByClass(c.id).filter((s) => s.needsSupport).length}</span>,

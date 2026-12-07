@@ -1,15 +1,17 @@
 import { AlertTriangle, BookOpenCheck, Clock, Flag } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Card, CardBody, CardHeader } from '../../../components/ui/Card'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
 import type { TeachingPlan } from '../../../types'
 
 /** How to teach the targeted gaps: per topic, the method, the steps with minutes, the time to spend and when to stop. */
 export function TeachingPlanCard({ plan }: { plan: TeachingPlan }) {
+  const { t: tr } = useTranslation('staffAi')
   return (
     <Card>
       <CardHeader
-        title="Teaching plan"
-        description="How to close each gap before or alongside this practice — and when to stop, so no time is spent over-teaching."
+        title={tr('teachingPlan.title')}
+        description={tr('teachingPlan.description')}
         icon={<BookOpenCheck className="size-5" aria-hidden />}
       />
       <CardBody className="space-y-6">
@@ -35,20 +37,20 @@ export function TeachingPlanCard({ plan }: { plan: TeachingPlan }) {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-3">
                         <span className="text-sm font-medium text-ink">{s.title}</span>
-                        <span className="tabular shrink-0 text-xs text-ink-3">{s.minutes} min</span>
+                        <span className="tabular shrink-0 text-xs text-ink-3">{tr('shared.minutes', { count: s.minutes })}</span>
                       </span>
                       <span className="mt-0.5 block text-sm text-ink-2">{s.detail}</span>
                     </span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-2 text-right text-xs text-ink-3">About {minutes} minutes of lesson time in all</p>
+              <p className="mt-2 text-right text-xs text-ink-3">{tr('teachingPlan.total', { count: minutes })}</p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="flex gap-2 rounded-lg border border-good/30 bg-good-soft px-3 py-2.5 text-sm">
                   <Flag className="mt-0.5 size-4 shrink-0 text-good" aria-hidden />
                   <span>
-                    <span className="font-medium text-ink">Stop when</span>
+                    <span className="font-medium text-ink">{tr('teachingPlan.stopWhen')}</span>
                     <span className="block text-ink-2">{t.stopWhen}</span>
                   </span>
                 </div>
@@ -56,7 +58,7 @@ export function TeachingPlanCard({ plan }: { plan: TeachingPlan }) {
                   <div className="flex gap-2 rounded-lg border border-warn/30 bg-warn-soft px-3 py-2.5 text-sm">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
                     <span>
-                      <span className="font-medium text-ink">Watch for</span>
+                      <span className="font-medium text-ink">{tr('teachingPlan.watchFor')}</span>
                       <ul className="list-disc pl-4 text-ink-2">
                         {t.commonMistakes.map((m) => (
                           <li key={m}>{m}</li>

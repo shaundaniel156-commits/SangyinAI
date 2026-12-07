@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { BodyLanguageSchema } from './language.ts'
  
 // What the frontend sends when a teacher presses "Generate draft".
 // No student names are included — only the teaching context.
@@ -14,6 +15,8 @@ export const GenerateAssessmentRequestSchema = z.object({
   difficulty: z.enum(['foundation', 'core', 'stretch', 'mixed']),
   types: z.array(z.enum(['multiple_choice', 'short_answer', 'written_work'])).min(1),
   reportNotes: z.string().max(4000),
+  // The language to write the draft in (en, sw or lg). Left out: the teacher's own content language.
+  language: BodyLanguageSchema,
 })
 export type GenerateAssessmentRequest = z.infer<typeof GenerateAssessmentRequestSchema>
  

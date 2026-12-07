@@ -1,4 +1,5 @@
 import { Sparkles, Target } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { ChartContainer } from '../../components/charts/ChartContainer'
 import { LineChart } from '../../components/charts/LineChart'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
@@ -16,6 +17,7 @@ import { useSelectedChild } from './components/useSelectedChild'
 const LEVEL_BAR = { strength: 'good', developing: 'warn', needs_support: 'bad' } as const
 
 export function ParentProgressPage() {
+  const { t } = useTranslation('parent')
   const { children, child, setChildId } = useSelectedChild()
   const summary = getChildSummary(child)
   const trend = getStudentTrend(child.id, child.classId)
@@ -31,8 +33,8 @@ export function ParentProgressPage() {
   return (
     <>
       <PageHeader
-        title="Progress"
-        description={`How ${child.name} is getting on, in plain words.`}
+        title={t('progress.title')}
+        description={t('progress.description', { name: child.name })}
         actions={<ChildSwitcher childList={children} value={child.id} onChange={setChildId} />}
         meta={
           <>
@@ -45,12 +47,12 @@ export function ParentProgressPage() {
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         <ChartContainer
           className="lg:col-span-2"
-          title="Progress over time"
-          description="Average of recent school work"
-          table={{ headers: ['Date', 'Result'], rows: trend.map((p) => [p.label, `${p.value}%`]) }}
+          title={t('progress.chartTitle')}
+          description={t('progress.chartDescription')}
+          table={{ headers: [t('common:words.date'), t('shared.tableResult')], rows: trend.map((p) => [p.label, `${p.value}%`]) }}
         >
           <LineChart
-            ariaLabel={`Line chart of ${child.name}'s average over recent months`}
+            ariaLabel={t('progress.chartLabel', { name: child.name })}
             min={min}
             max={max}
             series={[{ name: child.name, points: trend, color: 'var(--color-series-1)' }]}
@@ -59,34 +61,34 @@ export function ParentProgressPage() {
 
         <div className="flex flex-col gap-4 sm:gap-6">
           <Card>
-            <CardHeader title="Doing well" icon={<Sparkles className="size-5" aria-hidden />} />
+            <CardHeader title={t('shared.doingWell')} icon={<Sparkles className="size-5" aria-hidden />} />
             <CardBody>
-              <TopicList topics={summary.strengths} empty="Strengths will appear here as your child completes more classwork." />
+              <TopicList topics={summary.strengths} empty={t('shared.strengthsEmpty')} />
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Needs more practice" icon={<Target className="size-5" aria-hidden />} />
+            <CardHeader title={t('progress.needsMore')} icon={<Target className="size-5" aria-hidden />} />
             <CardBody>
-              <TopicList topics={summary.needsPractice} empty="No areas need extra practice right now." />
+              <TopicList topics={summary.needsPractice} empty={t('shared.noExtraPractice')} />
             </CardBody>
           </Card>
         </div>
       </div>
 
-      <h2 className="mt-8 mb-3 text-base font-semibold text-ink">By subject</h2>
+      <h2 className="mt-8 mb-3 text-base font-semibold text-ink">{t('progress.bySubject')}</h2>
       <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
         {Object.entries(bySubject).map(([subject, topics]) => (
           <Card key={subject}>
             <CardHeader title={subject} />
             <CardBody>
               <ul className="space-y-4">
-                {topics!.map((t) => (
-                  <li key={t.competencyId}>
+                {topics!.map((topic) => (
+                  <li key={topic.competencyId}>
                     <div className="mb-1.5 flex items-center justify-between gap-3">
-                      <span className="text-sm font-medium text-ink">{t.name}</span>
-                      <LevelBadge level={t.level} friendly />
+                      <span className="text-sm font-medium text-ink">{topic.name}</span>
+                      <LevelBadge level={topic.level} friendly />
                     </div>
-                    <ProgressBar value={t.score} tone={LEVEL_BAR[t.level]} size="sm" srLabel={`${t.name} progress`} />
+                    <ProgressBar value={topic.score} tone={LEVEL_BAR[topic.level]} size="sm" srLabel={t('shared.topicProgress', { topic: topic.name })} />
                   </li>
                 ))}
               </ul>

@@ -1,0 +1,103 @@
+{
+  "brand": {
+    "subtitle": "AI-Guided Adaptive Education System"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "navigation": "Navigation",
+    "mainNav": "Main",
+    "quickNav": "Quick navigation",
+    "openNav": "Open navigation",
+    "offlineBanner": "You’re offline. You can read what is already loaded, but saving will not work until you are back online.",
+    "searchStudents": "Search students",
+    "searchStudentsPlaceholder": "Search students…",
+    "loadingApp": "Loading Sangezi Academia",
+    "loadingData": "Loading your school’s data…"
+  },
+  "groups": {
+    "learners": "Learners",
+    "assessmentInsight": "Assessment & insight",
+    "planning": "Planning",
+    "account": "Account",
+    "school": "School",
+    "academics": "Academics"
+  },
+  "items": {
+    "dashboard": "Dashboard",
+    "students": "Students",
+    "classes": "Classes",
+    "addPeople": "Add students & parents",
+    "assessments": "Assessments",
+    "performance": "Performance",
+    "diagnostics": "Diagnostics",
+    "analyseExam": "Analyse exam results",
+    "askAi": "Ask Sangezi Academia",
+    "aiGuidance": "AI Guidance",
+    "aiAssessmentBuilder": "AI Assessment Builder",
+    "curriculum": "Curriculum",
+    "manualFeed": "Manual feed",
+    "reports": "Reports",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "academicStructure": "Academic Structure",
+    "users": "Users",
+    "teachers": "Teachers",
+    "myChildren": "My Children",
+    "progress": "Progress",
+    "learningFocus": "Current Learning Focus",
+    "homeSupport": "Home Support",
+    "profileSettings": "Profile & Settings",
+    "myLearning": "My Learning",
+    "practice": "Practice",
+    "feedback": "Feedback"
+  },
+  "mobile": {
+    "home": "Home",
+    "focus": "Focus",
+    "help": "Help",
+    "askAi": "Ask AI",
+    "alerts": "Alerts",
+    "learning": "Learning"
+  },
+  "titles": {
+    "studentProfile": "Student Profile",
+    "classDetails": "Class Details",
+    "createAssessment": "Create Assessment",
+    "importResults": "Import Results",
+    "assessmentDetails": "Assessment Details",
+    "diagnosticReport": "Diagnostic Report",
+    "guidanceReview": "Guidance Review",
+    "generateAssessment": "Generate Assessment",
+    "reviewAiAssessment": "Review AI Assessment"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread_one": "Notifications, {{count}} unread",
+    "unread_other": "Notifications, {{count}} unread",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all notifications"
+  },
+  "connectivity": {
+    "online": "Online",
+    "offline": "Offline",
+    "syncing": "Syncing…",
+    "lastSynced": "· Last synced: {{when}}",
+    "dialogLabel": "Connection status",
+    "onlineText": "Connected. Changes are saved to the server as you make them.",
+    "offlineText": "No connection. You can still view what was already loaded; reconnect to save changes.",
+    "syncingText": "Sending changes saved on this device.",
+    "lastLoaded": "Data last loaded"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "This page could not be shown. Your saved work is safe. Reload the page, or go back and try again.",
+    "reload": "Reload",
+    "goStart": "Go to the start page",
+    "goBack": "Go back"
+  },
+  "roleRoute": {
+    "title": "This page is not available for your account",
+    "description": "It is meant for a different kind of account. Everything for yours is in the menu.",
+    "goHome": "Go to your home page"
+  }
+}

@@ -1,5 +1,6 @@
 import { School } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { SelectField } from '../../../components/ui/Field'
 import { Modal } from '../../../components/ui/Modal'
@@ -15,6 +16,7 @@ import type { Teacher } from '../../../types'
  * not made yet (e.g. "Primary 3") is created, with this teacher as its class teacher. Null keeps it closed.
  */
 export function AssignClassModal({ teacher, onClose }: { teacher: Teacher | null; onClose: () => void }) {
+  const { t } = useTranslation('admin')
   const { notify } = useToast()
   const { refresh } = useLiveData()
   const [className, setClassName] = useState('')
@@ -37,10 +39,10 @@ export function AssignClassModal({ teacher, onClose }: { teacher: Teacher | null
     try {
       await api('/feed/staff/commit', { body: { rows: [{ name: teacher.name, email: teacher.email, role: 'teacher', classes: [...current, className].join('; ') }] } })
       await refresh()
-      notify(`${teacher.name} now teaches ${className}`, { description: 'They can add its students and parents from their Learners menu.' })
+      notify(t('assignClass.success', { name: teacher.name, className }), { description: t('assignClass.successDescription') })
       close()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
+      setError(err instanceof ApiError ? err.message : t('common:errors.generic'))
     } finally {
       setBusy(false)
     }
@@ -50,25 +52,25 @@ export function AssignClassModal({ teacher, onClose }: { teacher: Teacher | null
     <Modal
       open={teacher !== null}
       onClose={close}
-      title="Assign class"
-      description={teacher ? `Choose a class for ${teacher.name}.${current.length ? ` They already teach ${current.join(', ')}.` : ''}` : undefined}
+      title={t('teachers.assignClass')}
+      description={teacher ? (current.length ? t('assignClass.descriptionWithClasses', { name: teacher.name, classes: current.join(', ') }) : t('assignClass.description', { name: teacher.name })) : undefined}
       footer={
         <>
           <Button variant="secondary" onClick={close}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button type="submit" form="assign-class-form" disabled={busy || !className} icon={<School className="size-4" aria-hidden />}>
-            {busy ? 'Assigning…' : 'Assign class'}
+            {busy ? t('assignClass.assigning') : t('teachers.assignClass')}
           </Button>
         </>
       }
     >
       <form id="assign-class-form" onSubmit={save} className="space-y-3">
         <SelectField
-          label="Class"
+          label={t('common:words.class')}
           value={className}
           onChange={(e) => setClassName(e.target.value)}
-          options={[{ value: '', label: 'Choose a class' }, ...options.map((n) => ({ value: n, label: n }))]}
+          options={[{ value: '', label: t('assignClass.choose') }, ...options.map((n) => ({ value: n, label: n }))]}
           required
         />
         {error && <p className="text-sm text-bad-ink" role="alert">{error}</p>}

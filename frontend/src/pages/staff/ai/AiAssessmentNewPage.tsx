@@ -1,5 +1,7 @@
+import type { TFunction } from 'i18next'
 import { ArrowRight, Check, FileSearch, FileText, FileUp, Plus, RefreshCw, Sparkles, Users, X } from 'lucide-react'
 import { useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AssistantCard, useAiChat } from '../../../components/domain/AiChat'
 import { Button, ButtonLink } from '../../../components/ui/Button'
@@ -13,6 +15,7 @@ import { useLiveData } from '../../../context/LiveDataContext'
 import { useSession } from '../../../context/SessionContext'
 import { useToast } from '../../../context/ToastContext'
 import { getStudentsByClass } from '../../../data/students'
+import { LANGUAGES, contentLanguage, type Language } from '../../../i18n'
 import { classesInScope } from '../../../data/selectors'
 import {
   DIFFICULTY_LABEL,
@@ -35,30 +38,36 @@ const SUBJECTS: Subject[] = ['Mathematics', 'English']
 const COUNTS = ['5', '8', '10'] as const
 const DIFFICULTIES: (AiDifficulty | 'mixed')[] = ['foundation', 'mixed', 'core', 'stretch']
 const TYPES: AiQuestionType[] = ['multiple_choice', 'short_answer', 'written_work']
-const GENERATION_STEPS = ['Reading your report data', 'Mapping the gaps to curriculum objectives', 'Writing the questions and answer keys', 'Writing the teaching plan']
+// What the AI says it is doing while it drafts: translation keys (staffAi), translated where they are shown.
+const GENERATION_STEPS = ['aiNew.steps.reading', 'aiNew.steps.mapping', 'aiNew.steps.writing', 'aiNew.steps.plan']
 
 /** The teacher's request, in words, from the form. */
-function describeRequest(r: { className: string; subject: string; topics: string[]; students: number; count: number; difficulty: AiDifficulty | 'mixed'; types: AiQuestionType[]; dueDate: string; notes: string }): string {
+function describeRequest(t: TFunction<'staffAi'>, r: { className: string; subject: string; topics: string[]; students: number; count: number; difficulty: AiDifficulty | 'mixed'; types: AiQuestionType[]; dueDate: string; notes: string }): string {
+  const settings = {
+    questions: t('shared.questions', { count: r.count }),
+    difficulty: DIFFICULTY_LABEL[r.difficulty].toLowerCase(),
+    types: r.types.map((type) => QUESTION_TYPE_LABEL[type].toLowerCase()).join(` ${t('common:words.and')} `),
+    students: t('shared.students', { count: r.students }),
+  }
   const lines = [
-    `Draft a ${r.subject} assessment for ${r.className} on ${r.topics.join(', ')}.`,
-    `${r.count} questions, ${DIFFICULTY_LABEL[r.difficulty].toLowerCase()} difficulty, ${r.types.map((t) => QUESTION_TYPE_LABEL[t].toLowerCase()).join(' and ')}, for ${r.students} student${r.students === 1 ? '' : 's'}${r.dueDate ? `, due ${formatDate(r.dueDate)}` : ''}.`,
+    t('aiNew.request.line1', { subject: r.subject, className: r.className, topics: r.topics.join(', ') }),
+    r.dueDate ? t('aiNew.request.line2Due', { ...settings, date: formatDate(r.dueDate) }) : t('aiNew.request.line2', settings),
   ]
-  if (r.notes) lines.push(`Notes: ${r.notes}`)
+  if (r.notes) lines.push(t('aiNew.request.notes', { notes: r.notes }))
   return lines.join('\n')
 }
 
 /** The AI's reply: what it drafted and why (its rationale), the plan in brief, and what to do next. */
-function describeDraft(draft: AiDraft, className: string): string {
+function describeDraft(t: TFunction<'staffAi'>, draft: AiDraft, className: string): string {
   const n = draft.questions.length
   const s = draft.studentIds.length
-  if (n === 0) {
-    return `I could not write an assessment on ${draft.competencies.join(', ')} just now: the AI service was busy and the question bank has nothing for ${n === 0 && draft.competencies.length === 1 ? 'this topic' : 'these topics'} yet. This is usually over in a few minutes — press Try again, or choose a different topic.`
-  }
-  const parts = [`Here is “${draft.title}”: ${n} question${n === 1 ? '' : 's'} for ${s} student${s === 1 ? '' : 's'} in ${className}, on ${draft.competencies.join(', ')}.`]
-  if (draft.source === 'offline') parts.push('I could not reach the AI service just now, so these questions come from the reviewed question bank and the teaching plan is a general one. Press Generate assessment again in a few minutes for questions written for this class.')
+  const topics = draft.competencies.join(', ')
+  if (n === 0) return t('aiNew.reply.none', { count: draft.competencies.length, topics })
+  const parts = [t('aiNew.reply.here', { title: draft.title, questions: t('shared.questions', { count: n }), students: t('shared.students', { count: s }), className, topics })]
+  if (draft.source === 'offline') parts.push(t('aiNew.reply.offline'))
   parts.push(...draft.rationale.filter((line) => !line.startsWith('Prepared offline')))
-  if (draft.teachingPlan) parts.push(`Teaching plan: ${draft.teachingPlan.overview}`)
-  parts.push('Open it to read every question and the full teaching plan, change anything, then approve and send. You can also ask me anything here — how to teach these topics, what a question is testing, or what to tell parents.')
+  if (draft.teachingPlan) parts.push(t('aiNew.reply.plan', { overview: draft.teachingPlan.overview }))
+  parts.push(t('aiNew.reply.next'))
   return parts.join('\n\n')
 }
 
@@ -78,6 +87,7 @@ function defaultSelection(classId: string, subject: Subject): string[] {
 type TopicMode = 'auto' | 'manual'
 
 export function AiAssessmentNewPage() {
+  const { t } = useTranslation('staffAi')
   const { role } = useSession()
   const { create } = useAiAssessments()
   const { notify } = useToast()
@@ -100,6 +110,8 @@ export function AiAssessmentNewPage() {
   const [difficulty, setDifficulty] = useState<AiDifficulty | 'mixed'>('mixed')
   const [types, setTypes] = useState<AiQuestionType[]>(TYPES)
   const [dueDate, setDueDate] = useState(inAWeek)
+  // The language the AI writes this assessment in: starts at the teacher's learning-content language.
+  const [language, setLanguage] = useState<Language>(contentLanguage)
   const [notes, setNotes] = useState('')
   const [fileName, setFileName] = useState('')
   const [generating, setGenerating] = useState(false)
@@ -155,7 +167,7 @@ export function AiAssessmentNewPage() {
     e.target.value = ''
   }
 
-  const className = classes.find((c) => c.id === classId)?.name ?? 'the class'
+  const className = classes.find((c) => c.id === classId)?.name ?? t('shared.theClass')
 
   // What the AI should know when the teacher asks it something here.
   const builderContext = () =>
@@ -173,13 +185,13 @@ export function AiAssessmentNewPage() {
   // "Generate assessment": the brief and the AI's reply, with the assessment attached, go into the conversation.
   const generate = async () => {
     if (!canGenerate || busy) return
-    chat.push({ role: 'user', text: describeRequest({ className, subject, topics: selected, students: recipients.length, count: Number(count), difficulty, types, dueDate, notes: notes.trim() }) })
-    const aiId = chat.push({ role: 'ai', text: '', streaming: true, status: GENERATION_STEPS[0] })
+    chat.push({ role: 'user', text: describeRequest(t, { className, subject, topics: selected, students: recipients.length, count: Number(count), difficulty, types, dueDate, notes: notes.trim() }) })
+    const aiId = chat.push({ role: 'ai', text: '', streaming: true, status: t(GENERATION_STEPS[0]!) })
     setGenerating(true)
     let step = 0
     const ticker = window.setInterval(() => {
       step = Math.min(step + 1, GENERATION_STEPS.length - 1)
-      chat.update(aiId, { status: GENERATION_STEPS[step] })
+      chat.update(aiId, { status: t(GENERATION_STEPS[step]!) })
     }, 2500)
     const draft = await generateAssessmentDraft({
       classId,
@@ -191,10 +203,11 @@ export function AiAssessmentNewPage() {
       types,
       dueDate,
       reportNotes: notes.trim(),
+      language,
     })
     window.clearInterval(ticker)
     if (draft.questions.length) setLastDraft(draft)
-    await chat.typeOut(aiId, describeDraft(draft, className))
+    await chat.typeOut(aiId, describeDraft(t, draft, className))
     chat.update(aiId, { streaming: false, status: undefined, ...(draft.questions.length ? { draft } : { retry: true }) })
     setGenerating(false)
   }
@@ -203,37 +216,39 @@ export function AiAssessmentNewPage() {
   const open = async (draft: AiDraft) => {
     try {
       const saved = await create(draft)
-      notify('Assessment ready for your review', { description: `${saved.questions.length} questions for ${saved.studentIds.length} students.` })
+      notify(t('aiNew.toast.ready'), {
+        description: t('aiNew.toast.readyDescription', { questions: t('shared.questions', { count: saved.questions.length }), students: t('shared.students', { count: saved.studentIds.length }) }),
+      })
       navigate(`/ai-assessments/${saved.id}`)
     } catch (error) {
       // The server says what was wrong with the draft, in plain words.
-      notify('Assessment not saved', { tone: 'info', description: (error as Error).message })
+      notify(t('aiNew.toast.notSaved'), { tone: 'info', description: (error as Error).message })
     }
   }
 
   return (
     <>
       <PageHeader
-        back={{ to: '/ai-assessments', label: 'AI Assessment Builder' }}
-        title="Generate an assessment from report data"
-        description="Submit your class results and notes. The AI drafts targeted questions for the competency gaps it finds — nothing reaches students or parents until you approve it."
+        back={{ to: '/ai-assessments', label: t('aiAssessments.title') }}
+        title={t('aiNew.title')}
+        description={t('aiNew.description')}
       />
       <WorkflowSteps current={0} className="mb-8" />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
-            <CardHeader title="1. Report data" description="Recorded results from assessments and diagnostics for the class you choose." />
+            <CardHeader title={t('aiNew.data.title')} description={t('aiNew.data.description')} />
             <CardBody className="space-y-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <SelectField
-                  label="Class"
+                  label={t('common:words.class')}
                   value={classId}
                   onChange={(e) => changeScope(e.target.value, subject)}
                   options={classes.map((c) => ({ value: c.id, label: c.name }))}
                 />
                 <SelectField
-                  label="Subject or course unit"
+                  label={t('aiNew.data.subjectOrUnit')}
                   value={subject}
                   onChange={(e) => changeScope(classId, e.target.value as Subject)}
                   options={subjectsFor(classId).map((s) => ({ value: s, label: s }))}
@@ -242,17 +257,17 @@ export function AiAssessmentNewPage() {
 
               <fieldset>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                  <legend className="text-sm font-medium text-ink">Topics to target</legend>
+                  <legend className="text-sm font-medium text-ink">{t('aiNew.data.topicsLegend')}</legend>
                   <SegmentedControl<TopicMode>
-                    label="How to choose topics"
+                    label={t('aiNew.data.modeLabel')}
                     value={mode}
                     onChange={(m) => {
                       setMode(m)
                       setExcluded(new Set())
                     }}
                     options={[
-                      { id: 'auto', label: 'Automatic' },
-                      { id: 'manual', label: 'Type my own' },
+                      { id: 'auto', label: t('aiNew.data.modeAuto') },
+                      { id: 'manual', label: t('aiNew.data.modeManual') },
                     ]}
                   />
                 </div>
@@ -261,49 +276,49 @@ export function AiAssessmentNewPage() {
                   <div className="space-y-3">
                     <div className="flex items-end gap-2">
                       <TextField
-                        label="Topic"
+                        label={t('common:words.topic')}
                         hideLabel
                         value={topicInput}
                         onChange={(e) => setTopicInput(e.target.value)}
                         onKeyDown={onTopicKey}
-                        placeholder="e.g. Fractions, Word problems with money"
+                        placeholder={t('aiNew.data.topicPlaceholder')}
                         className="flex-1"
                       />
                       <Button variant="secondary" onClick={addTopics} disabled={!topicInput.trim()} icon={<Plus className="size-4" aria-hidden />}>
-                        Add
+                        {t('common:actions.add')}
                       </Button>
                     </div>
                     {manualTopics.length ? (
                       <ul className="flex flex-wrap gap-2">
-                        {manualTopics.map((t) => (
-                          <li key={t} className="inline-flex items-center gap-1 rounded-full border border-line bg-brand-soft py-1 pl-3 pr-1 text-sm font-medium text-brand-ink">
-                            {t}
-                            <button type="button" onClick={() => setManualTopics((ts) => ts.filter((x) => x !== t))} aria-label={`Remove ${t}`} className="rounded-full p-1 hover:bg-surface-3">
+                        {manualTopics.map((topic) => (
+                          <li key={topic} className="inline-flex items-center gap-1 rounded-full border border-line bg-brand-soft py-1 pl-3 pr-1 text-sm font-medium text-brand-ink">
+                            {topic}
+                            <button type="button" onClick={() => setManualTopics((ts) => ts.filter((x) => x !== topic))} aria-label={t('aiNew.data.removeTopic', { topic })} className="rounded-full p-1 hover:bg-surface-3">
                               <X className="size-3.5" aria-hidden />
                             </button>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-xs text-ink-3">Type a topic and press Enter or Add. Separate several with commas.</p>
+                      <p className="text-xs text-ink-3">{t('aiNew.data.manualHint')}</p>
                     )}
                   </div>
                 ) : gaps.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-line px-4 py-4 text-sm text-ink-3">
-                    <p>No exam results for {subject} in this class yet, so there are no topics to detect.</p>
+                    <p>{t('aiNew.data.noResults', { subject })}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <ButtonLink to="/diagnostics/new" size="sm" variant="secondary" icon={<FileSearch className="size-4" aria-hidden />}>
-                        Analyse exam results
+                        {t('shared.analyseExam')}
                       </ButtonLink>
                       <Button size="sm" variant="secondary" onClick={() => setMode('manual')}>
-                        Type my own topics
+                        {t('aiNew.data.typeOwnTopics')}
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <>
                     <p className="mb-2 text-xs text-ink-3">
-                      Detected from the class’s exam results. Topics where a student needs support are ticked; untick any you don’t want.
+                      {t('aiNew.data.autoHint')}
                     </p>
                     <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                       {gaps.map((g) => {
@@ -329,12 +344,12 @@ export function AiAssessmentNewPage() {
                                       style={{ width: `${g.average}%` }}
                                     />
                                   </span>
-                                  <span className="tabular text-xs text-ink-3">Class mastery {g.average}%</span>
+                                  <span className="tabular text-xs text-ink-3">{t('aiNew.data.classMastery', { percent: g.average })}</span>
                                 </span>
                               </span>
                               <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
-                                {g.needsSupport > 0 && <StatusBadge tone="bad">{g.needsSupport} need support</StatusBadge>}
-                                <StatusBadge tone="warn">{g.developing} developing</StatusBadge>
+                                {g.needsSupport > 0 && <StatusBadge tone="bad">{t('aiNew.data.needSupport', { count: g.needsSupport })}</StatusBadge>}
+                                <StatusBadge tone="warn">{t('aiNew.data.developing', { count: g.developing })}</StatusBadge>
                               </span>
                             </label>
                           </li>
@@ -348,67 +363,74 @@ export function AiAssessmentNewPage() {
           </Card>
 
           <Card>
-            <CardHeader title="2. Your report & notes" description="Optional. Paste a report, observations or anything the AI should take into account." />
+            <CardHeader title={t('aiNew.notes.title')} description={t('aiNew.notes.description')} />
             <CardBody className="space-y-3">
               <TextArea
-                label="Report notes"
+                label={t('aiNew.notes.label')}
                 rows={5}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g. Many learners mix up the order in a ratio. Word problems with money were the weakest items in last week's quiz."
-                hint="Your notes and any uploaded file go to the AI as they are, including any names in them. Leave learners’ names out: say “some learners” instead."
+                placeholder={t('aiNew.notes.placeholder')}
+                hint={t('aiNew.notes.hint')}
               />
               <div className="flex flex-wrap items-center gap-3">
                 <input ref={fileRef} type="file" accept=".txt,.csv,text/plain,text/csv" className="sr-only" onChange={onFile} tabIndex={-1} />
                 <Button variant="secondary" size="sm" icon={<FileUp className="size-4" aria-hidden />} onClick={() => fileRef.current?.click()}>
-                  Upload report file
+                  {t('aiNew.notes.upload')}
                 </Button>
-                <span className="text-xs text-ink-3">{fileName ? `Added: ${fileName}` : '.txt or .csv — its text is added to your notes'}</span>
+                <span className="text-xs text-ink-3">{fileName ? t('aiNew.notes.added', { name: fileName }) : t('aiNew.notes.fileHint')}</span>
               </div>
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="3. Assessment settings" />
+            <CardHeader title={t('aiNew.settings.title')} />
             <CardBody className="space-y-5">
               <div className="flex flex-wrap gap-x-8 gap-y-5">
                 <div>
-                  <p className="mb-2 text-sm font-medium text-ink">Number of questions</p>
-                  <SegmentedControl label="Number of questions" value={count} onChange={setCount} options={COUNTS.map((c) => ({ id: c, label: c }))} />
+                  <p className="mb-2 text-sm font-medium text-ink">{t('aiNew.settings.questionCount')}</p>
+                  <SegmentedControl label={t('aiNew.settings.questionCount')} value={count} onChange={setCount} options={COUNTS.map((c) => ({ id: c, label: c }))} />
                 </div>
                 <div>
-                  <p className="mb-2 text-sm font-medium text-ink">Difficulty</p>
-                  <SegmentedControl label="Difficulty" value={difficulty} onChange={setDifficulty} options={DIFFICULTIES.map((d) => ({ id: d, label: DIFFICULTY_LABEL[d] }))} />
+                  <p className="mb-2 text-sm font-medium text-ink">{t('aiNew.settings.difficulty')}</p>
+                  <SegmentedControl label={t('aiNew.settings.difficulty')} value={difficulty} onChange={setDifficulty} options={DIFFICULTIES.map((d) => ({ id: d, label: DIFFICULTY_LABEL[d] }))} />
                 </div>
               </div>
               <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
                 <fieldset>
-                  <legend className="mb-2 text-sm font-medium text-ink">Question types</legend>
+                  <legend className="mb-2 text-sm font-medium text-ink">{t('aiNew.settings.questionTypes')}</legend>
                   <div className="flex flex-wrap gap-4">
-                    {TYPES.map((t) => (
-                      <label key={t} className="flex items-center gap-2 text-sm text-ink-2">
-                        <input type="checkbox" checked={types.includes(t)} onChange={() => setTypes((x) => toggle(x, t))} className="size-4 rounded border-line-strong accent-brand-600" />
-                        {QUESTION_TYPE_LABEL[t]}
+                    {TYPES.map((type) => (
+                      <label key={type} className="flex items-center gap-2 text-sm text-ink-2">
+                        <input type="checkbox" checked={types.includes(type)} onChange={() => setTypes((x) => toggle(x, type))} className="size-4 rounded border-line-strong accent-brand-600" />
+                        {QUESTION_TYPE_LABEL[type]}
                       </label>
                     ))}
                   </div>
-                  <p className="mt-2 text-xs text-ink-3">Written work is done on paper: the student uploads a photo and the AI marks it against the model answer. You can read every photo.</p>
+                  <p className="mt-2 text-xs text-ink-3">{t('aiNew.settings.writtenHint')}</p>
                 </fieldset>
-                <TextField label="Due date" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-48" hint={dueDate ? undefined : 'Needed before the draft can be sent.'} />
+                <TextField label={t('shared.dueDate')} type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-48" hint={dueDate ? undefined : t('aiNew.settings.dueHint')} />
+                <SelectField
+                  label={t('shared.contentLanguage')}
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as Language)}
+                  options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+                  className="w-48"
+                />
                 <Button size="lg" disabled={!canGenerate || busy} onClick={() => void generate()} icon={<Sparkles className="size-4" aria-hidden />}>
-                  Generate assessment
+                  {t('aiNew.settings.generate')}
                 </Button>
               </div>
               <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-2">
-                <SummaryLine ok={selected.length > 0}>{selected.length ? `${selected.length} gap${selected.length > 1 ? 's' : ''}: ${selected.join(', ')}` : 'No gap selected'}</SummaryLine>
-                <SummaryLine ok={recipients.length > 0}>{recipients.length} student{recipients.length === 1 ? '' : 's'} selected</SummaryLine>
+                <SummaryLine ok={selected.length > 0}>{selected.length ? t('aiNew.summary.gaps', { count: selected.length, topics: selected.join(', ') }) : t('aiNew.summary.noGap')}</SummaryLine>
+                <SummaryLine ok={recipients.length > 0}>{t('aiNew.summary.studentsSelected', { count: recipients.length })}</SummaryLine>
                 <SummaryLine ok={types.length > 0 && (live || available > 0)}>
-                  {live ? Number(count) : Math.min(Number(count), available)} questions · {DIFFICULTY_LABEL[difficulty]}
+                  {t('aiNew.summary.questionsLine', { count: live ? Number(count) : Math.min(Number(count), available), difficulty: DIFFICULTY_LABEL[difficulty] })}
                 </SummaryLine>
               </ul>
               {!live && selected.length > 0 && available < Number(count) && (
                 <p className="rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn-ink">
-                  Only {available} questions are available for {selected.length === 1 ? 'this gap' : 'these gaps'}. Select another gap or question type for a longer assessment.
+                  {t('aiNew.summary.onlyAvailable', { count: selected.length, available })}
                 </p>
               )}
             </CardBody>
@@ -418,12 +440,8 @@ export function AiAssessmentNewPage() {
         <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <Card>
             <CardHeader
-              title="Who receives it"
-              description={
-                mode === 'manual'
-                  ? `${recipients.length} of ${candidates.length} students in the class (untick any who don’t need it)`
-                  : `${recipients.length} of ${candidates.length} students with these gaps`
-              }
+              title={t('aiNew.recipients.title')}
+              description={t(mode === 'manual' ? 'aiNew.recipients.manual' : 'aiNew.recipients.auto', { chosen: recipients.length, total: candidates.length })}
               icon={<Users className="size-5" aria-hidden />}
             />
             {mode === 'auto' && (
@@ -438,13 +456,13 @@ export function AiAssessmentNewPage() {
                   }}
                   className="size-4 rounded border-line-strong accent-brand-600"
                 />
-                Also include students who are still developing
+                {t('aiNew.recipients.includeDeveloping')}
               </label>
             </div>
             )}
             {candidates.length === 0 ? (
               <p className="px-6 py-5 text-sm text-ink-3">
-                {mode === 'manual' ? 'This class has no students yet.' : 'Choose at least one topic to see the students who need it.'}
+                {mode === 'manual' ? t('aiNew.recipients.noStudents') : t('aiNew.recipients.chooseTopic')}
               </p>
             ) : (
               <ul className="max-h-72 divide-y divide-line overflow-y-auto">
@@ -476,14 +494,14 @@ export function AiAssessmentNewPage() {
           <AssistantCard
             chat={chat}
             busy={busy}
-            description="Drafts assessments here, and answers anything — how to teach a topic, what a question tests, what to tell parents."
-            emptyHint="For example “How do I teach ratio better to this class?” or “What should the parents practise at home?”. Press Generate assessment and the draft appears here too."
-            attachment={(t) =>
-              t.draft ? (
-                <DraftCard draft={t.draft} onOpen={() => void open(t.draft!)} />
-              ) : t.retry ? (
+            description={t('aiNew.assistant.description')}
+            emptyHint={t('aiNew.assistant.emptyHint')}
+            attachment={(turn) =>
+              turn.draft ? (
+                <DraftCard draft={turn.draft} onOpen={() => void open(turn.draft!)} />
+              ) : turn.retry ? (
                 <Button size="sm" variant="secondary" className="mt-3" disabled={busy} onClick={() => void generate()} icon={<RefreshCw className="size-4" aria-hidden />}>
-                  Try again
+                  {t('common:actions.tryAgain')}
                 </Button>
               ) : null
             }
@@ -505,6 +523,7 @@ function SummaryLine({ ok, children }: { ok: boolean; children: ReactNode }) {
 
 /** The drafted assessment, attached to the AI's reply. */
 function DraftCard({ draft, onOpen }: { draft: AiDraft; onOpen: () => void }) {
+  const { t } = useTranslation('staffAi')
   const n = draft.questions.length
   const s = draft.studentIds.length
   return (
@@ -516,12 +535,12 @@ function DraftCard({ draft, onOpen }: { draft: AiDraft; onOpen: () => void }) {
         <div className="min-w-0">
           <p className="truncate font-semibold text-ink">{draft.title}</p>
           <p className="text-xs text-ink-3">
-            {n} question{n === 1 ? '' : 's'} · {s} student{s === 1 ? '' : 's'} · {draft.subject} · {DIFFICULTY_LABEL[draft.difficulty]}
+            {t('shared.questions', { count: n })} · {t('shared.students', { count: s })} · {draft.subject} · {DIFFICULTY_LABEL[draft.difficulty]}
           </p>
         </div>
       </div>
       <Button size="sm" onClick={onOpen} icon={<ArrowRight className="size-4" aria-hidden />}>
-        Open and review
+        {t('aiNew.openReview')}
       </Button>
     </div>
   )

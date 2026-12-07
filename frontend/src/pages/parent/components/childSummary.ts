@@ -1,5 +1,6 @@
 import { getClass } from '../../../data/classes'
 import { getGuidanceForStudent } from '../../../data/guidance'
+import i18n from '../../../i18n'
 import { hasResults, levelFromScore } from '../../../lib/competency'
 import type { CompetencyScore, Student } from '../../../types'
 
@@ -22,10 +23,10 @@ export function getChildSummary(child: Student) {
   const approvedNote = guidance?.status === 'approved' ? guidance.outputs.parentNote : null
 
   const tips: HomeTip[] = []
-  if (approvedNote) tips.push({ id: `gd-${child.id}`, title: `Practise ${child.currentFocus.toLowerCase()} together`, tip: approvedNote, minutes: 10 })
+  if (approvedNote) tips.push({ id: `gd-${child.id}`, title: i18n.t('parent:summary.practiseTogether', { topic: child.currentFocus.toLowerCase() }), tip: approvedNote, minutes: 10 })
 
   return {
-    className: getClass(child.classId)?.name ?? 'Class not set',
+    className: getClass(child.classId)?.name ?? i18n.t('parent:summary.classNotSet'),
     // null: nothing has been assessed yet, so there is no level to show (not "needs more practice").
     overallLevel: hasResults(child) ? levelFromScore(child.average) : null,
     // '' when there are no results: there is no term to compare with.
@@ -38,7 +39,7 @@ export function getChildSummary(child: Student) {
 }
 
 function trendWords(trend: number): string {
-  if (trend > 0) return 'Improving since last term'
-  if (trend < 0) return 'A little lower than last term'
-  return 'Steady since last term'
+  if (trend > 0) return i18n.t('parent:summary.improving')
+  if (trend < 0) return i18n.t('parent:summary.lower')
+  return i18n.t('parent:summary.steady')
 }

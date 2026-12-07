@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { BarList } from '../../../components/charts/BarList'
 import { LineChart, chartRange } from '../../../components/charts/LineChart'
 import { toneForScore } from '../../../components/ui/ProgressBar'
@@ -9,10 +10,12 @@ import { getStudentsByClass } from '../../../data/students'
 import { LEVEL_LABEL, averageLabel, levelFromScore } from '../../../lib/competency'
 import { formatDate, formatSignedPoints } from '../../../lib/format'
 import type { SchoolClass } from '../../../types'
+import { assessmentTypeKey } from '../assessmentTypes'
 import { DocSection, DocStats, DocTable } from './ReportDocument'
 import { inDateRange, type ReportFilters } from './types'
 
 export function ClassReport({ cls, filters }: { cls: SchoolClass; filters: ReportFilters }) {
+  const { t } = useTranslation('staff')
   const bySubject = (subject: string) => filters.subject === 'all' || subject === filters.subject
   const students = getStudentsByClass(cls.id)
   const needing = students.filter((s) => s.needsSupport).sort((a, b) => a.average - b.average)
@@ -30,16 +33,16 @@ export function ClassReport({ cls, filters }: { cls: SchoolClass; filters: Repor
       </p>
       <DocStats
         items={[
-          { label: 'Students', value: students.length },
-          { label: 'Class average', value: classAverageLabel(cls) },
-          { label: 'Change vs last term', value: formatSignedPoints(cls.trend) },
-          { label: 'Needing support', value: needing.length },
+          { label: t('common:words.students'), value: students.length },
+          { label: t('shared.classAverage'), value: classAverageLabel(cls) },
+          { label: t('shared.changeVsLastTerm'), value: formatSignedPoints(cls.trend) },
+          { label: t('shared.needingSupport'), value: needing.length },
         ]}
       />
-      <DocSection title="Class average trend" description="Class average across recent assessment periods (%)">
-        <LineChart ariaLabel={`${cls.name} average trend`} series={[{ name: 'Class average', points: trend, color: 'var(--color-series-1)' }]} {...chartRange([{ points: trend }])} height={200} />
+      <DocSection title={t('reports.class.trendTitle')} description={t('reports.class.trendDescription')}>
+        <LineChart ariaLabel={t('shared.averageTrendOf', { name: cls.name })} series={[{ name: t('shared.classAverage'), points: trend, color: 'var(--color-series-1)' }]} {...chartRange([{ points: trend }])} height={200} />
       </DocSection>
-      <DocSection title="Competency averages" description="Average mastery per competency">
+      <DocSection title={t('reports.class.competencyAverages')} description={t('reports.class.competencyAveragesDescription')}>
         {competencies.length ? (
           <BarList
             items={competencies.map((c) => ({
@@ -51,43 +54,43 @@ export function ClassReport({ cls, filters }: { cls: SchoolClass; filters: Repor
             }))}
           />
         ) : (
-          <p className="text-sm text-ink-3">No competencies tracked for this subject.</p>
+          <p className="text-sm text-ink-3">{t('reports.class.noCompetencies')}</p>
         )}
       </DocSection>
-      <DocSection title="Common competency gaps">
+      <DocSection title={t('shared.commonCompetencyGaps')}>
         <DocTable
-          caption="Common competency gaps"
+          caption={t('shared.commonCompetencyGaps')}
           rows={gaps}
           rowKey={(g) => g.competency}
           columns={[
-            { header: 'Competency', cell: (g) => <span className="font-medium">{g.competency}</span> },
-            { header: 'Subject', cell: (g) => <span className="text-ink-2">{g.subject}</span> },
-            { header: 'Students needing support', align: 'right', cell: (g) => g.studentsAffected },
+            { header: t('common:words.competency'), cell: (g) => <span className="font-medium">{g.competency}</span> },
+            { header: t('common:words.subject'), cell: (g) => <span className="text-ink-2">{g.subject}</span> },
+            { header: t('shared.studentsNeedingSupport'), align: 'right', cell: (g) => g.studentsAffected },
           ]}
         />
       </DocSection>
-      <DocSection title="Students needing support" description={`${needing.length} of ${students.length} students`}>
+      <DocSection title={t('shared.studentsNeedingSupport')} description={t('reports.class.needingOfTotal', { needing: needing.length, total: students.length })}>
         <DocTable
-          caption="Students needing support"
+          caption={t('shared.studentsNeedingSupport')}
           rows={needing}
           rowKey={(s) => s.id}
           columns={[
-            { header: 'Student', cell: (s) => <span className="font-medium">{s.name}</span> },
-            { header: 'Current focus', cell: (s) => <span className="text-ink-2">{s.currentFocus}</span> },
-            { header: 'Average', align: 'right', cell: (s) => averageLabel(s) },
+            { header: t('common:words.student'), cell: (s) => <span className="font-medium">{s.name}</span> },
+            { header: t('shared.currentFocus'), cell: (s) => <span className="text-ink-2">{s.currentFocus}</span> },
+            { header: t('common:words.average'), align: 'right', cell: (s) => averageLabel(s) },
           ]}
         />
       </DocSection>
-      <DocSection title="Assessments in period">
+      <DocSection title={t('reports.class.assessmentsInPeriod')}>
         <DocTable
-          caption="Assessments in period"
+          caption={t('reports.class.assessmentsInPeriod')}
           rows={assessments}
           rowKey={(a) => a.id}
           columns={[
-            { header: 'Date', cell: (a) => <span className="whitespace-nowrap">{formatDate(a.date)}</span> },
-            { header: 'Assessment', cell: (a) => a.title },
-            { header: 'Type', cell: (a) => <span className="text-ink-2">{a.type}</span> },
-            { header: 'Class average', align: 'right', cell: (a) => (a.average !== undefined ? `${a.average}%` : '—') },
+            { header: t('common:words.date'), cell: (a) => <span className="whitespace-nowrap">{formatDate(a.date)}</span> },
+            { header: t('common:words.assessment'), cell: (a) => a.title },
+            { header: t('common:words.type'), cell: (a) => <span className="text-ink-2">{t(assessmentTypeKey(a.type), { defaultValue: a.type })}</span> },
+            { header: t('shared.classAverage'), align: 'right', cell: (a) => (a.average !== undefined ? `${a.average}%` : '—') },
           ]}
         />
       </DocSection>

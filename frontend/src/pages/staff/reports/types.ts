@@ -11,11 +11,12 @@ export interface ReportFilters {
   subject: Subject | 'all'
 }
 
-export const REPORT_TITLES: Record<ReportType, string> = {
-  student: 'Student report',
-  class: 'Class report',
-  subject: 'Subject performance report',
-  competency: 'Competency report',
+/** The translation key (in the `staff` texts) of each report's title. */
+export const REPORT_TITLE_KEYS: Record<ReportType, string> = {
+  student: 'reports.titles.student',
+  class: 'reports.titles.class',
+  subject: 'reports.titles.subject',
+  competency: 'reports.titles.competency',
 }
 
 /** True when an ISO date falls within the optional from/to range (inclusive). */

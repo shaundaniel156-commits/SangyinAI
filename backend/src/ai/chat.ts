@@ -1,5 +1,6 @@
 import { aiChatStream } from './ask.ts'
 import { frameworkName } from './institution.ts'
+import { languageInstruction, languageName, type ContentLanguage } from './language.ts'
 
 // "Ask Sangezi Academia": an open conversation with the AI. Who is asking decides how it helps: a teacher or admin gets
 // a teaching assistant, a student a tutor, a parent help with supporting their child at home.
@@ -16,6 +17,8 @@ export interface ChatContext {
   facts?: string
   /** Where the user is in the app and what they are doing right now, if the page says. */
   context?: string
+  /** The language to answer in. Left out: English. */
+  language?: ContentLanguage
 }
 
 const LEVEL_LABEL: Record<string, string> = { primary: 'a primary school', secondary: 'a secondary school', mixed: 'a primary and secondary school', university: 'a university' }
@@ -68,10 +71,13 @@ How to help:
 How to answer:
 ${STYLE}`
 
-function systemPrompt({ school, user, facts, context }: ChatContext): string {
+function systemPrompt({ school, user, facts, context, language = 'en' }: ChatContext): string {
   const who = user.role === 'student' ? STUDENT : user.role === 'parent' ? PARENT : STAFF(user.name, user.role)
   return `You are Sangezi Academia, the assistant inside the Sangezi Academia app at ${school.name}, ${LEVEL_LABEL[school.type] ?? 'a school'} in Uganda following the ${frameworkName(school.framework)}.
-${who}${facts ? `\n\nWhat is known: ${facts.trim()}` : ''}${context ? `\n\nWhere they are in the app right now: ${context.trim()}` : ''}`
+${who}${facts ? `\n\nWhat is known: ${facts.trim()}` : ''}${context ? `\n\nWhere they are in the app right now: ${context.trim()}` : ''}${
+    // The language rules, and one more for a conversation: a person may ask for a single answer in another language.
+    language === 'en' ? '' : `\n\n${languageInstruction(language)}\nAnswer in ${languageName(language)} even when the person writes in another language. Only when they plainly ask for an answer in another language (a translation, for example), give that answer as they ask.`
+  }`
 }
 
 /** The AI's reply, piece by piece as it writes it. Throws when the AI can't be reached (the caller tells the user). */

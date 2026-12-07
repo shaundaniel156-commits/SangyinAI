@@ -1,4 +1,5 @@
 import { CheckCircle2, CircleAlert } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Card, CardHeader } from '../../../components/ui/Card'
 import { ProgressBar } from '../../../components/ui/ProgressBar'
 import { DATA_QUALITY } from '../../../data/performance'
@@ -6,9 +7,10 @@ import { cn } from '../../../lib/cn'
 
 /** Completeness indicators that affect the reliability of diagnostics. */
 export function DataQualityCard() {
+  const { t } = useTranslation('admin')
   return (
     <Card>
-      <CardHeader title="Data quality" description="Completeness of records used for diagnostics" />
+      <CardHeader title={t('dataQuality.title')} description={t('dataQuality.description')} />
       <ul className="space-y-4 p-5">
         {DATA_QUALITY.map((d) => {
           const complete = d.value >= d.total
@@ -20,7 +22,7 @@ export function DataQualityCard() {
                   <Icon className={cn('mt-0.5 size-4 shrink-0', complete ? 'text-good' : 'text-warn')} aria-hidden />
                   <span>
                     {d.label}
-                    <span className="sr-only">{complete ? ' (complete)' : ' (incomplete)'}</span>
+                    <span className="sr-only">{' '}{complete ? t('dataQuality.complete') : t('dataQuality.incomplete')}</span>
                   </span>
                 </span>
                 <span className="tabular shrink-0 font-medium text-ink">

@@ -1,5 +1,6 @@
 import { CalendarDays, ClipboardList, FileUp, Save } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ChartContainer } from '../../components/charts/ChartContainer'
 import { ColumnChart } from '../../components/charts/ColumnChart'
@@ -24,16 +25,18 @@ import { levelFromScore } from '../../lib/competency'
 import { cn } from '../../lib/cn'
 import { formatDate } from '../../lib/format'
 import type { Assessment } from '../../types'
+import { assessmentTypeKey } from './assessmentTypes'
 
 export function AssessmentDetailPage() {
   const { id = '' } = useParams()
+  const { t } = useTranslation('staff')
   const assessment = getAssessment(id)
   const [tab, setTab] = useState<'results' | 'entry'>(assessment?.status === 'awaiting_scores' ? 'entry' : 'results')
 
   if (!assessment) {
     return (
       <Card>
-        <EmptyState icon={ClipboardList} title="Assessment not found" action={<ButtonLink to="/assessments">Back to assessments</ButtonLink>} />
+        <EmptyState icon={ClipboardList} title={t('assessmentDetail.notFound')} action={<ButtonLink to="/assessments">{t('assessmentDetail.backToAssessments')}</ButtonLink>} />
       </Card>
     )
   }
@@ -52,18 +55,18 @@ export function AssessmentDetailPage() {
   return (
     <>
       <PageHeader
-        back={{ to: '/assessments', label: 'Assessments' }}
+        back={{ to: '/assessments', label: t('common:words.assessments') }}
         title={assessment.title}
-        description={`${cls?.name} · ${assessment.subject} · Max score ${assessment.maxScore}`}
+        description={`${cls?.name} · ${assessment.subject} · ${t('assessmentDetail.maxScore', { max: assessment.maxScore })}`}
         meta={
           <>
             <AssessmentStatusBadge status={assessment.status} />
-            <StatusBadge>{assessment.type}</StatusBadge>
-            {assessment.aiAssessmentId && <StatusBadge tone="accent">Done online · scores entered automatically</StatusBadge>}
+            <StatusBadge>{t(assessmentTypeKey(assessment.type), { defaultValue: assessment.type })}</StatusBadge>
+            {assessment.aiAssessmentId && <StatusBadge tone="accent">{t('assessmentDetail.doneOnline')}</StatusBadge>}
             <StatusBadge icon={CalendarDays}>{formatDate(assessment.date)}</StatusBadge>
-            {assessment.topics.map((t) => (
-              <StatusBadge key={t} tone="info">
-                {t}
+            {assessment.topics.map((topic) => (
+              <StatusBadge key={topic} tone="info">
+                {topic}
               </StatusBadge>
             ))}
           </>
@@ -71,47 +74,47 @@ export function AssessmentDetailPage() {
         actions={
           assessment.aiAssessmentId ? (
             <ButtonLink to={`/ai-assessments/${assessment.aiAssessmentId}`} variant="secondary" icon={<ClipboardList className="size-4" aria-hidden />}>
-              Questions and who has done it
+              {t('assessmentDetail.questionsAndProgress')}
             </ButtonLink>
           ) : (
             <ButtonLink to="/assessments/import" variant="secondary" icon={<FileUp className="size-4" aria-hidden />}>
-              Import results
+              {t('shared.importResults')}
             </ButtonLink>
           )
         }
       />
 
       <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        <Metric label="Class average" value={assessment.average !== undefined ? `${assessment.average}%` : '—'} />
-        <Metric label="Highest" value={scored.length ? `${Math.max(...scored)}%` : '—'} />
-        <Metric label="Lowest" value={scored.length ? `${Math.min(...scored)}%` : '—'} />
-        <Metric label="Scores entered" value={`${assessment.scoresEntered} / ${results.length}`} />
+        <Metric label={t('shared.classAverage')} value={assessment.average !== undefined ? `${assessment.average}%` : '—'} />
+        <Metric label={t('assessmentDetail.highest')} value={scored.length ? `${Math.max(...scored)}%` : '—'} />
+        <Metric label={t('assessmentDetail.lowest')} value={scored.length ? `${Math.min(...scored)}%` : '—'} />
+        <Metric label={t('shared.scoresEntered')} value={`${assessment.scoresEntered} / ${results.length}`} />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <div className="px-4 pt-2">
             <Tabs
-              label="Assessment views"
+              label={t('assessmentDetail.viewsLabel')}
               value={tab}
               onChange={setTab}
               tabs={[
-                { id: 'results', label: 'Student results' },
-                { id: 'entry', label: 'Score entry' },
+                { id: 'results', label: t('assessmentDetail.studentResults') },
+                { id: 'entry', label: t('assessmentDetail.scoreEntry') },
               ]}
             />
           </div>
           {tab === 'results' ? <ResultsTable assessment={assessment} /> : <ScoreEntry assessment={assessment} />}
         </Card>
         <ChartContainer
-          title="Result distribution"
-          description="Number of students per score band"
-          table={{ headers: ['Score band', 'Students'], rows: bands.map((b) => [b.label, b.value]) }}
+          title={t('assessmentDetail.distributionTitle')}
+          description={t('assessmentDetail.distributionDescription')}
+          table={{ headers: [t('assessmentDetail.scoreBand'), t('common:words.students')], rows: bands.map((b) => [b.label, b.value]) }}
         >
           {scored.length ? (
-            <ColumnChart data={bands} ariaLabel="Distribution of student scores" height={200} />
+            <ColumnChart data={bands} ariaLabel={t('assessmentDetail.distributionLabel')} height={200} />
           ) : (
-            <EmptyState icon={ClipboardList} title="No scores yet" description="Enter or import scores to see the distribution." />
+            <EmptyState icon={ClipboardList} title={t('assessmentDetail.noScoresTitle')} description={t('assessmentDetail.noScoresDescription')} />
           )}
         </ChartContainer>
       </div>
@@ -129,17 +132,18 @@ function Metric({ label, value }: { label: string; value: string }) {
 }
 
 function ResultsTable({ assessment }: { assessment: Assessment }) {
+  const { t } = useTranslation('staff')
   const results = getAssessmentResults(assessment)
   return (
     <DataTable
-      caption="Student results"
+      caption={t('assessmentDetail.studentResults')}
       rows={results}
       rowKey={(r) => r.studentId}
       pageSize={10}
       columns={[
         {
           id: 'student',
-          header: 'Student',
+          header: t('common:words.student'),
           cell: (r) => {
             const s = getStudent(r.studentId)
             return (
@@ -152,9 +156,9 @@ function ResultsTable({ assessment }: { assessment: Assessment }) {
         },
         {
           id: 'score',
-          header: 'Score',
+          header: t('common:words.score'),
           align: 'right',
-          cell: (r) => (r.score === null ? <span className="text-ink-3">Not entered</span> : <span className="tabular">{r.score} / {assessment.maxScore}</span>),
+          cell: (r) => (r.score === null ? <span className="text-ink-3">{t('assessmentDetail.notEntered')}</span> : <span className="tabular">{r.score} / {assessment.maxScore}</span>),
         },
         {
           id: 'pct',
@@ -165,7 +169,7 @@ function ResultsTable({ assessment }: { assessment: Assessment }) {
         },
         {
           id: 'level',
-          header: 'Level',
+          header: t('shared.level'),
           hideBelow: 'md',
           cell: (r) => (r.score === null ? null : <LevelBadge level={levelFromScore((r.score / assessment.maxScore) * 100)} />),
         },
@@ -176,6 +180,7 @@ function ResultsTable({ assessment }: { assessment: Assessment }) {
 
 function ScoreEntry({ assessment }: { assessment: Assessment }) {
   const { notify } = useToast()
+  const { t } = useTranslation('staff')
   const initial = useMemo(() => getAssessmentResults(assessment), [assessment])
   const [scores, setScores] = useState<Record<string, string>>(() =>
     Object.fromEntries(initial.map((r) => [r.studentId, r.score === null ? '' : String(r.score)])),
@@ -189,14 +194,14 @@ function ScoreEntry({ assessment }: { assessment: Assessment }) {
   // Saves only the rows that changed (an emptied score clears it), then reloads so averages and status update.
   const save = async () => {
     if (!live) {
-      notify('Scores kept on this screen', { tone: 'info', description: 'Offline — not saved. Sign in while connected to save scores.' })
+      notify(t('assessmentDetail.toast.keptTitle'), { tone: 'info', description: t('assessmentDetail.toast.keptDescription') })
       return
     }
     const changed = initial.filter((r) => {
       const v = scores[r.studentId] ?? ''
       return v !== (r.score === null ? '' : String(r.score)) || (remarks[r.studentId] ?? '') !== (r.remark ?? '')
     })
-    if (!changed.length) return notify('No changes to save', { tone: 'info' })
+    if (!changed.length) return notify(t('assessmentDetail.toast.noChanges'), { tone: 'info' })
     setSaving(true)
     try {
       await api(`/assessments/${assessment.id}/results`, {
@@ -204,9 +209,9 @@ function ScoreEntry({ assessment }: { assessment: Assessment }) {
         body: { results: changed.map((r) => ({ studentId: r.studentId, score: scores[r.studentId] ? Number(scores[r.studentId]) : null, ...(remarks[r.studentId] ? { remark: remarks[r.studentId] } : {}) })) },
       })
       await refresh()
-      notify('Scores saved', { description: `${changed.length} student${changed.length === 1 ? '' : 's'} updated.` })
+      notify(t('assessmentDetail.toast.saved'), { description: t('assessmentDetail.toast.updated', { count: changed.length }) })
     } catch (error) {
-      notify('Scores not saved', { tone: 'info', description: (error as Error).message })
+      notify(t('assessmentDetail.toast.notSaved'), { tone: 'info', description: (error as Error).message })
     } finally {
       setSaving(false)
     }
@@ -218,8 +223,8 @@ function ScoreEntry({ assessment }: { assessment: Assessment }) {
     <div>
       <div className="flex flex-col gap-3 border-b border-line px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-2">
-          <span className="tabular font-medium text-ink">{entered}</span> of {initial.length} scores entered · max {assessment.maxScore}
-          {invalid > 0 && <span className="ml-2 font-medium text-bad-ink">{invalid} out of range</span>}
+          <Trans t={t} i18nKey="assessmentDetail.entryProgress" values={{ entered, total: initial.length, max: assessment.maxScore }} components={[<span key="0" className="tabular font-medium text-ink" />]} />
+          {invalid > 0 && <span className="ml-2 font-medium text-bad-ink">{t('assessmentDetail.outOfRange', { n: invalid })}</span>}
         </p>
         <Button
           size="sm"
@@ -227,17 +232,17 @@ function ScoreEntry({ assessment }: { assessment: Assessment }) {
           disabled={invalid > 0 || saving}
           onClick={save}
         >
-          {saving ? 'Saving…' : 'Save scores'}
+          {saving ? t('common:state.saving') : t('assessmentDetail.saveScores')}
         </Button>
       </div>
       <div className="max-h-[560px] overflow-y-auto">
         <table className="w-full text-sm">
-          <caption className="sr-only">Score entry</caption>
+          <caption className="sr-only">{t('assessmentDetail.scoreEntry')}</caption>
           <thead className="sticky top-0 z-10 bg-surface-2">
             <tr className="border-b border-line">
-              <th scope="col" className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">Student</th>
-              <th scope="col" className="w-32 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">Score</th>
-              <th scope="col" className="hidden px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3 md:table-cell">Remark (optional)</th>
+              <th scope="col" className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">{t('common:words.student')}</th>
+              <th scope="col" className="w-32 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3">{t('common:words.score')}</th>
+              <th scope="col" className="hidden px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-3 md:table-cell">{t('shared.remarkOptional')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -267,10 +272,10 @@ function ScoreEntry({ assessment }: { assessment: Assessment }) {
                   </td>
                   <td className="hidden px-4 py-2 md:table-cell">
                     <input
-                      aria-label={`Remark for ${s?.name}`}
+                      aria-label={t('assessmentDetail.remarkFor', { name: s?.name })}
                       value={remarks[r.studentId] ?? ''}
                       onChange={(e) => setRemarks((x) => ({ ...x, [r.studentId]: e.target.value }))}
-                      placeholder="e.g. absent, observed strategy…"
+                      placeholder={t('assessmentDetail.remarkPlaceholder')}
                       className={cn(inputClasses, 'h-9')}
                     />
                   </td>
@@ -281,7 +286,7 @@ function ScoreEntry({ assessment }: { assessment: Assessment }) {
         </table>
       </div>
       <div className="p-4">
-        {!live && <DemoNotice>Offline — scores entered here are kept only on this screen and are not saved.</DemoNotice>}
+        {!live && <DemoNotice>{t('assessmentDetail.offlineNotice')}</DemoNotice>}
       </div>
     </div>
   )

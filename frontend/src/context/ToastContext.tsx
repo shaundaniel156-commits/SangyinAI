@@ -1,5 +1,6 @@
 import { CheckCircle2, Info, X } from 'lucide-react'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 
 type ToastTone = 'success' | 'info'
@@ -20,6 +21,7 @@ let nextId = 1
 
 /** Lightweight frontend feedback messages (used for prototype-only actions). */
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t: translate } = useTranslation('ui')
   const [toasts, setToasts] = useState<Toast[]>([])
 
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), [])
@@ -59,7 +61,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => dismiss(t.id)}
                 className="rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink"
-                aria-label="Dismiss"
+                aria-label={translate('toast.dismiss')}
               >
                 <X className="size-4" aria-hidden />
               </button>

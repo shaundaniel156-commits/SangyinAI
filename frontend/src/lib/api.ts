@@ -1,4 +1,4 @@
-import { contentLanguage } from '../i18n'
+import i18n, { contentLanguage } from '../i18n'
 
 /** Where the backend lives, and the sign-in token sent with every request to it. */
 // The live site always goes through its own /api address (vercel.json forwards it to the backend),
@@ -92,10 +92,10 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
       body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
     })
   } catch {
-    throw new ApiError(0, 'The server could not be reached. Check your connection and try again.')
+    throw new ApiError(0, i18n.t('common:errors.unreachable'))
   }
   if (res.status === 204) return undefined as T
   const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string }
-  if (!res.ok) throw new ApiError(res.status, body.message ?? body.error ?? `The server replied ${res.status}.`)
+  if (!res.ok) throw new ApiError(res.status, body.message ?? body.error ?? i18n.t('common:errors.serverReplied', { status: res.status }))
   return body as T
 }

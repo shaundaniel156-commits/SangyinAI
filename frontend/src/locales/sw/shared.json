@@ -1,0 +1,97 @@
+{
+  "notifications": {
+    "title": "Arifa",
+    "descriptionSimple": "Taarifa kuhusu kujifunza, matokeo na mazoezi.",
+    "descriptionStaff": "Matokeo ya tathmini, mwongozo wa AI ulio tayari kukaguliwa, wanafunzi wanaohitaji msaada na taarifa nyingine.",
+    "markAllRead": "Weka zote kuwa zimesomwa",
+    "filterLabel": "Chuja arifa",
+    "tabs": {
+      "all": "Zote",
+      "unread": "Hazijasomwa"
+    },
+    "kinds": {
+      "assessment_results": "Matokeo ya tathmini",
+      "guidance_review": "Mwongozo wa AI",
+      "student_attention": "Wanaohitaji msaada",
+      "parent_communication": "Mawasiliano na wazazi",
+      "practice_update": "Mazoezi",
+      "system": "Mfumo"
+    },
+    "emptyUnreadTitle": "Umesoma arifa zote",
+    "emptyTitle": "Hakuna arifa",
+    "emptyUnreadDescription": "Hakuna arifa ambazo hazijasomwa.",
+    "emptyDescription": "Taarifa mpya zitaonekana hapa.",
+    "showAll": "Onyesha arifa zote"
+  },
+  "askAi": {
+    "title": "Uliza Sangezi Academia",
+    "description": {
+      "teacher": "Uliza chochote kuhusu kufundisha, wanafunzi wako au programu — kueleza mada, kupanga kipindi, kuandika maswali au barua fupi kwa wazazi.",
+      "admin": "Uliza chochote kuhusu kuendesha shule katika Sangezi Academia, kuwasaidia walimu wako, au kufundisha na kujifunza.",
+      "student": "Msaidizi wako wa masomo. Uliza kuhusu chochote unachojifunza: hueleza hatua kwa hatua na hukusaidia kupata jibu wewe mwenyewe.",
+      "parent": "Uliza jinsi ya kumsaidia mtoto wako kujifunza nyumbani: mada ina maana gani, afanye mazoezi gani, na jinsi ya kumtia moyo."
+    },
+    "suggestions": {
+      "teacher": [
+        "Eleza kugawanya kwa njia ndefu kwa darasa la Primary 4 kwa hatua rahisi, pamoja na mifano miwili.",
+        "Panga kipindi cha dakika 40 kuhusu usanisinuru kwa Senior 2, chenye tathmini fupi mwishoni.",
+        "Andika barua fupi kwa wazazi kuhusu mwanafunzi aliye nyuma katika kusoma, na jinsi wanavyoweza kumsaidia nyumbani.",
+        "Nipe maswali matano ya hadithi kuhusu fedha kwa shilingi kwa Primary 6, pamoja na majibu.",
+        "Ninawezaje kutumia Chambua matokeo ya mtihani pamoja na Kitengeneza Tathmini cha AI?"
+      ],
+      "admin": [
+        "Ninawezaje kumwongeza mwalimu mpya na kumpa darasa?",
+        "Niangalie nini kila wiki ili kuona ni madarasa gani yanahitaji msaada?",
+        "Andika ujumbe mfupi kwa wazazi unaoeleza jinsi ya kutumia Sangezi Academia kufuatilia maendeleo ya mtoto wao.",
+        "Walimu wanawezaje kutumia Chambua matokeo ya mtihani na Mwongozo wa AI baada ya mitihani ya mwisho wa muhula?",
+        "Pendekeza mpango rahisi kwa darasa lililo nyuma katika kusoma."
+      ],
+      "student": [
+        "Nieleze sehemu (fractions) kwa mfano.",
+        "Sielewi uwiano. Unaweza kunionyesha hatua kwa hatua?",
+        "Nipe maswali matatu ya mazoezi kuhusu yale yanayonishinda, moja baada ya jingine.",
+        "Ninawezaje kuandika insha nzuri?",
+        "Nisaidie kutengeneza mpango wa kujiandaa kwa mitihani yangu."
+      ],
+      "parent": [
+        "Ninaweza kufanya nini nyumbani kwa dakika 10 kila siku ili kumsaidia mtoto wangu katika hisabati?",
+        "Mtoto wangu anasema hapendi kusoma. Ninawezaje kumsaidia?",
+        "Nieleze kwa maneno rahisi kile ambacho mtoto wangu anajifunza sasa.",
+        "Nimuulize nini mwalimu katika mkutano ujao wa wazazi?",
+        "Ninawezaje kumsaidia mtoto wangu anapokwama kwenye kazi ya nyumbani, bila kumfanyia?"
+      ]
+    },
+    "newChat": "Mazungumzo mapya",
+    "recentChats": "Mazungumzo ya hivi karibuni",
+    "savedHere": "Mazungumzo yako huhifadhiwa hapa, ili uweze kuyarudia.",
+    "signInToKeep": "Ingia ili kuhifadhi mazungumzo yako.",
+    "opening": "Inafungua…",
+    "deleteChat": "Futa {{title}}",
+    "confirmDelete": "Futa “{{title}}”?",
+    "couldNotOpen": "Mazungumzo hayo hayakuweza kufunguliwa",
+    "notDeleted": "Hayajafutwa",
+    "untitled": "Mazungumzo",
+    "tryAsking": "Jaribu kuuliza",
+    "placeholder": "Uliza Sangezi Academia chochote… (Enter kutuma, Shift+Enter kwa mstari mpya)",
+    "disclaimer": {
+      "student": "AI inaweza kukosea. Jambo likionekana si sahihi, muulize mwalimu wako.",
+      "parent": "AI inaweza kukosea. Kwa jambo lolote muhimu, hakikisha na mwalimu wa mtoto wako.",
+      "staff": "AI inaweza kukosea — hakiki chochote utakachotumia na wanafunzi."
+    },
+    "savedToAccount": "Mazungumzo yako huhifadhiwa kwenye akaunti yako.",
+    "keptInBrowser": "Mazungumzo haya yanahifadhiwa kwenye kivinjari hiki tu."
+  },
+  "chat": {
+    "thinking": "Inafikiri",
+    "working": "AI inafanya kazi…",
+    "placeholder": "Uliza Sangezi Academia chochote…",
+    "messageLabel": "Ujumbe wako kwa AI",
+    "askMeAnything": "Niulize chochote",
+    "cardDisclaimer": "AI inaweza kukosea. Hakiki chochote utakachotumia na wanafunzi.",
+    "serverReplied": "Seva imejibu {{status}}. Tafadhali jaribu tena.",
+    "noAnswer": "AI haikujibu. Tafadhali jaribu tena.",
+    "unreachable": "Siwezi kuifikia seva ya Sangezi Academia. Angalia muunganisho wako kisha ujaribu tena.",
+    "answersIn": "AI itajibu kwa {{language}}.",
+    "changeLanguage": "Badilisha katika Mipangilio"
+  }
+}

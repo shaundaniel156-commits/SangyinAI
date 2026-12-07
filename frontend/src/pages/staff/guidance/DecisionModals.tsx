@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { SelectField, TextArea, TextField } from '../../../components/ui/Field'
 import { Modal } from '../../../components/ui/Modal'
@@ -29,6 +30,7 @@ function tidy(steps: GuidanceStep[]): GuidanceStep[] {
 
 /** Teacher edits to the suggested plan: the approach, every teaching step, the pacing and practice, the student's guide and the note for parents. */
 export function EditPlanModal({ open, onClose, plan }: BaseProps & { plan: GuidancePlan }) {
+  const { t } = useTranslation('staffAi')
   const { saveEdits } = useGuidanceReview()
   const { notify } = useToast()
   const [method, setMethod] = useState(plan.teachingApproach.method)
@@ -50,7 +52,7 @@ export function EditPlanModal({ open, onClose, plan }: BaseProps & { plan: Guida
       studentGuide: tidy(guide),
       parentNote: parentNote.trim(),
     })
-    notify('Changes saved', { description: 'Your version replaces the AI’s suggestion.' })
+    notify(t('editPlan.savedToast'), { description: t('editPlan.savedToastDescription') })
     onClose()
   }
 
@@ -59,25 +61,25 @@ export function EditPlanModal({ open, onClose, plan }: BaseProps & { plan: Guida
       open={open}
       onClose={onClose}
       size="lg"
-      title="Edit guidance plan"
-      description="Adjust the suggestion to fit your class. Your version replaces the suggested one."
+      title={t('editPlan.title')}
+      description={t('editPlan.description')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
-          <Button onClick={save}>Save changes</Button>
+          <Button onClick={save}>{t('common:actions.saveChanges')}</Button>
         </>
       }
     >
       <div className="space-y-5">
-        <TextField label="Teaching approach" value={method} onChange={(e) => setMethod(e.target.value)} />
-        <TextArea label="Why this approach" rows={3} value={rationale} onChange={(e) => setRationale(e.target.value)} />
-        <StepsEditor legend="Teaching steps" hint="What you do and say in each step, with an example for the board and a question to check understanding." steps={sequence} onChange={setSequence} minutes />
-        <TextArea label="Pacing" rows={2} value={pacing} onChange={(e) => setPacing(e.target.value)} />
-        <TextArea label="Practice activities" hint="One activity per line" rows={4} value={practice} onChange={(e) => setPractice(e.target.value)} />
-        <StepsEditor legend="The student’s step-by-step guide" hint="Written to the student in simple words. Shared with them once you approve." steps={guide} onChange={setGuide} checkLabel="Check yourself" />
-        <TextArea label="Note for parents" hint="Sent to the student’s parents once you approve." rows={3} value={parentNote} onChange={(e) => setParentNote(e.target.value)} />
+        <TextField label={t('editPlan.approach')} value={method} onChange={(e) => setMethod(e.target.value)} />
+        <TextArea label={t('editPlan.why')} rows={3} value={rationale} onChange={(e) => setRationale(e.target.value)} />
+        <StepsEditor legend={t('editPlan.stepsLegend')} hint={t('editPlan.stepsHint')} steps={sequence} onChange={setSequence} minutes />
+        <TextArea label={t('editPlan.pacing')} rows={2} value={pacing} onChange={(e) => setPacing(e.target.value)} />
+        <TextArea label={t('editPlan.practice')} hint={t('editPlan.practiceHint')} rows={4} value={practice} onChange={(e) => setPractice(e.target.value)} />
+        <StepsEditor legend={t('editPlan.guideLegend')} hint={t('editPlan.guideHint')} steps={guide} onChange={setGuide} checkLabel={t('editPlan.checkYourself')} />
+        <TextArea label={t('shared.noteForParents')} hint={t('editPlan.parentHint')} rows={3} value={parentNote} onChange={(e) => setParentNote(e.target.value)} />
       </div>
     </Modal>
   )
@@ -94,7 +96,8 @@ interface StepsEditorProps {
 }
 
 /** The steps of a plan, each with its title, what to do, an example and a check; steps can be added and removed. */
-function StepsEditor({ legend, hint, steps, onChange, minutes, checkLabel = 'Check before moving on' }: StepsEditorProps) {
+function StepsEditor({ legend, hint, steps, onChange, minutes, checkLabel }: StepsEditorProps) {
+  const { t } = useTranslation('staffAi')
   const set = (i: number, patch: Partial<GuidanceStep>) => onChange(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)))
   return (
     <fieldset>
@@ -104,32 +107,34 @@ function StepsEditor({ legend, hint, steps, onChange, minutes, checkLabel = 'Che
         {steps.map((s, i) => (
           <li key={i} className="rounded-lg border border-line p-3">
             <div className="flex items-end gap-2">
-              <TextField label={`Step ${i + 1}`} value={s.title} onChange={(e) => set(i, { title: e.target.value })} className="min-w-0 flex-1" />
+              <TextField label={t('editPlan.step', { number: i + 1 })} value={s.title} onChange={(e) => set(i, { title: e.target.value })} className="min-w-0 flex-1" />
               {minutes && (
-                <TextField label="Minutes" type="number" min={1} max={120} value={s.minutes ?? ''} onChange={(e) => set(i, { minutes: e.target.value ? Number(e.target.value) : undefined })} className="w-24" />
+                <TextField label={t('editPlan.minutes')} type="number" min={1} max={120} value={s.minutes ?? ''} onChange={(e) => set(i, { minutes: e.target.value ? Number(e.target.value) : undefined })} className="w-24" />
               )}
               <Button variant="ghost" size="sm" onClick={() => onChange(steps.filter((_, j) => j !== i))} icon={<Trash2 className="size-4" aria-hidden />}>
-                Remove
+                {t('common:actions.remove')}
               </Button>
             </div>
-            <TextArea className="mt-2" label="What to do" rows={3} value={s.detail} onChange={(e) => set(i, { detail: e.target.value })} />
+            <TextArea className="mt-2" label={t('editPlan.whatToDo')} rows={3} value={s.detail} onChange={(e) => set(i, { detail: e.target.value })} />
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              <TextArea label="Example" rows={2} value={s.example ?? ''} onChange={(e) => set(i, { example: e.target.value })} />
-              <TextArea label={checkLabel} rows={2} value={s.check ?? ''} onChange={(e) => set(i, { check: e.target.value })} />
+              <TextArea label={t('editPlan.example')} rows={2} value={s.example ?? ''} onChange={(e) => set(i, { example: e.target.value })} />
+              <TextArea label={checkLabel ?? t('editPlan.checkDefault')} rows={2} value={s.check ?? ''} onChange={(e) => set(i, { check: e.target.value })} />
             </div>
           </li>
         ))}
       </ol>
       <Button variant="secondary" size="sm" className="mt-2" disabled={steps.length >= 10} onClick={() => onChange([...steps, { title: '', detail: '' }])} icon={<Plus className="size-4" aria-hidden />}>
-        Add a step
+        {t('editPlan.addStep')}
       </Button>
     </fieldset>
   )
 }
 
-const REVISION_REASONS = ['Too fast for this learner', 'Approach not suitable for my class', 'Needs local examples', 'Practice too difficult', 'Other']
+// Translation keys (staffAi); the request sent to the AI carries the texts as the teacher read them.
+const REVISION_REASONS = ['revision.reasons.tooFast', 'revision.reasons.notSuitable', 'revision.reasons.localExamples', 'revision.reasons.tooDifficult', 'revision.reasons.other']
 
 export function RevisionModal({ open, onClose, planId }: BaseProps & { planId: string }) {
+  const { t } = useTranslation('staffAi')
   const { decide, regenerate } = useGuidanceReview()
   const { live } = useLiveData()
   const { notify } = useToast()
@@ -140,16 +145,16 @@ export function RevisionModal({ open, onClose, planId }: BaseProps & { planId: s
 
   // The AI rewrites the plan following the request. If it can't, the request is kept on the plan instead.
   const submit = async () => {
-    const note = [reasons.join(', '), comment.trim()].filter(Boolean).join(' — ')
+    const note = [reasons.map((r) => t(r)).join(', '), comment.trim()].filter(Boolean).join(' — ')
     if (live) {
       setBusy(true)
       try {
         await regenerate(planId, note)
-        notify('Plan rewritten', { description: 'The AI followed your request. Review the new version.' })
+        notify(t('revision.rewrittenToast'), { description: t('revision.rewrittenToastDescription') })
         onClose()
         return
       } catch (error) {
-        notify('Not rewritten yet', { tone: 'info', description: (error as Error).message })
+        notify(t('revision.notRewrittenToast'), { tone: 'info', description: (error as Error).message })
       } finally {
         setBusy(false)
       }
@@ -162,21 +167,21 @@ export function RevisionModal({ open, onClose, planId }: BaseProps & { planId: s
     <Modal
       open={open}
       onClose={onClose}
-      title="Request a revision"
-      description="Tell the AI what should change. It rewrites the plan and sends it back for your review."
+      title={t('revision.title')}
+      description={t('revision.description')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button onClick={() => void submit()} disabled={busy || (!reasons.length && !comment.trim())}>
-            {busy ? 'Rewriting the plan…' : 'Rewrite the plan'}
+            {busy ? t('revision.rewriting') : t('revision.rewrite')}
           </Button>
         </>
       }
     >
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-ink">What needs to change?</legend>
+        <legend className="mb-2 text-sm font-medium text-ink">{t('revision.legend')}</legend>
         <div className="flex flex-wrap gap-2">
           {REVISION_REASONS.map((r) => (
             <button
@@ -189,27 +194,29 @@ export function RevisionModal({ open, onClose, planId }: BaseProps & { planId: s
                 reasons.includes(r) ? 'border-brand-500 bg-brand-soft text-brand-ink' : 'border-line text-ink-2 hover:bg-surface-2',
               )}
             >
-              {r}
+              {t(r)}
             </button>
           ))}
         </div>
       </fieldset>
-      <TextArea className="mt-4" label="Comment" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="e.g. Use market and farming examples familiar to the class." />
+      <TextArea className="mt-4" label={t('revision.comment')} rows={3} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('revision.placeholder')} />
     </Modal>
   )
 }
 
-const OVERRIDE_METHODS = ['Worked examples', 'Peer learning', 'Visual aids', 'Whole-class revision', 'Other (describe below)']
+// Translation keys (staffAi); the decision is recorded with the text as the teacher read it.
+const OVERRIDE_METHODS = ['override.methods.worked', 'override.methods.peer', 'override.methods.visual', 'override.methods.revision', 'override.methods.other']
 
 export function OverrideModal({ open, onClose, planId }: BaseProps & { planId: string }) {
+  const { t } = useTranslation('staffAi')
   const { decide } = useGuidanceReview()
   const { notify } = useToast()
   const [method, setMethod] = useState(OVERRIDE_METHODS[0]!)
   const [plan, setPlan] = useState('')
 
   const submit = () => {
-    decide(planId, 'overridden', `${method}${plan.trim() ? `: ${plan.trim()}` : ''}`)
-    notify('Plan overridden', { description: 'Your approach replaces the suggestion.' })
+    decide(planId, 'overridden', `${t(method)}${plan.trim() ? `: ${plan.trim()}` : ''}`)
+    notify(t('override.toast'), { description: t('override.toastDescription') })
     onClose()
   }
 
@@ -217,22 +224,22 @@ export function OverrideModal({ open, onClose, planId }: BaseProps & { planId: s
     <Modal
       open={open}
       onClose={onClose}
-      title="Override with your own approach"
-      description="The suggestion will not be used. Record what you will do instead."
+      title={t('override.title')}
+      description={t('override.description')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button variant="danger" onClick={submit}>
-            Override plan
+            {t('override.submit')}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
-        <SelectField label="Your teaching approach" value={method} onChange={(e) => setMethod(e.target.value)} options={OVERRIDE_METHODS.map((m) => ({ value: m, label: m }))} />
-        <TextArea label="Your plan" rows={4} value={plan} onChange={(e) => setPlan(e.target.value)} placeholder="Describe what you will teach and how." />
+        <SelectField label={t('override.approach')} value={method} onChange={(e) => setMethod(e.target.value)} options={OVERRIDE_METHODS.map((m) => ({ value: m, label: t(m) }))} />
+        <TextArea label={t('override.plan')} rows={4} value={plan} onChange={(e) => setPlan(e.target.value)} placeholder={t('override.placeholder')} />
       </div>
     </Modal>
   )

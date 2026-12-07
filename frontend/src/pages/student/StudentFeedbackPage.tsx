@@ -1,4 +1,5 @@
 import { MessageSquareText, Smile } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Avatar } from '../../components/ui/Avatar'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -11,6 +12,7 @@ import { formatShortDate, initialsFrom } from '../../lib/format'
 import { FeedbackControl } from './components/FeedbackControl'
 
 export function StudentFeedbackPage() {
+  const { t } = useTranslation('student')
   const { items, attempts } = useAiAssessments()
   const messages = teacherMessages(items, ROLE_USERS.student.id)
   // Everything finished (regular practice, plus the teacher's assessments this student has answered), newest first.
@@ -21,13 +23,13 @@ export function StudentFeedbackPage() {
 
   return (
     <>
-      <PageHeader title="Feedback" description="Messages from your teacher, and how you told us your practice went." />
+      <PageHeader title={t('feedback.title')} description={t('feedback.description')} />
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader title="From your teacher" icon={<MessageSquareText className="size-5" aria-hidden />} />
+          <CardHeader title={t('shared.fromTeacher')} icon={<MessageSquareText className="size-5" aria-hidden />} />
           {messages.length === 0 ? (
-            <EmptyState icon={MessageSquareText} title="No messages yet" description="When your teacher sends feedback, it will appear here." />
+            <EmptyState icon={MessageSquareText} title={t('feedback.noMessagesTitle')} description={t('feedback.noMessagesDescription')} />
           ) : (
             <ul className="divide-y divide-line">
               {messages.map((f) => (
@@ -49,7 +51,7 @@ export function StudentFeedbackPage() {
         <div className="space-y-4 sm:space-y-6">
           {current && (
             <Card>
-              <CardHeader title="Tell your teacher" description={current.title} />
+              <CardHeader title={t('feedback.tellTeacher')} description={current.title} />
               <CardBody>
                 <FeedbackControl key={current.id} activity={current} />
               </CardBody>
@@ -57,10 +59,10 @@ export function StudentFeedbackPage() {
           )}
 
           <Card>
-            <CardHeader title="Your answers" icon={<Smile className="size-5" aria-hidden />} />
+            <CardHeader title={t('feedback.yourAnswers')} icon={<Smile className="size-5" aria-hidden />} />
             {answered.length === 0 ? (
               <CardBody>
-                <p className="text-sm text-ink-3">You haven’t shared how an activity went yet.</p>
+                <p className="text-sm text-ink-3">{t('feedback.noneShared')}</p>
               </CardBody>
             ) : (
               <ul className="divide-y divide-line">
@@ -68,7 +70,7 @@ export function StudentFeedbackPage() {
                   <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-3">
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium text-ink">{a.title}</span>
-                      <span className="block text-xs text-ink-3">{CONFIDENCE_OPTIONS.find((o) => o.id === a.confidence)?.label ?? 'How difficult was it?'}</span>
+                      <span className="block text-xs text-ink-3">{CONFIDENCE_OPTIONS.find((o) => o.id === a.confidence)?.label ?? t('feedback.howDifficultWasIt')}</span>
                     </span>
                     {a.feedback && <StatusBadge tone="info">{DIFFICULTY_OPTIONS.find((o) => o.id === a.feedback)?.label}</StatusBadge>}
                   </li>

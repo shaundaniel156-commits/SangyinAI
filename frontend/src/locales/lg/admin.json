@@ -1,0 +1,401 @@
+{
+  "counts": {
+    "students_one": "omuyizi {{count}}",
+    "students_other": "abayizi {{count}}"
+  },
+  "filters": {
+    "byStatus": "Sengejja okusinziira ku mbeera",
+    "allStatuses": "Embeera zonna",
+    "tryDifferent": "Gezaako okunoonya okulala oba ggyawo ebisengejja."
+  },
+  "accountStatus": {
+    "active": "Akola",
+    "invited": "Ayitiddwa",
+    "inactive": "Takola"
+  },
+  "dashboard": {
+    "welcome": "Tukwanirizza nate, {{name}}",
+    "description": "Ebifa ku ssomero lyonna mu bufunze: {{school}}, {{year}}.",
+    "descriptionWithTerm": "Ebifa ku ssomero lyonna mu bufunze: {{school}} · {{term}}, {{year}}.",
+    "primaryFramework": "Ensoma enkulu: {{framework}}",
+    "actions": {
+      "structure": "Ensengeka y’ebyokusoma",
+      "addStudents": "Yongerako abayizi",
+      "manageUsers": "Ddukanya abakozesa"
+    },
+    "stats": {
+      "acrossClasses_one": "mu kibiina {{count}}",
+      "acrossClasses_other": "mu bibiina {{count}}",
+      "avgDelta": "obubonero {{points}} ku averegi",
+      "teachersHint": "{{active}} bakola · {{invited}} bayitiddwa",
+      "classesHint": "{{national}} bya ggwanga · {{cambridge}} Cambridge",
+      "needsAttention": "Beetaaga okuyambibwa",
+      "needsAttentionHint": "abayizi abeetaaga okuyambibwa"
+    },
+    "performance": {
+      "title": "Enkola mu masomo ey’ennaku zino",
+      "description": "Averegi y’essomero lyonna buli mwezi (%)",
+      "month": "Omwezi",
+      "chartLabel": "Ekifaananyi eky’olukoloboze ekiraga averegi y’essomero lyonna buli mwezi",
+      "series": "Averegi y’essomero"
+    },
+    "subjects": {
+      "title": "Enkola mu buli ssomo",
+      "description": "Averegi y’obukugu, ebibiina byonna"
+    },
+    "students": {
+      "title": "Enkola y’abayizi mu masomo",
+      "description": "Averegi ezisinga okuba wansi mu ssomero — abayinza okwetaaga okuyambibwa okw’enjawulo",
+      "focus": "Awateekebwa essira"
+    },
+    "review": {
+      "description_one": "Enteekateeka y’okusomesa {{count}} erinze omusomesa okugyekenneenya",
+      "description_other": "Enteekateeka z’okusomesa {{count}} zirinze omusomesa okuzeekenneenya"
+    },
+    "assessments": {
+      "title": "Ebigezo eby’ennaku zino"
+    },
+    "activity": {
+      "title": "Ebikoleddwa ennaku zino"
+    },
+    "usage": {
+      "title": "Enkozesa ya sisitemu",
+      "description": "Engeri abasomesa, abazadde n’abayizi gye bakozesezzaamu sisitemu wiiki eno",
+      "activeTeachers": "Abasomesa abakozesa sisitemu",
+      "activeParents": "Abazadde abakozesa sisitemu",
+      "signedInThisWeek": "bayingidde wiiki eno",
+      "guidanceReviewed": "Okulungamya okwekenneenyezeddwa",
+      "byTeachers": "kukoleddwa abasomesa",
+      "assessmentsRecorded": "Ebigezo ebiwandiikiddwa",
+      "withScores": "ebiriko obubonero obuyingiziddwa",
+      "signIns": {
+        "title": "Abaakayingira ennaku zino",
+        "description": "Akawunti ezaasembayo okuyingira ku buli lunaku mu nnaku omusanvu eziyise",
+        "day": "Olunaku",
+        "accounts": "Akawunti",
+        "chartLabel": "Ekifaananyi eky’empagi ekiraga akawunti okusinziira ku lunaku lwe zaasembayo okuyingira"
+      }
+    },
+    "governance": {
+      "title": "Okugezesa n’enzirukanya ya data",
+      "description": "Ebiruubirirwa, entegeka y’ensoma (curriculum) n’obujjuvu bwa data"
+    },
+    "classOverview": {
+      "title": "Enkola y’ebibiina mu bufunze",
+      "description": "Averegi y’ebigezo eby’ennaku zino n’enkyukakyuka okuva ku lusoma oluwedde"
+    }
+  },
+  "pilot": {
+    "title": "Ebipimo by’obuwanguzi bw’okugezesa",
+    "description": "Ebiruubirirwa by’olusoma olw’okugezesa n’enkulaakulana okutuusa kati",
+    "onTarget": "Ekiruubirirwa kituukiddwako",
+    "belowTarget": "Wansi w’ekiruubirirwa"
+  },
+  "dataQuality": {
+    "title": "Omutindo gwa data",
+    "description": "Obujjuvu bw’ebiwandiiko ebikozesebwa mu kwekenneenya",
+    "complete": "(kijjuvu)",
+    "incomplete": "(si kijjuvu)"
+  },
+  "frameworks": {
+    "title": "Ensoma (curriculum) ezigobererwa",
+    "description": "Zitegekebwa ku ssomero ne ku buli kibiina",
+    "configure": "Tegeka",
+    "schoolPrimary": "Ensoma enkulu ey’essomero",
+    "classCount_one": "ekibiina {{count}}",
+    "classCount_other": "ebibiina {{count}}",
+    "noClasses": "Tewali bibiina"
+  },
+  "structure": {
+    "title": "Ensengeka y’Ebyokusoma",
+    "description": "Ebikwata ku ssomero, emitendera n’ebibiina, n’ensoma (curriculum) buli kibiina gye kigoberera.",
+    "offlineDescription": "Yingira ng’oli ku mutimbagano osobole okukyusa ensoma.",
+    "saved": "Ensoma y’essomero eterekeddwa",
+    "savedDescription": "Amannya g’ebibiina agalagibwa kati gagigoberera.",
+    "notSaved": "Tekiterekeddwa",
+    "framework": {
+      "title": "Ensoma (curriculum) essomero gye ligoberera",
+      "description": "Ensoma essomero gye ligoberera okutwalira awamu. Yo n’ekika ky’essomero bye bisalawo amannya g’ebibiina agalagibwa. Ekibiina kinnakimu kisobola okugoberera ensoma endala wammanga."
+    },
+    "levels": {
+      "title": "Emitendera n’ebibiina",
+      "description": "Ensoma buli kibiina gye kigoberera. Okwekenneenya n’okulungamya bigigoberera."
+    },
+    "differs": "Kyawukana ku nsoma y’essomero",
+    "noClasses": "Tewannabaawo bibiina. Biyongereko ku lupapula lw’Okuyingiza n’engalo (Abakozi n’ebibiina).",
+    "changeHint": "Okukyusa ensoma y’ekibiina, yongerako oba kyusa ekibiina ku lupapula lwa <0>Okuyingiza n’engalo</0> (Abakozi n’ebibiina, empagi eya Curriculum)."
+  },
+  "schoolInfo": {
+    "title": "Ebikwata ku ssomero",
+    "description": "Nga bwe byawandiikibwa ku ssomero lyo",
+    "schoolName": "Erinnya ly’essomero",
+    "location": "Ekifo",
+    "academicYear": "Omwaka gw’okusoma",
+    "classesStudents": "Ebibiina / abayizi"
+  },
+  "users": {
+    "title": "Abakozesa",
+    "description": "Akawunti z’abasomesa, abakulu b’essomero, abazadde n’abayizi ab’essomero lyo.",
+    "invite": "Yita omukozesa",
+    "searchPlaceholder": "Noonya ng’okozesa erinnya oba email",
+    "searchLabel": "Noonya abakozesa",
+    "filterRole": "Sengejja okusinziira ku kifo",
+    "allRoles": "Ebifo byonna",
+    "caption": "Akawunti z’abakozesa",
+    "emptyTitle": "Tewali mukozesa akwatagana",
+    "role": "Ekifo",
+    "linkedTo": "Akwataganyiziddwa ne",
+    "lastActive": "Lwe yasembayo okukozesa",
+    "setPasswordFor": "Teekawo paasiwaadi ya {{name}}",
+    "deleteName": "Siimuula {{name}}"
+  },
+  "teachers": {
+    "title": "Abasomesa",
+    "description": "Abasomesa, amasomo gaabwe n’ebibiina bye baweereddwa.",
+    "invite": "Yita omusomesa",
+    "search": "Noonya abasomesa",
+    "filterSubject": "Sengejja okusinziira ku ssomo",
+    "allSubjects": "Amasomo gonna",
+    "caption": "Abasomesa — londa olunyiriri okulaba ebisingawo",
+    "emptyTitle": "Tewali musomesa akwatagana",
+    "assignClass": "Muwe ekibiina",
+    "emailTeacher": "Weereza omusomesa email"
+  },
+  "teacherDetails": {
+    "lastActive": "Lwe yasembayo okukozesa: {{when}}",
+    "studentsInClasses": "Abayizi abali mu bibiina bino",
+    "assigned": "Ebibiina bye yaweebwa",
+    "noneAssigned": "Tannaweebwa kibiina.",
+    "averageLabel": "Averegi ya {{name}}",
+    "noResults": "Tewannabaawo byava mu bigezo"
+  },
+  "assignClass": {
+    "description": "Londera {{name}} ekibiina.",
+    "descriptionWithClasses": "Londera {{name}} ekibiina. Asomesa dda {{classes}}.",
+    "success": "{{name}} kati asomesa {{className}}",
+    "successDescription": "Asobola okwongerako abayizi baakyo n’abazadde okuva ku menu ye ey’Abayizi.",
+    "assigning": "Kiweebwa…",
+    "choose": "Londa ekibiina"
+  },
+  "deleteUser": {
+    "title": "Osiimuula omukozesa?",
+    "description": "Kino tekisobola kuzzibwawo.",
+    "deleting": "Kisiimuulwa…",
+    "confirm": "Siimuula omukozesa",
+    "deleted": "{{name}} asiimuuddwa",
+    "body": "<0>{{name}}</0> ({{role}}, {{email}}) tajja kuddamu kusobola kuyingira.",
+    "kept": {
+      "teacher": "Ebigezo n’ebbago bya AI bye yakola bisigalawo ne biteekebwa ku linnya lyo. Aggyibwa mu bibiina bye.",
+      "admin": "Ebigezo n’ebbago bya AI bye yakola bisigalawo ne biteekebwa ku linnya lyo.",
+      "parent": "Ebiwandiiko by’abaana be bisigalawo; ekiggyibwawo kwe kuyingira kw’omuzadde n’okukwataganyizibwa kwe n’abaana kwokka.",
+      "student": "Ebiwandiiko by’omuyizi n’ebyava mu bigezo bye bisigalawo; ekiggyibwawo kwe kuyingira kwe kwokka."
+    }
+  },
+  "setPassword": {
+    "title": "Teekawo paasiwaadi",
+    "description": "Okuva kati {{name}} ({{email}}) ajja kuyingiranga ne paasiwaadi eno.",
+    "success": "Paasiwaadi empya eya {{name}} eteekeddwawo",
+    "successDescription": "Gimuwe; asaanidde okugikyusa mu Entegeka ng’amaze okuyingira.",
+    "newPassword": "Paasiwaadi empya",
+    "hint": "Waakiri ennukuta 8. Kozesa akabonero k’eriiso okukebera ky’owandiise nga tonnagimuwa."
+  },
+  "invite": {
+    "description": "Omuntu oyo afuna email erimu by’akozesa okuyingira ne paasiwaadi ey’omulundi ogumu.",
+    "creating": "Kitondebwawo…",
+    "send": "Weereza obubaka obumuyita",
+    "alreadyHad": "{{name}} yalina dda akawunti",
+    "alreadyHadDescription": "Ebimukwatako bikyusiddwa; paasiwaadi ye tekyusiddwa.",
+    "emailNotSent": "Email tesobodde kuweerezebwa.",
+    "createdEmailed": "Akawunti ya <0>{{email}}</0> etondeddwawo. By’akozesa okuyingira bimuweerezeddwa ku email.",
+    "createdNotEmailed": "Akawunti ya <0>{{email}}</0> etondeddwawo. Email tegenze: {{reason}} Paasiwaadi eno gimuwe ggwe kennyini.",
+    "passwordNote": "Paasiwaadi ye (eragibwa kati kwokka, tesobola kuddamu kulabika oluvannyuma). Asaanidde okugikyusa mu Entegeka ng’amaze okuyingira.",
+    "fullName": "Amannya gonna",
+    "namePlaceholder": "okugeza Jane Akello",
+    "email": "Endagiriro ya email",
+    "passwordOptional": "Paasiwaadi (si kya tteeka)",
+    "passwordPlaceholder": "Kireke nga kyereere ofune paasiwaadi ey’omulundi ogumu eyeerondedde",
+    "passwordHint": "Waakiri ennukuta 8. Asaanidde okugikyusa mu Entegeka ng’amaze okuyingira.",
+    "phoneOptional": "Essimu (si kya tteeka)",
+    "assignOptional": "Muwe ekibiina (si kya tteeka)",
+    "selectLater": "Londa oluvannyuma",
+    "studentAccounts": "Akawunti z’abayizi zikolebwa mu <0>Okuyingiza n’engalo → Abayizi n’abazadde</0>: yongerako buli muyizi eyo ng’oteekako email y’omuyizi n’ey’omuzadde. Abasomesa nabo basobola okukola kye kimu ku bibiina bye basomesa, n’olwekyo kakasa nti buli musomesa aweereddwa ebibiina bye (ku <1>Okuyingiza n’engalo</1> wansi wa <2>Abakozi n’ebibiina</2>, oba ng’omuyita).",
+    "parentAccounts": "Akawunti z’abazadde zikolebwa mu <0>Okuyingiza n’engalo → Abayizi n’abazadde</0>: yongerako buli muyizi eyo ng’oteekako email y’omuyizi n’ey’omuzadde. Abasomesa nabo basobola okukola kye kimu ku bibiina bye basomesa, n’olwekyo kakasa nti buli musomesa aweereddwa ebibiina bye (ku <1>Okuyingiza n’engalo</1> wansi wa <2>Abakozi n’ebibiina</2>, oba ng’omuyita)."
+  },
+  "emailTeacher": {
+    "description": "Wandiika obubaka bwo wano. Buweerezebwa okuva mu Sangezi Academia mu linnya lyo.",
+    "sent": "Email eweerezeddwa {{name}}",
+    "to": "Eri",
+    "subject": "Omutwe gw’obubaka",
+    "message": "Obubaka",
+    "replies": "Eby’okuddamu bijja kugenda ku ndagiriro yo eya email ({{email}})."
+  },
+  "feed": {
+    "title": "Okuyingiza n’engalo",
+    "description": "Yongerako data y’ekitongole kyo n’engalo oba okuva ku lupapula lw’okubalirirako (spreadsheet): ensoma (curriculum) ne kkoosi, ebiwandiiko AI by’ejuliza, ebibuuzo ebyekenneenyezeddwa, n’abantu n’ebibiina. Kya pulayimale, siniya ne yunivasite.",
+    "offline": "Toli ku mutimbagano — yingira ng’oyungiddwa ku seeva osobole okwongerako data.",
+    "tabsLabel": "Ebitundu by’Okuyingiza n’engalo",
+    "tabs": {
+      "curriculum": "Ensoma (curriculum) ne kkoosi",
+      "references": "Ebiwandiiko eby’okujuliza",
+      "questions": "Etterekero ly’ebibuuzo",
+      "staff": "Abakozi n’ebibiina",
+      "students": "Abayizi n’abazadde"
+    },
+    "bulkTitle": "Yongerako bingi okuva mu spreadsheet",
+    "bulkDescription": "CSV oba Excel (.xlsx), olunyiriri lumu ku buli kintu.",
+    "notSaved": "Tekiterekeddwa",
+    "notDeleted": "Tekisiimuuddwa",
+    "deleteName": "Siimuula {{name}}",
+    "curriculum": {
+      "confirmDelete": "Osiimuula {{label}} ne byonna ebiri wansi waakyo (emitwe gy’amasomo, ebiva mu kuyiga n’ebigendererwa)?",
+      "deleted": "{{label}} kisiimuuddwa",
+      "formTitle": "Yongerako omutwe gw’essomo oba ekiva mu kuyiga",
+      "title": "Ensoma (curriculum) y’ekitongole kyo",
+      "description": "Pulogulaamu, emyaka oba emitendera n’amasomo oba course units zaagyo. Ggulawo olupapula lw’Ensoma (Curriculum) okulaba emitwe gy’amasomo n’ebiva mu kuyiga.",
+      "empty": "Tewali kyongeddwako. Yongerako olunyiriri waggulu, oba teekako fayiro ey’okujjuzaamu.",
+      "years_one": "omwaka {{count}}",
+      "years_other": "emyaka {{count}}",
+      "ownLevel": "Omutendera gw’ensoma eyammwe",
+      "classesLinked_one": "ekibiina {{count}} kiyungiddwako",
+      "classesLinked_other": "ebibiina {{count}} biyungiddwako",
+      "creditUnits": "{{units}} CU",
+      "topics_one": "omutwe gw’essomo {{count}}",
+      "topics_other": "emitwe gy’amasomo {{count}}",
+      "openCurriculum": "Ggulawo olupapula lw’Ensoma (Curriculum) →"
+    },
+    "references": {
+      "kinds": {
+        "notes": "Notes (ebiwandiiko by’amasomo)",
+        "scheme_of_work": "Scheme of work (enteekateeka y’olusoma)",
+        "lesson_plan": "Enteekateeka y’essomo",
+        "course_outline": "Course outline (ebiri mu kkoosi)",
+        "past_paper": "Ekigezo eky’emabega (ekyammwe)",
+        "other": "Ebirala"
+      },
+      "confirmRights": "Sooka okakase nti mulina obuyinza okubikozesa",
+      "chooseFile": "Sooka olonde fayiro",
+      "added": "Ebiwandiiko eby’okujuliza byongeddwako",
+      "addedDescription_one": "“{{title}}” — ekitundu {{count}} AI ky’esobola okukozesa.",
+      "addedDescription_other": "“{{title}}” — ebitundu {{count}} AI by’esobola okukozesa.",
+      "notAdded": "Tekyongeddwako",
+      "confirmDelete": "Osiimuula “{{title}}”?",
+      "title": "Yongerako ebiwandiiko eby’okujuliza",
+      "description": "Notes zammwe, schemes of work, enteekateeka z’amasomo oba course outlines. AI bw’eba etegeka ebigezo n’okulungamya, esoma ebitundu ebikwatagana n’essomo n’omutwe gw’essomo.",
+      "modeFile": "Teekako fayiro",
+      "modeText": "Teekamu ebiwandiike by’okoppye",
+      "fileLabel": "Fayiro (PDF, Word .docx, .txt oba .md, etasukka 10 MB)",
+      "textLabel": "Ebiwandiike",
+      "textPlaceholder": "Teekamu notes oba course outline by’okoppye…",
+      "titleOptional": "Omutwe (si kya tteeka)",
+      "titleLabel": "Omutwe",
+      "subjectLabel": "Essomo oba course unit",
+      "subjectPlaceholder": "okugeza Mathematics oba CSC1101",
+      "subjectHint": "Kiyamba AI okulonda ebiwandiiko ebituufu.",
+      "levelLabel": "Omutendera oba omwaka",
+      "levelPlaceholder": "okugeza Primary 6 oba Year 1",
+      "rights": "Ekitongole kyange kye kyawandiika ebiwandiiko bino oba kirina obuyinza okubikozesa. (Toteekako syllabus oba bitabo by’amasomo ebirina copyright nga tolina lukusa.)",
+      "adding": "Kyongerwako…",
+      "add": "Yongerako ebiwandiiko",
+      "listTitle": "Ebiwandiiko byammwe eby’okujuliza",
+      "listDescription": "Ekitongole kyo kyokka kye kibiraba.",
+      "empty": "Tewannabaawo biwandiiko.",
+      "anySubject": "Essomo lyonna",
+      "passages_one": "ekitundu {{count}}",
+      "passages_other": "ebitundu {{count}}",
+      "addedBy": "byateekebwako {{name}}"
+    },
+    "questions": {
+      "confirmDelete": "Osiimuula ekibuuzo kino?",
+      "formTitle": "Yongerako ekibuuzo",
+      "title": "Etterekero lyo ery’ebibuuzo",
+      "titleCount": "Etterekero lyo ery’ebibuuzo ({{number}})",
+      "description": "Bikozesebwa nga toli ku mutimbagano, ku “Kola ekibuuzo obuggya”, era ng’ebyokulabirako AI by’egoberera.",
+      "searchPlaceholder": "Noonya ng’okozesa essomo, omutwe gw’essomo oba ebiwandiike…",
+      "noMatch": "Tewali kibuuzo kikwatagana.",
+      "empty": "Tewannabaawo bibuuzo.",
+      "answer": "Eky’okuddamu: {{answer}}",
+      "deleteQuestion": "Siimuula ekibuuzo"
+    },
+    "students": {
+      "introAdmin": "Ebibiina by’essomero lyo: <0>{{classes}}</0>. Teekako email y’omuyizi okumukolera akawunti ey’okuyingira, n’email y’omuzadde okukolera omuzadde eyiye; buli omu afuna paasiwaadi ey’omulundi ogumu.",
+      "introTeacher": "Ebibiina byo: <0>{{classes}}</0>. Teekako email y’omuyizi okumukolera akawunti ey’okuyingira, n’email y’omuzadde okukolera omuzadde eyiye; buli omu afuna paasiwaadi ey’omulundi ogumu.",
+      "noClassesAdmin": "Essomero lyo terinnaba na bibiina. Sooka oyongereko ekibiina wansi wa Abakozi n’ebibiina, olyoke oyongereko abayizi baakyo wano.",
+      "noClassesTeacher": "Tonnaweebwa kibiina kyonna. Saba omukulu w’essomero akuteeke mu kibiina, olyoke oyongereko abayizi baakyo wano.",
+      "formTitle": "Yongerako omuyizi"
+    },
+    "people": {
+      "institutionSaved": "Ebikwata ku kitongole biterekeddwa",
+      "institutionTitle": "Ekitongole kyo",
+      "institutionDescription": "Ekika kye kisalawo engeri Sangezi Academia gy’eyogeramu ku mitendera: ebibiina n’amasomo, oba pulogulaamu, emyaka ne course units.",
+      "types": {
+        "primary": "Essomero lya pulayimale",
+        "secondary": "Essomero lya siniya",
+        "mixed": "Pulayimale ne siniya",
+        "university": "Yunivasite oba ettendekero"
+      },
+      "whatToAdd": "Eky’okwongerako",
+      "sectionStaff": "1. Abakozi (abasomesa, ba lecturer)",
+      "sectionClasses": "2. Ebibiina n’ebibinja",
+      "order": "Sooka oyongereko abakozi (ebibiina bisobole okulaga omusomesa waabyo), olyoke oyongereko ebibiina. Oluvannyuma, oyongerako abayizi n’abazadde wansi wa Abayizi n’abazadde, oba abasomesa babongerako mu bibiina byabwe.",
+      "formStaff": "Yongerako omukozi",
+      "formClass": "Yongerako ekibiina oba ekibinja",
+      "staffAccounts": "Akawunti z’abakozi",
+      "roleAdmin": "Omukulu w’essomero",
+      "roleTeacher": "Omusomesa / lecturer"
+    },
+    "upload": {
+      "unreadable": "Fayiro tesobodde kusomebwa",
+      "saved": "{{label}}: kiterekeddwa",
+      "nothingSaved": "Tewali kiterekeddwa",
+      "templateFailed": "Fayiro ey’okujjuzaamu tewanuddwa",
+      "downloadTemplate": "Wanula fayiro ey’okujjuzaamu",
+      "reading": "Esomebwa…",
+      "chooseFile": "Londa fayiro ya CSV oba Excel",
+      "chooseFileLabel": "Londa fayiro ya {{label}}",
+      "help": "Jjuza fayiro ey’okujjuzaamu (olunyiriri lumu ku buli kintu) mu Excel oba Google Sheets, gitereke, olyoke ogironde wano. Ojja kulaba buli lunyiriri nga lukebereddwa nga tewannabaawo kiterekebwa.",
+      "ready": "{{number}} ntuufu",
+      "toFix": "{{number}} za kutereeza",
+      "row": "Olunyiriri",
+      "result": "Ekivuddemu",
+      "rowReady": "Lutuufu",
+      "saveRows_one": "Tereka olunyiriri {{count}}",
+      "saveRows_other": "Tereka ennyiriri {{count}}",
+      "downloadFailed": "Okuwanula kulemeddwa ({{status}})."
+    },
+    "results": {
+      "notSaved_one": "Olunyiriri {{count}} teruterekeddwa:",
+      "notSaved_other": "Ennyiriri {{count}} teziterekeddwa:",
+      "rowProblems": "Olunyiriri {{row}}: {{problems}}",
+      "newAccounts": "Akawunti empya — paasiwaadi ez’omulundi ogumu",
+      "note": "Ziragibwa kati kwokka. Buli muntu era aweerezeddwa ebimukwatako ku email (ne ku SMS bwe waba nga wateekeddwawo essimu) — kebera empagi ya Kiweerezeddwa. Oyo yenna atatuukiddwako gimuwe mu kyama; agikyusa mu Entegeka ng’amaze okuyingira.",
+      "role": "Ekifo",
+      "oneTimePassword": "Paasiwaadi ey’omulundi ogumu",
+      "sent": "Kiweerezeddwa",
+      "emailOk": "Email ✓",
+      "emailFailed": "Email ✗",
+      "downloadPasswords": "Wanula paasiwaadi (CSV)",
+      "dismiss": "Ggyawo"
+    },
+    "choices": {
+      "type": {
+        "multiple_choice": "Eby’okulondako",
+        "short_answer": "Eky’okuddamu ekimpi",
+        "written_work": "Omulimu ogw’okuwandiika (okuteekako ekifaananyi)"
+      },
+      "difficulty": {
+        "foundation": "Omusingi",
+        "core": "Ekikulu",
+        "stretch": "Okweyongerayo"
+      },
+      "framework": {
+        "uganda": "Uganda National Curriculum",
+        "cambridge": "Cambridge International",
+        "institution": "Ensoma eyammwe / pulogulaamu ya yunivasite"
+      },
+      "role": {
+        "teacher": "Omusomesa / lecturer",
+        "admin": "Omukulu w’essomero"
+      }
+    }
+  }
+}

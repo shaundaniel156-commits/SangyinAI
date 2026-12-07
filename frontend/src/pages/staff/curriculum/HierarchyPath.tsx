@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/cn'
 
 export interface HierarchyStep {
@@ -12,8 +13,9 @@ export interface HierarchyStep {
  * Steps not yet selected are shown as muted placeholders.
  */
 export function HierarchyPath({ steps }: { steps: HierarchyStep[] }) {
+  const { t } = useTranslation('staffAi')
   return (
-    <nav aria-label="Curriculum hierarchy">
+    <nav aria-label={t('curriculum.hierarchy')}>
       <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
         {steps.map((s, i) => (
           <li key={s.kind} className="flex items-center gap-1">

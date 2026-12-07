@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import { useNotifications } from '../../context/NotificationsContext'
 import { useSession } from '../../context/SessionContext'
@@ -16,8 +17,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   const { role } = useSession()
   const { unreadCount } = useNotifications()
   const activeTo = useActiveNav()
+  const { t } = useTranslation('nav')
   return (
-    <nav aria-label="Main" className="flex h-full flex-col bg-surface">
+    <nav aria-label={t('shell.mainNav')} className="flex h-full flex-col bg-surface">
       <div className="flex h-16 shrink-0 items-center border-b border-line px-5">
         <Logo />
       </div>

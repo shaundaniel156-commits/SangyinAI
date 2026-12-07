@@ -1,4 +1,5 @@
 import { AlertTriangle, BookOpen, Bot, ClipboardList, GraduationCap, Plus, Sparkles, UserPlus, Users, Wand2 } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { BarList } from '../../components/charts/BarList'
 import { ChartContainer } from '../../components/charts/ChartContainer'
@@ -25,6 +26,7 @@ const SERIES_COLORS = ['var(--color-series-1)', 'var(--color-series-2)', 'var(--
 /** Teacher home: classroom overview, who needs attention, and AI teaching insight. */
 export function TeacherDashboard() {
   const { user } = useSession()
+  const { t } = useTranslation('staff')
   const { resolve } = useGuidanceReview()
   const classes = classesInScope('teacher')
   const students = studentsInScope('teacher')
@@ -42,45 +44,45 @@ export function TeacherDashboard() {
     <>
       <PageHeader
         hero
-        title={`Welcome back, ${user.name}`}
-        description={`Here is an overview of your classes for ${[SCHOOL.currentTerm, SCHOOL.academicYear].filter(Boolean).join(', ')}.`}
+        title={t('dashboard.welcome', { name: user.name })}
+        description={t('dashboard.overview', { term: [SCHOOL.currentTerm, SCHOOL.academicYear].filter(Boolean).join(', ') })}
         actions={
           <>
             <ButtonLink to="/data?tab=people" variant="secondary" icon={<UserPlus className="size-4" aria-hidden />}>
-              Add students
+              {t('shared.addStudents')}
             </ButtonLink>
             <ButtonLink to="/guidance" variant="secondary" icon={<Sparkles className="size-4" aria-hidden />}>
-              Review guidance
+              {t('dashboard.reviewGuidance')}
             </ButtonLink>
             <ButtonLink to="/assessments/new" variant="secondary" icon={<Plus className="size-4" aria-hidden />}>
-              New assessment
+              {t('shared.newAssessment')}
             </ButtonLink>
             <ButtonLink to="/ai-assessments/new" icon={<Wand2 className="size-4" aria-hidden />}>
-              Generate with AI
+              {t('dashboard.generateWithAi')}
             </ButtonLink>
           </>
         }
       >
         <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          <StatCard label="My students" value={students.length} icon={GraduationCap} hint={`across ${classes.length} ${classes.length === 1 ? 'class' : 'classes'}`} to="/students" />
-          <StatCard label="Classes" value={classes.length} icon={BookOpen} tone="accent" hint="Mathematics" to="/classes" />
-          <StatCard label="Assignments" value={assignments.length} icon={ClipboardList} tone="warn" hint={`${awaitingScores} awaiting scores`} to="/assessments" />
-          <StatCard label="Needs attention" value={needingSupport.length} icon={AlertTriangle} tone="bad" hint="at least one area requiring support" to="/students?support=1" />
+          <StatCard label={t('dashboard.stats.myStudents')} value={students.length} icon={GraduationCap} hint={t('dashboard.stats.acrossClasses', { count: classes.length })} to="/students" />
+          <StatCard label={t('common:words.classes')} value={classes.length} icon={BookOpen} tone="accent" hint="Mathematics" to="/classes" />
+          <StatCard label={t('dashboard.stats.assignments')} value={assignments.length} icon={ClipboardList} tone="warn" hint={t('dashboard.stats.awaitingScores', { n: awaitingScores })} to="/assessments" />
+          <StatCard label={t('dashboard.stats.needsAttention')} value={needingSupport.length} icon={AlertTriangle} tone="bad" hint={t('dashboard.stats.needsAttentionHint')} to="/students?support=1" />
         </div>
       </PageHeader>
 
       <div className="stagger grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
         <ChartContainer
           className="md:col-span-2 xl:col-span-8"
-          title="Recent performance"
-          description="Class average across recent assessments (%)"
+          title={t('dashboard.performance.title')}
+          description={t('dashboard.performance.description')}
           table={{
-            headers: ['Month', ...classes.map((c) => c.name)],
+            headers: [t('shared.month'), ...classes.map((c) => c.name)],
             rows: (classes[0] ? getClassTrend(classes[0].id) : []).map((p, i) => [p.label, ...classes.map((c) => `${getClassTrend(c.id)[i]?.value ?? '—'}%`)]),
           }}
         >
           <LineChart
-            ariaLabel="Line chart of class averages over recent months"
+            ariaLabel={t('dashboard.performance.chartLabel')}
             min={40}
             max={80}
             series={classes.map((c, i) => ({ name: c.name, points: getClassTrend(c.id), color: SERIES_COLORS[i % SERIES_COLORS.length]! }))}
@@ -95,23 +97,23 @@ export function TeacherDashboard() {
                 <Bot className="size-5" aria-hidden />
               </span>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">AI teaching insight</p>
-                <p className="text-sm text-ink-3">From your latest results</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">{t('dashboard.insight.label')}</p>
+                <p className="text-sm text-ink-3">{t('dashboard.insight.source')}</p>
               </div>
             </div>
             <p className="relative mt-5 text-xl font-semibold leading-snug text-ink">
-              {topGap.studentsAffected} students are struggling with <span className="text-cyan-300">{topGap.competency}</span>.
+              <Trans t={t} i18nKey="dashboard.insight.headline" count={topGap.studentsAffected} values={{ competency: topGap.competency }} components={[<span key="0" className="text-cyan-300" />]} />
             </p>
             <p className="relative mt-2 text-sm text-ink-2">
-              It’s the most common gap across your classes. A short, targeted practice set can help the whole group.
-              {pendingGuidance.length > 0 && ` ${pendingGuidance.length} AI teaching plans are also waiting for your review.`}
+              {t('dashboard.insight.body')}
+              {pendingGuidance.length > 0 && ` ${t('dashboard.insight.plansWaiting', { count: pendingGuidance.length })}`}
             </p>
             <div className="relative mt-auto flex flex-wrap gap-2 pt-6">
               <ButtonLink to="/students?support=1" variant="secondary" size="sm" icon={<Users className="size-4" aria-hidden />}>
-                View students
+                {t('dashboard.insight.viewStudents')}
               </ButtonLink>
               <ButtonLink to="/ai-assessments/new" size="sm" icon={<Wand2 className="size-4" aria-hidden />}>
-                Plan class practice
+                {t('dashboard.insight.planPractice')}
               </ButtonLink>
             </div>
           </section>
@@ -119,12 +121,12 @@ export function TeacherDashboard() {
 
         <Card className="md:col-span-2 xl:col-span-8">
           <CardHeader
-            title="Students needing attention"
-            description="Lowest recent averages, with a recommended next step"
+            title={t('dashboard.attention.title')}
+            description={t('dashboard.attention.description')}
             icon={<AlertTriangle aria-hidden />}
             action={
               <Link to="/students?support=1" className="text-sm font-medium text-brand-ink hover:underline">
-                View all
+                {t('common:actions.viewAll')}
               </Link>
             }
           />
@@ -138,11 +140,11 @@ export function TeacherDashboard() {
                   action={
                     plan ? (
                       <ButtonLink to={`/guidance/${plan.id}`} size="sm" variant="secondary">
-                        Review plan
+                        {t('dashboard.attention.reviewPlan')}
                       </ButtonLink>
                     ) : (
                       <ButtonLink to={`/students/${s.id}`} size="sm" variant="secondary">
-                        View profile
+                        {t('dashboard.attention.viewProfile')}
                       </ButtonLink>
                     )
                   }
@@ -154,19 +156,19 @@ export function TeacherDashboard() {
 
         <AiReviewCard
           className="md:col-span-2 xl:col-span-4"
-          title="AI guidance awaiting review"
-          description={`${pendingGuidance.length} plans need your decision`}
+          title={t('dashboard.aiReview.title')}
+          description={t('dashboard.aiReview.description', { count: pendingGuidance.length })}
           plans={pendingGuidance}
           limit={3}
         />
 
         <Card className="md:col-span-2 xl:col-span-6">
           <CardHeader
-            title="Recent assignments & assessments"
+            title={t('dashboard.recentWork')}
             icon={<ClipboardList aria-hidden />}
             action={
               <Link to="/assessments" className="text-sm font-medium text-brand-ink hover:underline">
-                View all
+                {t('common:actions.viewAll')}
               </Link>
             }
           />
@@ -179,12 +181,12 @@ export function TeacherDashboard() {
 
         <Card className="md:col-span-2 xl:col-span-6">
           <CardHeader
-            title="Common learning gaps"
-            description="Students with an area requiring support, all your classes"
+            title={t('dashboard.gaps.title')}
+            description={t('dashboard.gaps.description')}
             icon={<Sparkles aria-hidden />}
             action={
               <Link to="/ai-assessments/new" className="text-sm font-medium text-brand-ink hover:underline">
-                Plan class practice
+                {t('dashboard.insight.planPractice')}
               </Link>
             }
           />
@@ -194,17 +196,17 @@ export function TeacherDashboard() {
               max={students.length}
               items={gaps.map((g) => ({ id: g.competency, label: g.competency, meta: g.subject, value: g.studentsAffected, tone: 'bad' }))}
             />
-            <p className="mt-4 text-xs text-ink-3">Number of students</p>
+            <p className="mt-4 text-xs text-ink-3">{t('dashboard.gaps.unit')}</p>
           </div>
         </Card>
 
         <Card className="md:col-span-2 xl:col-span-8">
-          <CardHeader title="Class performance overview" description="Average across recent assessments and change since last term" />
+          <CardHeader title={t('shared.classPerformanceOverview')} description={t('dashboard.classOverviewDescription')} />
           <ClassOverviewTable classes={classes} />
         </Card>
 
         <Card tier="tertiary" className="md:col-span-2 xl:col-span-4">
-          <CardHeader title="Recent activity" />
+          <CardHeader title={t('dashboard.recentActivity')} />
           <ActivityFeed items={TEACHER_ACTIVITY} />
         </Card>
       </div>

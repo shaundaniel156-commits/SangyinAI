@@ -1,5 +1,6 @@
 import { Laptop } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLiveData } from '../../../../context/LiveDataContext'
 import { useToast } from '../../../../context/ToastContext'
 import { api } from '../../../../lib/api'
@@ -11,6 +12,7 @@ import { SettingsSection } from './SettingsSection'
 
 
 export function SecuritySection() {
+  const { t } = useTranslation('settings')
   const { live } = useLiveData()
   const { notify } = useToast()
   const [current, setCurrent] = useState('')
@@ -19,43 +21,43 @@ export function SecuritySection() {
 
   // Signed in through the backend: changes the password for real (e.g. replacing a one-time password).
   const changePassword = async () => {
-    if (!live) return notify('Offline', { tone: 'info', description: 'Sign in while connected to change your password.' })
-    if (next.length < 8) return notify('Password too short', { tone: 'info', description: 'Use at least 8 characters.' })
-    if (next !== confirm) return notify('Passwords do not match', { tone: 'info', description: 'Type the new password the same way twice.' })
+    if (!live) return notify(t('offline'), { tone: 'info', description: t('security.offlineDescription') })
+    if (next.length < 8) return notify(t('security.tooShort'), { tone: 'info', description: t('security.minLength') })
+    if (next !== confirm) return notify(t('security.mismatch'), { tone: 'info', description: t('security.mismatchDescription') })
     try {
       await api('/auth/change-password', { body: { currentPassword: current, newPassword: next } })
       setCurrent('')
       setNext('')
       setConfirm('')
-      notify('Password updated', { description: 'Use your new password next time you sign in.' })
+      notify(t('security.updated'), { description: t('security.updatedDescription') })
     } catch (error) {
-      notify('Password not changed', { tone: 'info', description: (error as Error).message })
+      notify(t('security.notChanged'), { tone: 'info', description: (error as Error).message })
     }
   }
 
   return (
     <div className="space-y-6">
-      <SettingsSection title="Change password" description="Use at least 8 characters." saveLabel="Update password" onSave={changePassword}>
+      <SettingsSection title={t('security.title')} description={t('security.minLength')} saveLabel={t('security.update')} onSave={changePassword}>
         <div className="grid max-w-md grid-cols-1 gap-4">
-          <PasswordField label="Current password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
-          <PasswordField label="New password" autoComplete="new-password" minLength={8} value={next} onChange={(e) => setNext(e.target.value)} required />
-          <PasswordField label="Confirm new password" autoComplete="new-password" minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+          <PasswordField label={t('security.current')} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+          <PasswordField label={t('security.new')} autoComplete="new-password" minLength={8} value={next} onChange={(e) => setNext(e.target.value)} required />
+          <PasswordField label={t('security.confirm')} autoComplete="new-password" minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
         </div>
-        {!live && <DemoNotice className="mt-4">Offline — sign in while connected to change your password.</DemoNotice>}
+        {!live && <DemoNotice className="mt-4">{t('security.offlineNotice')}</DemoNotice>}
       </SettingsSection>
 
       <Card>
-        <CardHeader title="Signed-in devices" description="Other devices aren’t listed yet. Sign-ins expire after 8 hours; change your password to be safe if a device is lost." />
+        <CardHeader title={t('security.devicesTitle')} description={t('security.devicesDescription')} />
         <ul className="divide-y divide-line">
           <li className="flex items-center gap-3 px-5 py-4">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-3 text-ink-2">
               <Laptop className="size-[18px]" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-ink">This browser</p>
-              <p className="text-sm text-ink-3">Active now</p>
+              <p className="text-sm font-medium text-ink">{t('security.thisBrowser')}</p>
+              <p className="text-sm text-ink-3">{t('security.activeNow')}</p>
             </div>
-            <StatusBadge tone="good">Current</StatusBadge>
+            <StatusBadge tone="good">{t('security.currentDevice')}</StatusBadge>
           </li>
         </ul>
       </Card>

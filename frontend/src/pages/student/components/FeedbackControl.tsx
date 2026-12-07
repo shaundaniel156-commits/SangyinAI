@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLiveData } from '../../../context/LiveDataContext'
 import { useToast } from '../../../context/ToastContext'
 import {
@@ -21,6 +22,7 @@ interface FeedbackControlProps {
  * (backend PATCH /practice/:id/feedback), where the teacher sees it beside the result.
  */
 export function FeedbackControl({ activity }: FeedbackControlProps) {
+  const { t } = useTranslation('student')
   const { notify } = useToast()
   const { live, refresh } = useLiveData()
   const [difficulty, setDifficulty] = useState<DifficultyChoice | undefined>(activity.feedback)
@@ -28,15 +30,15 @@ export function FeedbackControl({ activity }: FeedbackControlProps) {
   const [saving, setSaving] = useState(false)
 
   const save = async (patch: { feedback?: DifficultyChoice; confidence?: ConfidenceChoice }) => {
-    if (!live) return notify('Not saved', { tone: 'info', description: 'Sign in while connected to tell your teacher.' })
+    if (!live) return notify(t('feedback.notSaved'), { tone: 'info', description: t('feedback.signInToTell') })
     setSaving(true)
     try {
       await api(`/practice/${activity.id}/feedback`, { method: 'PATCH', body: patch })
-      notify('Saved. Your teacher can see this.')
+      notify(t('feedback.saved'))
       // So the rest of the page (and the teacher's view after a reload) shows the new answer.
       void refresh()
     } catch (error) {
-      notify('Not saved', { tone: 'info', description: (error as Error).message })
+      notify(t('feedback.notSaved'), { tone: 'info', description: (error as Error).message })
     } finally {
       setSaving(false)
     }
@@ -45,7 +47,7 @@ export function FeedbackControl({ activity }: FeedbackControlProps) {
   return (
     <div className="space-y-4" aria-busy={saving}>
       <ChoiceGroup
-        question="How difficult was this activity?"
+        question={t('feedback.difficultyQuestion')}
         context={activity.title}
         options={DIFFICULTY_OPTIONS}
         value={difficulty}
@@ -55,7 +57,7 @@ export function FeedbackControl({ activity }: FeedbackControlProps) {
         }}
       />
       <ChoiceGroup
-        question="How confident do you feel?"
+        question={t('feedback.confidenceQuestion')}
         context={activity.title}
         options={CONFIDENCE_OPTIONS}
         value={confidence}
@@ -64,7 +66,7 @@ export function FeedbackControl({ activity }: FeedbackControlProps) {
           void save({ confidence: v })
         }}
       />
-      <p className="text-xs text-ink-3">Your answers are saved for your teacher, to help them plan what comes next.</p>
+      <p className="text-xs text-ink-3">{t('feedback.note')}</p>
     </div>
   )
 }

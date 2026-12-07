@@ -1,0 +1,138 @@
+{
+  "aiReview": {
+    "title": "AI Guided Review",
+    "plansNeedDecision_one": "{{count}} plan needs a teacher decision",
+    "plansNeedDecision_other": "{{count}} plans need a teacher decision",
+    "nothingWaiting": "Nothing waiting — all plans have been reviewed.",
+    "improving": "Improving",
+    "needsAttention": "Needs attention",
+    "review": "Review"
+  },
+  "classTable": {
+    "caption": "Class performance overview",
+    "classTeacher": "Class teacher",
+    "framework": "Framework",
+    "change": "Change",
+    "needSupport": "Need support",
+    "averageOf": "{{name}} average",
+    "frameworkShort": {
+      "uganda": "Uganda (NCDC)",
+      "cambridge": "Cambridge",
+      "institution": "Own curriculum"
+    }
+  },
+  "competency": {
+    "masteryOf": "{{name}} mastery"
+  },
+  "diagnostic": {
+    "processedLocal": "Processed on this device · refinement queued",
+    "refinedAfterSync": "Refined after sync",
+    "strengths": "Strengths",
+    "developing": "Developing",
+    "needsSupport": "Needs support",
+    "areasRequiringSupport": "Areas requiring support",
+    "summary": "{{strengths}} strengths · {{developing}} developing · {{needsSupport}} need support"
+  },
+  "framework": {
+    "uganda": "Uganda National Curriculum",
+    "cambridge": "Cambridge International",
+    "institution": "Own curriculum",
+    "ownShort": "Own",
+    "ownDescription": "Add your own programmes, courses and topics in the Manual feed.",
+    "ugandaDescription": "Competency-based framework used in government-aided and many private schools in Uganda. Guidance maps to NCDC learning outcomes and supports UNEB assessment objectives for exam preparation.",
+    "cambridgeDescription": "International framework used by schools running Cambridge programmes and examinations (Primary, Lower Secondary and IGCSE). Guidance maps to Cambridge learning and assessment objectives.",
+    "disclaimer": "Curriculum entries are Sangezi Academia’s own-words outline plus what your school has added — check them against the official NCDC or Cambridge documents."
+  },
+  "notification": {
+    "unread": "Unread",
+    "kind": {
+      "assessment_results": "Assessment results",
+      "guidance_review": "AI guidance",
+      "student_attention": "Attention",
+      "parent_communication": "Parent communication",
+      "practice_update": "Practice",
+      "system": "System"
+    }
+  },
+  "student": {
+    "focus": "Focus: {{focus}}",
+    "focusNotSet": "not set yet",
+    "averageBadge": "{{value}}% avg",
+    "needsSupport": "Needs support",
+    "onTrack": "On track",
+    "developing": "Developing"
+  },
+  "assessmentStatus": {
+    "draft": "Draft",
+    "scheduled": "Scheduled",
+    "awaiting_scores": "Awaiting scores",
+    "completed": "Completed"
+  },
+  "guidanceStatus": {
+    "pending_review": "Awaiting review",
+    "approved": "Approved",
+    "revision_requested": "Revision requested",
+    "overridden": "Overridden"
+  },
+  "roleTitle": {
+    "parent": "Parent / Guardian",
+    "student": "Learner"
+  },
+  "school": {
+    "yourSchool": "Your school"
+  },
+  "pilot": {
+    "notMeasured": "Not measured yet",
+    "scores": {
+      "metric": "Improvement in targeted competency scores",
+      "target": "≥ 15% average uplift",
+      "measurement": "Pre/post assessment comparison"
+    },
+    "adoption": {
+      "metric": "Teacher adoption (active weekly use)",
+      "target": "≥ 70% of pilot teachers",
+      "measurement": "System usage logs"
+    },
+    "parents": {
+      "metric": "Parent engagement with progress view",
+      "target": "≥ 50% of pilot households",
+      "measurement": "App/SMS engagement logs"
+    },
+    "offline": {
+      "metric": "System availability offline",
+      "target": "Core features fully functional offline",
+      "measurement": "Field testing at low-connectivity sites"
+    },
+    "alignment": {
+      "metric": "Curriculum alignment accuracy",
+      "target": "100% mapped to NCDC/Cambridge objectives",
+      "measurement": "Curriculum audit review"
+    }
+  },
+  "dataQuality": {
+    "completeScores": "Assessments with complete scores",
+    "frameworkSet": "Classes with a curriculum framework set",
+    "guardianRecorded": "Students with a parent or guardian recorded"
+  },
+  "activity": {
+    "scoresRecorded": "Scores recorded for {{title}}",
+    "scoresRecordedClass": "Scores recorded for {{title}} ({{className}})",
+    "guidanceReady": "Guidance ready for review for {{student}} — {{gap}}",
+    "guidanceReviewed": "Guidance reviewed for {{student}} — {{gap}}",
+    "aStudent": "a student"
+  },
+  "practice": {
+    "completed": "Completed “{{title}}”",
+    "yourTeacher": "Your teacher",
+    "difficulty": {
+      "easy": "Easy",
+      "okay": "Okay",
+      "difficult": "Difficult"
+    },
+    "confidence": {
+      "confident": "I feel confident",
+      "unsure": "A little unsure",
+      "need_help": "I need more help"
+    }
+  }
+}

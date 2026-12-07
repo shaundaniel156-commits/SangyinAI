@@ -6,7 +6,7 @@ import { StatusBadge } from '../ui/StatusBadge'
 export function FrameworkBadge({ framework }: { framework: CurriculumFramework }) {
   return (
     <StatusBadge tone={framework === 'uganda' ? 'info' : framework === 'cambridge' ? 'accent' : 'neutral'} icon={BookMarked}>
-      {framework === 'uganda' ? 'Uganda National Curriculum' : FRAMEWORK_LABEL[framework]}
+      {FRAMEWORK_LABEL[framework]}
     </StatusBadge>
   )
 }

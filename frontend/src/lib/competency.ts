@@ -1,4 +1,6 @@
+import i18n from '../i18n'
 import type { CompetencyLevel } from '../types'
+import { onLanguage } from './onLanguage'
 
 /**
  * Display thresholds that bucket mastery scores (0–100) into levels: 70+ strength, 50–69 developing,
@@ -13,7 +15,11 @@ export function levelFromScore(score: number): CompetencyLevel {
 }
 
 /** Shown in place of a figure for a learner or class with nothing assessed yet, which is not the same as 0%. */
-export const NO_RESULTS = 'No results yet'
+// A plain text that pages read as they draw: it is rewritten here whenever the language of the screens changes.
+export let NO_RESULTS: string = 'No results yet'
+onLanguage(() => {
+  NO_RESULTS = i18n.t('ui:noResults')
+})
 
 /** True once anything has been recorded about the learner's mastery. */
 export function hasResults(student: { competencies: unknown[] }): boolean {
@@ -25,16 +31,16 @@ export function averageLabel(student: { average: number; competencies: unknown[]
   return hasResults(student) ? `${student.average}%` : NO_RESULTS
 }
 
-/** Labels for staff-facing screens. */
+/** Labels for staff-facing screens. Each is read in the language of the screens at the moment it is shown. */
 export const LEVEL_LABEL: Record<CompetencyLevel, string> = {
-  strength: 'Strength',
-  developing: 'Developing',
-  needs_support: 'Needs support',
+  get strength() { return i18n.t('ui:level.strength') },
+  get developing() { return i18n.t('ui:level.developing') },
+  get needs_support() { return i18n.t('ui:level.needs_support') },
 }
 
 /** Plain-language labels for parent- and student-facing screens. */
 export const LEVEL_LABEL_FRIENDLY: Record<CompetencyLevel, string> = {
-  strength: 'Doing well',
-  developing: 'Getting there',
-  needs_support: 'Needs more practice',
+  get strength() { return i18n.t('ui:levelFriendly.strength') },
+  get developing() { return i18n.t('ui:levelFriendly.developing') },
+  get needs_support() { return i18n.t('ui:levelFriendly.needs_support') },
 }

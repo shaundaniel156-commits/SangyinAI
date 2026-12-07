@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { BarList } from '../../../components/charts/BarList'
 import { toneForScore } from '../../../components/ui/ProgressBar'
 import { classAverageLabel, classHasResults } from '../../../data/classes'
@@ -16,6 +17,7 @@ interface SubjectReportProps {
 }
 
 export function SubjectPerformanceReport({ classes, assessments, filters }: SubjectReportProps) {
+  const { t } = useTranslation('staff')
   const recorded = assessments.filter((a) => a.average !== undefined && inDateRange(a.date, filters.from, filters.to))
   const bySubject = SUBJECT_AVERAGES.map(({ subject, value }) => {
     const items = recorded.filter((a) => a.subject === subject)
@@ -33,39 +35,39 @@ export function SubjectPerformanceReport({ classes, assessments, filters }: Subj
     <>
       <DocStats
         items={[
-          { label: 'Classes in report', value: classes.length },
-          { label: 'Average across classes', value: assessed.length ? `${meanClass}%` : NO_RESULTS, hint: 'Weighted by class size' },
-          { label: 'Highest subject', value: best ? `${best.value}%` : '—', hint: best?.subject },
-          { label: 'Lowest subject', value: lowest ? `${lowest.value}%` : '—', hint: lowest?.subject },
+          { label: t('reports.subject.classesInReport'), value: classes.length },
+          { label: t('reports.subject.averageAcrossClasses'), value: assessed.length ? `${meanClass}%` : NO_RESULTS, hint: t('reports.subject.weighted') },
+          { label: t('reports.subject.highestSubject'), value: best ? `${best.value}%` : '—', hint: best?.subject },
+          { label: t('reports.subject.lowestSubject'), value: lowest ? `${lowest.value}%` : '—', hint: lowest?.subject },
         ]}
       />
-      <DocSection title="Subject averages" description="School-wide average mastery per subject (%)">
+      <DocSection title={t('reports.subject.subjectAverages')} description={t('reports.subject.subjectAveragesDescription')}>
         <BarList items={SUBJECT_AVERAGES.map((s) => ({ id: s.subject, label: s.subject, value: s.value, tone: toneForScore(s.value) }))} />
       </DocSection>
-      <DocSection title="Recorded assessments by subject" description="Classes in scope, within the selected date range">
+      <DocSection title={t('reports.subject.recordedBySubject')} description={t('reports.subject.recordedBySubjectDescription')}>
         <DocTable
-          caption="Recorded assessments by subject"
+          caption={t('reports.subject.recordedBySubject')}
           rows={bySubject}
           rowKey={(r) => r.subject}
           columns={[
-            { header: 'Subject', cell: (r) => <span className="font-medium">{r.subject}</span> },
-            { header: 'School average', align: 'right', cell: (r) => `${r.schoolAverage}%` },
-            { header: 'Assessments recorded', align: 'right', cell: (r) => r.count },
-            { header: 'Mean assessment average', align: 'right', cell: (r) => (r.mean === null ? '—' : `${r.mean}%`) },
+            { header: t('common:words.subject'), cell: (r) => <span className="font-medium">{r.subject}</span> },
+            { header: t('reports.subject.schoolAverage'), align: 'right', cell: (r) => `${r.schoolAverage}%` },
+            { header: t('reports.subject.assessmentsRecorded'), align: 'right', cell: (r) => r.count },
+            { header: t('reports.subject.meanAssessmentAverage'), align: 'right', cell: (r) => (r.mean === null ? '—' : `${r.mean}%`) },
           ]}
         />
       </DocSection>
-      <DocSection title="Class averages">
+      <DocSection title={t('reports.subject.classAverages')}>
         <DocTable
-          caption="Class averages"
+          caption={t('reports.subject.classAverages')}
           rows={[...classes].sort((a, b) => b.average - a.average)}
           rowKey={(c) => c.id}
           columns={[
-            { header: 'Class', cell: (c) => <span className="font-medium">{c.name}</span> },
-            { header: 'Framework', cell: (c) => <span className="text-ink-2">{FRAMEWORK_LABEL[c.framework]}</span> },
-            { header: 'Students', align: 'right', cell: (c) => c.studentCount },
-            { header: 'Average', align: 'right', cell: (c) => classAverageLabel(c) },
-            { header: 'Change', align: 'right', cell: (c) => formatSignedPoints(c.trend) },
+            { header: t('common:words.class'), cell: (c) => <span className="font-medium">{c.name}</span> },
+            { header: t('reports.subject.framework'), cell: (c) => <span className="text-ink-2">{FRAMEWORK_LABEL[c.framework]}</span> },
+            { header: t('common:words.students'), align: 'right', cell: (c) => c.studentCount },
+            { header: t('common:words.average'), align: 'right', cell: (c) => classAverageLabel(c) },
+            { header: t('shared.change'), align: 'right', cell: (c) => formatSignedPoints(c.trend) },
           ]}
         />
       </DocSection>

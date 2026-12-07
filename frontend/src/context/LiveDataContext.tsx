@@ -1,4 +1,5 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SplashScreen } from '../components/layout/SplashScreen'
 import { liveState } from '../data/liveState'
 import { ApiError, getAuthProfile, getAuthToken } from '../lib/api'
@@ -40,6 +41,7 @@ interface LiveDataValue {
 const LiveDataContext = createContext<LiveDataValue>({ live: false, version: 0, refresh: async () => {} })
 
 export function LiveDataProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation('ui')
   const { role, signedIn, signOut } = useSession()
   const token = signedIn ? getAuthToken() : null
   // The role to load as: the signed-in account's own role.
@@ -103,14 +105,14 @@ export function LiveDataProvider({ children }: { children: ReactNode }) {
       {loading ? null : failed ? (
         <div className="grid min-h-screen place-items-center bg-canvas px-4 text-center" role="alert">
           <div className="max-w-sm">
-            <p className="text-base font-semibold text-ink">Couldn’t load your school data</p>
-            <p className="mt-1 text-sm text-ink-3">The Sangezi Academia server didn’t respond. Check your connection, then try again.</p>
+            <p className="text-base font-semibold text-ink">{t('load.failedTitle')}</p>
+            <p className="mt-1 text-sm text-ink-3">{t('load.failedBody')}</p>
             <div className="mt-4 flex justify-center gap-2">
               <button type="button" onClick={() => void load(token!)} className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
-                Try again
+                {t('common:actions.tryAgain')}
               </button>
               <button type="button" onClick={signOut} className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-2 hover:bg-surface-2">
-                Sign out
+                {t('common:actions.signOut')}
               </button>
             </div>
           </div>

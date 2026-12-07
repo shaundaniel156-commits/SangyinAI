@@ -1,5 +1,6 @@
 import { ChevronRight, FileSearch, Stethoscope } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { DiagnosticCard, LevelSplit } from '../../components/domain/DiagnosticCard'
 import { Avatar } from '../../components/ui/Avatar'
@@ -19,6 +20,7 @@ import { COMPETENCIES, getStudent } from '../../data/students'
 import { formatShortDate } from '../../lib/format'
 
 export function DiagnosticsPage() {
+  const { t } = useTranslation('staffAi')
   const { role } = useSession()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -48,17 +50,17 @@ export function DiagnosticsPage() {
   return (
     <>
       <PageHeader
-        title="Diagnostics"
-        description="Competency-level diagnosis for each student and class, built from assessments, assignments, quizzes and teacher observations."
+        title={t('diagnostics.title')}
+        description={t('diagnostics.description')}
         actions={
           <ButtonLink to="/diagnostics/new" icon={<FileSearch className="size-4" aria-hidden />}>
-            Analyse exam results
+            {t('shared.analyseExam')}
           </ButtonLink>
         }
         meta={
           <>
-            <StatusBadge icon={Stethoscope}>{reports.length} reports · Mathematics</StatusBadge>
-            <StatusBadge tone="bad">{reports.filter((r) => r.needsSupport.length > 0).length} with areas requiring support</StatusBadge>
+            <StatusBadge icon={Stethoscope}>{t('diagnostics.reportsMeta', { count: reports.length, subject: 'Mathematics' })}</StatusBadge>
+            <StatusBadge tone="bad">{t('diagnostics.withSupport', { count: reports.filter((r) => r.needsSupport.length > 0).length })}</StatusBadge>
           </>
         }
       />
@@ -66,7 +68,7 @@ export function DiagnosticsPage() {
       {priority.length > 0 && (
         <section aria-labelledby="priority-heading" className="mb-6">
           <h2 id="priority-heading" className="mb-3 text-sm font-semibold text-ink">
-            Priority — more than one area requiring support
+            {t('diagnostics.priority')}
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {priority.map((r) => (
@@ -78,7 +80,7 @@ export function DiagnosticsPage() {
 
       <section aria-labelledby="class-diagnosis-heading" className="mb-6">
         <h2 id="class-diagnosis-heading" className="mb-3 text-sm font-semibold text-ink">
-          By class — common gaps to inform whole-class instruction
+          {t('diagnostics.byClass')}
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {classesInScope(role).map((c) => {
@@ -91,14 +93,14 @@ export function DiagnosticsPage() {
                   <ChevronRight className="size-4 shrink-0 text-ink-3 group-hover:text-ink" aria-hidden />
                 </div>
                 <p className="mt-0.5 text-sm text-ink-3">
-                  {needing} of {classReports.length} students with an area requiring support
+                  {t('diagnostics.classNeeding', { needing, total: classReports.length })}
                 </p>
                 <ul className="mt-4 space-y-1.5">
                   {c.commonGaps.slice(0, 3).map((g) => (
                     <li key={g.competency} className="flex items-center justify-between gap-3 text-sm">
                       <span className="text-ink-2">{g.competency}</span>
                       <StatusBadge tone="bad" className="tabular">
-                        {g.studentsAffected} students
+                        {t('shared.students', { count: g.studentsAffected })}
                       </StatusBadge>
                     </li>
                   ))}
@@ -110,36 +112,36 @@ export function DiagnosticsPage() {
       </section>
 
       <Card>
-        <CardHeader title="All diagnostic reports" />
+        <CardHeader title={t('diagnostics.allReports')} />
         <div className="border-b border-line p-4">
           <FilterBar
-            search={<SearchBar value={query} onChange={setQuery} placeholder="Search student…" label="Search diagnostic reports" />}
+            search={<SearchBar value={query} onChange={setQuery} placeholder={t('diagnostics.searchPlaceholder')} label={t('diagnostics.searchLabel')} />}
             filters={[
               {
                 id: 'class',
-                label: 'Class',
+                label: t('common:words.class'),
                 value: classId,
                 onChange: setClassId,
-                options: [{ value: 'all', label: 'All classes' }, ...classesInScope(role).map((c) => ({ value: c.id, label: c.name }))],
+                options: [{ value: 'all', label: t('shared.allClasses') }, ...classesInScope(role).map((c) => ({ value: c.id, label: c.name }))],
               },
               {
                 id: 'level',
-                label: 'Support level',
+                label: t('diagnostics.supportLevel'),
                 value: level,
                 onChange: setLevel,
                 options: [
-                  { value: 'support', label: 'Requiring support' },
-                  { value: 'none', label: 'No area requiring support' },
-                  { value: 'all', label: 'All reports' },
+                  { value: 'support', label: t('diagnostics.requiring') },
+                  { value: 'none', label: t('diagnostics.noneRequiring') },
+                  { value: 'all', label: t('diagnostics.allReportsFilter') },
                 ],
               },
               {
                 id: 'area',
-                label: 'Identified area',
+                label: t('diagnostics.identifiedArea'),
                 value: area,
                 onChange: setArea,
                 options: [
-                  { value: 'all', label: 'Any learning area' },
+                  { value: 'all', label: t('diagnostics.anyArea') },
                   ...COMPETENCIES.filter((c) => c.subject === 'Mathematics').map((c) => ({ value: c.name, label: c.name })),
                 ],
               },
@@ -148,15 +150,15 @@ export function DiagnosticsPage() {
         </div>
         <DataTable
           key={`${classId}-${level}-${area}-${query}`}
-          caption="Diagnostic reports"
+          caption={t('diagnostics.caption')}
           rows={rows}
           rowKey={(r) => r.id}
           onRowClick={(r) => navigate(`/diagnostics/${r.id}`)}
-          empty={<EmptyState icon={Stethoscope} title="No reports match these filters" />}
+          empty={<EmptyState icon={Stethoscope} title={t('diagnostics.noMatch')} />}
           columns={[
             {
               id: 'student',
-              header: 'Student',
+              header: t('common:words.student'),
               cell: (r) => {
                 const s = getStudent(r.studentId)
                 return (
@@ -172,7 +174,7 @@ export function DiagnosticsPage() {
             },
             {
               id: 'areas',
-              header: 'Identified learning areas',
+              header: t('diagnostics.identifiedAreas'),
               hideBelow: 'sm',
               cell: (r) => (
                 <div className="flex flex-wrap gap-1.5">
@@ -183,14 +185,14 @@ export function DiagnosticsPage() {
                       </StatusBadge>
                     ))
                   ) : (
-                    <span className="text-ink-3">None</span>
+                    <span className="text-ink-3">{t('diagnostics.none')}</span>
                   )}
                 </div>
               ),
             },
             {
               id: 'split',
-              header: 'Competency levels',
+              header: t('diagnostics.competencyLevels'),
               hideBelow: 'lg',
               cell: (r) => (
                 <div className="w-40">
@@ -201,7 +203,7 @@ export function DiagnosticsPage() {
                 </div>
               ),
             },
-            { id: 'date', header: 'Updated', hideBelow: 'md', className: 'whitespace-nowrap text-ink-2', cell: (r) => formatShortDate(r.generatedOn) },
+            { id: 'date', header: t('diagnostics.updated'), hideBelow: 'md', className: 'whitespace-nowrap text-ink-2', cell: (r) => formatShortDate(r.generatedOn) },
           ]}
         />
       </Card>

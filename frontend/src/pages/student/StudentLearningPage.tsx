@@ -1,5 +1,6 @@
 import { BookOpenCheck, CheckCircle2, Sparkles, Target } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -13,6 +14,7 @@ import { PracticeModal } from './components/PracticeModal'
 import { getCurrentStudent, getLearningSequence } from './components/studentData'
 
 export function StudentLearningPage() {
+  const { t } = useTranslation('student')
   const student = getCurrentStudent()
   const [open, setOpen] = useState<PracticeActivity | null>(null)
   const steps = getLearningSequence(student)
@@ -23,17 +25,17 @@ export function StudentLearningPage() {
 
   return (
     <>
-      <PageHeader title="My Learning" description="Your learning path, one step at a time." />
+      <PageHeader title={t('learning.title')} description={t('learning.description')} />
 
       {plans.length > 0 && (
         <section aria-labelledby="plans-from-teacher" className="mb-6">
           <h2 id="plans-from-teacher" className="mb-3 text-base font-semibold text-ink">
-            From your teacher
+            {t('shared.fromTeacher')}
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2">
             {plans.map((g) => (
               <Card key={g.id}>
-                <CardHeader title={`Your plan for ${g.competencyGap}`} description={`${g.subject} · a step-by-step guide from your teacher`} icon={<Sparkles className="size-5" aria-hidden />} />
+                <CardHeader title={t('learning.planFor', { topic: g.competencyGap })} description={t('learning.planDescription', { subject: g.subject })} icon={<Sparkles className="size-5" aria-hidden />} />
                 <CardBody>
                   {/* Newer plans carry every step in full; older ones only the titles. */}
                   <ol className="space-y-5">
@@ -45,13 +47,13 @@ export function StudentLearningPage() {
                           {step.detail && <p className="mt-1 text-sm leading-relaxed text-ink-2">{step.detail}</p>}
                           {step.example && (
                             <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-sm leading-relaxed text-ink-2">
-                              <span className="font-medium text-ink">Example: </span>
+                              <span className="font-medium text-ink">{t('learning.example')} </span>
                               {step.example}
                             </p>
                           )}
                           {step.check && (
                             <p className="mt-2 rounded-lg bg-good-soft px-3 py-2 text-sm leading-relaxed text-good-ink">
-                              <span className="font-medium">Check yourself: </span>
+                              <span className="font-medium">{t('learning.check')} </span>
                               {step.check}
                             </p>
                           )}
@@ -59,7 +61,7 @@ export function StudentLearningPage() {
                       </li>
                     ))}
                   </ol>
-                  {g.pacing && <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2 text-xs text-ink-3">When: {g.pacing}</p>}
+                  {g.pacing && <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2 text-xs text-ink-3">{t('learning.when', { pacing: g.pacing })}</p>}
                 </CardBody>
               </Card>
             ))}
@@ -70,13 +72,13 @@ export function StudentLearningPage() {
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title={student.currentFocus ? `Current Focus: ${student.currentFocus}` : 'Current Focus'}
-            description="Work through these steps in order. Your teacher chose them for you."
+            title={student.currentFocus ? t('learning.currentFocusWith', { focus: student.currentFocus }) : t('learning.currentFocus')}
+            description={t('learning.stepsDescription')}
             icon={<Target className="size-5" aria-hidden />}
           />
           <CardBody>
             {steps.length === 0 ? (
-              <EmptyState icon={BookOpenCheck} title="No steps yet" description="Your teacher will add steps for this focus soon." />
+              <EmptyState icon={BookOpenCheck} title={t('learning.noStepsTitle')} description={t('learning.noStepsDescription')} />
             ) : (
               <LearningSteps steps={steps} onOpen={setOpen} />
             )}
@@ -85,10 +87,10 @@ export function StudentLearningPage() {
 
         <div className="space-y-4 sm:space-y-6">
           <Card>
-            <CardHeader title="Coming up later" />
+            <CardHeader title={t('learning.later')} />
             {later.length === 0 ? (
               <CardBody>
-                <p className="text-sm text-ink-3">Nothing else planned yet.</p>
+                <p className="text-sm text-ink-3">{t('learning.nothingPlanned')}</p>
               </CardBody>
             ) : (
               <ul className="divide-y divide-line">
@@ -106,7 +108,7 @@ export function StudentLearningPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Finished earlier" />
+            <CardHeader title={t('learning.finishedEarlier')} />
             <ul className="divide-y divide-line">
               {finished.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-3">
@@ -118,7 +120,7 @@ export function StudentLearningPage() {
                     </span>
                   </span>
                   <StatusBadge tone="good" icon={CheckCircle2}>
-                    Completed
+                    {t('status.completed')}
                   </StatusBadge>
                 </li>
               ))}

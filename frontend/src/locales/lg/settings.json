@@ -1,9 +1,225 @@
 {
+  "page": {
+    "title": "Entegeka",
+    "titlePersonal": "Ebikukwatako n’Entegeka",
+    "description": "Labirira akawunti yo n’ebyo by’oyagala.",
+    "descriptionPersonal": "Ebikukwatako n’engeri pulogulaamu gy’ekukolera.",
+    "navLabel": "Ebitundu by’entegeka"
+  },
+  "sections": {
+    "profile": "Ebikukwatako",
+    "school": "Ebikwata ku ssomero",
+    "curriculum": "Ensoma (curriculum)",
+    "notifications": "By’oyagala ku bubaka",
+    "privacy": "Eby’ekyama n’ebiterekeddwa",
+    "appearance": "Endabika",
+    "language": "Olulimi",
+    "security": "Obukuumi"
+  },
+  "offline": "Toli ku mutimbagano",
+  "notSaved": "Tekiterekeddwa",
+  "profile": {
+    "title": "Ebikukwatako",
+    "description": "Erinnya lyo ne email yo, nga bwe byawandiikibwa essomero lyo.",
+    "descriptionStudent": "Erinnya lyo n’ebikwata ku akawunti yo.",
+    "fullName": "Amannya gonna",
+    "emailAddress": "Email",
+    "cannotChange": {
+      "student": "Bino tebinnasobola kukyusibwa wano. Bwe wabaawo ekikyamu, buulira omusomesa wo.",
+      "parent": "Bino tebinnasobola kukyusibwa wano. Bwe wabaawo ekikyamu, saba essomero likitereeze.",
+      "staff": "Bino tebinnasobola kukyusibwa wano. Byateekebwawo akawunti bwe yali eyongerwako. Omukulu w’essomero asobola okutereeza eby’omusomesa ng’amuyongerako nate mu Okuyingiza n’engalo (Abakozi n’ebibiina) ng’akozesa email y’emu."
+    }
+  },
+  "school": {
+    "title": "Ebikwata ku ssomero",
+    "description": "Erinnya ly’essomero, ekika kyalyo ne disitulikiti, nga bwe birabika mu pulogulaamu yonna ne ku alipoota.",
+    "save": "Tereka ebikwata ku ssomero",
+    "name": "Erinnya ly’essomero",
+    "type": "Ekika ky’essomero",
+    "typeHint": "Nga kiri wamu n’ensoma (curriculum), kye kisalawo amannya g’ebibiina agaweebwa.",
+    "types": {
+      "primary": "Essomero lya pulayimale",
+      "secondary": "Essomero lya siniya",
+      "mixed": "Pulayimale ne siniya",
+      "university": "Yunivasite oba ettendekero"
+    },
+    "district": "Disitulikiti",
+    "districtPlaceholder": "okugeza Wakiso",
+    "offlineDescription": "Yingira ng’oli ku mutimbagano okusobola okukyusa ebikwata ku ssomero.",
+    "nameMissing": "Essomero liwe erinnya",
+    "saved": "Ebikwata ku ssomero biterekeddwa",
+    "savedDescription": "Birabika mu pulogulaamu yonna ne ku alipoota."
+  },
+  "curriculum": {
+    "title": "Ensoma (curriculum) egobererwa",
+    "descriptionAdmin": "Ensoma (curriculum) y’essomero. Nga eri wamu n’ekika ky’essomero, ye esalawo amannya g’ebibiina agaweebwa. Buli kibiina kisobola okugoberera eyaakyo.",
+    "descriptionTeacher": "Ensoma (curriculum) essomero lyo gye ligoberera, eyateekebwawo omukulu w’essomero lyo.",
+    "save": "Tereka ensoma",
+    "legend": "Ensoma y’essomero",
+    "frameworks": {
+      "uganda": "Ensoma eyeesigamye ku bukugu, ekozesebwa mu masomero agayambibwa gavumenti ne mu masomero mangi ag’obwannannyini mu Uganda. Okulungamya kugoberera ebigendererwa by’okuyiga ebya NCDC era kuyamba ku bigendererwa by’ebigezo bya UNEB mu kwetegekera ebigezo ebikulu.",
+      "cambridge": "Ensoma y’ensi yonna ekozesebwa amasomero agasomesa pulogulaamu n’ebigezo bya Cambridge (Primary, Lower Secondary ne IGCSE). Okulungamya kugoberera ebigendererwa bya Cambridge eby’okuyiga n’eby’okugezesa."
+    },
+    "classes": "Ebibiina",
+    "yourClasses": "Ebibiina byo",
+    "ownCurriculum": "Ensoma y’essomero yennyini",
+    "classNoteAdmin": "Ensoma y’ekibiina eteekebwawo ekibiina bwe kiba kyongerwako oba nga kikyusibwamu mu <0>Okuyingiza n’engalo</0> (Abakozi n’ebibiina, olunyiriri lwa Curriculum).",
+    "classNoteTeacher": "Ensoma z’ebibiina ziteekebwawo omukulu w’essomero lyo.",
+    "offlineDescription": "Yingira ng’oli ku mutimbagano okusobola okukyusa ensoma.",
+    "saved": "Ensoma eterekeddwa",
+    "savedDescription": "Amannya g’ebibiina agaweebwa kati gagigoberera."
+  },
+  "notifications": {
+    "title": "By’oyagala ku bubaka",
+    "description": "Londa obubaka bw’oyagala okufuna munda mu pulogulaamu.",
+    "descriptionSimple": "Londa by’oyagala okutegeezebwako.",
+    "save": "Tereka by’olonze",
+    "inAppLegend": "Obubaka obw’omu pulogulaamu",
+    "inApp": {
+      "teacher": {
+        "results": {
+          "label": "Ebipya ebyava mu bigezo",
+          "description": "Obubonero bwe buwandiikibwa oba bwe buyingizibwa ku bibiina byo."
+        },
+        "guidance": {
+          "label": "Okulungamya kwa AI kwetegese okwekenneenyezebwa",
+          "description": "Enteekateeka y’okusomesa empya bwe yeetaaga okusalawo kwo."
+        },
+        "attention": {
+          "label": "Omuyizi yeetaaga okuyambibwa",
+          "description": "Omuyizi bw’alaga ebitundu mwe yeetaaga okuyambibwa."
+        },
+        "parents": {
+          "label": "Okuwuliziganya n’abazadde",
+          "description": "Obubaka obw’okuyamba omwana awaka bwe buweerezebwa abazadde."
+        },
+        "practice": {
+          "label": "Ebikwata ku kwegezaamu",
+          "description": "Abayizi bwe bamaliriza eby’okwegezaamu."
+        }
+      },
+      "admin": {
+        "results": {
+          "label": "Ebipya ebyava mu bigezo",
+          "description": "Mu bufunze, ebigezo bwe biwandiikibwa mu ssomero lyonna."
+        },
+        "system": {
+          "label": "Sisitemu n’obutuufu bw’ebiterekeddwa",
+          "description": "Embeera y’okukwataganya ebiterekeddwa, obubonero obubulako n’okuyitibwa okukyalindirirwa."
+        }
+      },
+      "parent": {
+        "results": {
+          "label": "Ebipya ebyava mu bigezo",
+          "description": "Omwana wo bw’aba n’ebipya ebyava mu bigezo by’osobola okulaba."
+        },
+        "focus": {
+          "label": "Omwana ky’assaako essira n’amagezi ag’awaka",
+          "description": "Omwana wo bw’atandika okukola ku kintu ekipya."
+        },
+        "practice": {
+          "label": "Ebikwata ku kwegezaamu",
+          "description": "Omwana wo bw’amaliriza eky’okwegezaamu."
+        }
+      },
+      "student": {
+        "practice": {
+          "label": "Eby’okwegezaamu ebipya",
+          "description": "Eby’okwegezaamu ebipya bwe biba bikutegekeddwa."
+        },
+        "feedback": {
+          "label": "Okuddibwamu",
+          "description": "Okuddibwamu ku kagezo ko bwe kuba kwetegese."
+        }
+      }
+    },
+    "deliveryLegend": "Email ne SMS",
+    "deliveryDescription": "Kopi z’obubaka, eziweerezebwa ebweru wa pulogulaamu. Ebikwata ku kuyingira n’okuzzaawo paasiwaadi bulijjo biweerezebwa ku email.",
+    "email": "Email",
+    "emailDescription": "Kopi y’eby’okwegezaamu ebipya, obubaka obw’okuyamba omwana awaka n’ebirala, ku email.",
+    "sms": "SMS",
+    "smsTo": "Obubaka obumpi obuweerezebwa ku {{phone}}.",
+    "smsNoPhone": "Obubaka obumpi obw’oku ssimu. Saba essomero lyo liteekeko ennamba y’essimu yo.",
+    "channelsLegend": "Engeri obubaka gye bukutuukako",
+    "channelsDescription": "Londa engeri emu oba ezisingawo ez’okufunamu obubaka obukwata ku mwana wo.",
+    "channels": {
+      "app": {
+        "label": "Pulogulaamu y’oku ssimu",
+        "description": "Obubaka mu pulogulaamu ya Sangezi Academia."
+      },
+      "ussd": {
+        "label": "USSD",
+        "description": "Kuba ennamba ennyimpi owulire ebisembyeyo ebikwata ku mwana wo mu bufunze — tekyetaagisa ssimu ya smartphone wadde data."
+      },
+      "print": {
+        "label": "Ebbaluwa ekubiddwa mu kyapa etwalibwa awaka",
+        "description": "Ebbaluwa ey’olupapula omwana wo gy’atwala awaka."
+      }
+    },
+    "notConnected": "Tekinnayungibwa mu nkola eno ey’okugezesa",
+    "channelsNotice": "USSD n’ebbaluwa ezikubiddwa mu kyapa tebinnayungibwa mu nkola eno ey’okugezesa. Engeri zino ziragibwa kulaga bulabisi ndabika.",
+    "saved": "By’olonze biterekeddwa",
+    "savedPreview": "Biterekeddwa ku kyuma kino olw’okulaga obulazi.",
+    "savedDescription": "By’olonze ku email ne SMS bitandika okukola ku bubaka obuddako.",
+    "notSaved": "By’olonze tebiterekeddwa"
+  },
+  "privacy": {
+    "title": "Eby’ekyama n’ebiterekeddwa",
+    "description": "Engeri ebikwata ku bayizi gye bikwatibwamu, nga kigoberera etteeka lya {{law}}.",
+    "descriptionStudent": "Engeri essomero lyo gye likuumamu ebikukwatako.",
+    "promise": "Ebikwata ku nkola y’abayizi mu masomo bikozesebwa kuyamba kuyiga kwokka. Buli muntu alaba ebyo byokka ebikwatagana n’omulimu gwe, era bikwatibwa nga kigoberera etteeka lya {{law}}.",
+    "promiseStudent": "Abasomesa bo, omuzadde wo oba akulabirira, naawe mwekka be musobola okulaba ebyava mu bigezo byo. Ebikukwatako bikuumibwa bulungi era tebitundibwa n’akatono.",
+    "consent": {
+      "student": "Bw’oba n’ekibuuzo ku bikukwatako, buuza omusomesa wo.",
+      "parent": "Olukusa olw’okukozesa ebyava mu bigezo by’omwana wo mu Sangezi Academia luweebwa essomero. Okuluwandiika oba okuluggyawo wano tekinnasoboka; yogera n’essomero bw’oba oyagala okulukyusa.",
+      "staff": "Okuwandiika olukusa, okutereka ku kyuma kyokka n’okugabana ebiterekeddwa olw’okunoonyereza tebinnabaawo mu Sangezi Academia. Mu kiseera kino olukusa lukuumibwa essomero, n’olwekyo tewali kya kuteekateeka wano."
+    }
+  },
+  "appearance": {
+    "title": "Endabika",
+    "description": "Londa engeri Sangezi Academia gy’erabikamu ku kyuma kino. Enkyukakyuka zikola amangu ddala.",
+    "legend": "Langi z’endabika",
+    "options": {
+      "light": {
+        "label": "Ya kitangaala",
+        "description": "Emabega watangaavu"
+      },
+      "dark": {
+        "label": "Ya kizikiza",
+        "description": "Nnyangu ku maaso awali ekitangaala ekitono"
+      },
+      "system": {
+        "label": "Ng’ekyuma",
+        "description": "Goberera entegeka y’ekyuma kino"
+      }
+    }
+  },
   "language": {
     "screenTitle": "Olulimi lwa pulogulaamu",
     "screenDescription": "Olulimi lw’ebiragiro, amapeesa n’empapula. Lukyuka amangu ddala.",
     "contentTitle": "Olulimi lw’ebisomesebwa",
     "contentDescription": "Olulimi AI lw’ekozesa okunnyonnyola, okubuuza ebibuuzo, okuddamu n’okuwa eby’okusoma. Luyinza okwawukana ku lulimi lwa pulogulaamu.",
     "contentNote": "Fomula z’okubala, obubonero bwa sayansi, koodi za kompyuta n’obubonero bw’ebigezo bisigala nga bwe biri mu buli lulimi."
+  },
+  "security": {
+    "title": "Kyusa paasiwaadi",
+    "minLength": "Kozesa ennukuta ezitakka wansi wa 8.",
+    "update": "Kyusa paasiwaadi",
+    "current": "Paasiwaadi gy’okozesa kati",
+    "new": "Paasiwaadi empya",
+    "confirm": "Ddamu owandiike paasiwaadi empya",
+    "offlineDescription": "Yingira ng’oli ku mutimbagano okusobola okukyusa paasiwaadi yo.",
+    "offlineNotice": "Toli ku mutimbagano — yingira ng’oli ku mutimbagano okusobola okukyusa paasiwaadi yo.",
+    "tooShort": "Paasiwaadi nnyimpi nnyo",
+    "mismatch": "Paasiwaadi tezifaanagana",
+    "mismatchDescription": "Wandiika paasiwaadi empya mu ngeri y’emu emirundi ebiri.",
+    "updated": "Paasiwaadi ekyusiddwa",
+    "updatedDescription": "Kozesa paasiwaadi yo empya omulundi gw’onooddamu okuyingira.",
+    "notChanged": "Paasiwaadi tekyusiddwa",
+    "devicesTitle": "Ebyuma ebiyingidde",
+    "devicesDescription": "Ebyuma ebirala tebinnalagibwa wano. Okuyingira kuggwaako oluvannyuma lw’essaawa 8; ekyuma bwe kibula, kyusa paasiwaadi yo olw’obukuumi.",
+    "thisBrowser": "Bulawuza eno",
+    "activeNow": "Ekozesebwa kati",
+    "currentDevice": "Eya kati"
   }
 }

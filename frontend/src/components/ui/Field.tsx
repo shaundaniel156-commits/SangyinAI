@@ -1,6 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react'
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 
 export const inputClasses =
@@ -54,12 +55,13 @@ export function PasswordField({ label, hint, className, hideLabel, ...rest }: Om
 
 /** The eye button inside a password input (also used by the dark sign-in fields). */
 export function RevealButton({ shown, onToggle, className }: { shown: boolean; onToggle: () => void; className?: string }) {
+  const { t } = useTranslation('ui')
   const Icon = shown ? EyeOff : Eye
   return (
     <button
       type="button"
       onClick={onToggle}
-      aria-label={shown ? 'Hide password' : 'Show password'}
+      aria-label={shown ? t('field.hidePassword') : t('field.showPassword')}
       aria-pressed={shown}
       className={cn('absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg', className)}
     >

@@ -1,5 +1,9 @@
 import { Loader2, RefreshCw, SendHorizontal, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { LANGUAGES } from '../../i18n'
+import { useContentLanguage } from '../../i18n/useContentLanguage'
 import { API_URL, apiHeaders } from '../../lib/api'
 import type { AiDraft } from '../../lib/aiAssessment'
 import { cn } from '../../lib/cn'
@@ -52,6 +56,7 @@ function load(key: string): ChatTurn[] {
 }
 
 export function useAiChat({ storageKey, context, onReply }: Options = {}) {
+  const { t: tr } = useTranslation('shared')
   const [turns, setTurns] = useState<ChatTurn[]>(() => (storageKey ? load(storageKey) : []))
   const [busy, setBusy] = useState(false)
 
@@ -119,7 +124,7 @@ export function useAiChat({ storageKey, context, onReply }: Options = {}) {
         })
         if (!res.ok || !res.body) {
           const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string }
-          failed = body.message ?? body.error ?? `The server replied ${res.status}. Please try again.`
+          failed = body.message ?? body.error ?? tr('chat.serverReplied', { status: res.status })
         } else {
           // The reply arrives in pieces as the AI writes it.
           const reader = res.body.getReader()
@@ -131,17 +136,17 @@ export function useAiChat({ storageKey, context, onReply }: Options = {}) {
             reply += piece
             append(aiId, piece)
           }
-          if (!reply.trim()) failed = 'The AI did not answer. Please try again.'
+          if (!reply.trim()) failed = tr('chat.noAnswer')
         }
       } catch {
-        failed = 'I can’t reach the Sangezi Academia server. Check your connection and try again.'
+        failed = tr('chat.unreachable')
       } finally {
         update(aiId, failed ? { streaming: false, failed: true, text: failed } : { streaming: false })
         setBusy(false)
         if (!failed) onReply?.([...history.map(({ role, text }) => ({ role, text })), { role: 'ai', text: reply }])
       }
     },
-    [context, onReply, append, update],
+    [context, onReply, append, update, tr],
   )
 
   /** Sends the user's message and streams the AI's reply into a new turn. */
@@ -180,6 +185,7 @@ interface ChatThreadProps {
 
 /** The turns of a conversation, newest at the bottom; scrolls itself to the newest as replies arrive. */
 export function ChatThread({ turns, empty, attachment, onRetry, compact, className }: ChatThreadProps) {
+  const { t: tr } = useTranslation('shared')
   const listRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const list = listRef.current
@@ -204,7 +210,7 @@ export function ChatThread({ turns, empty, attachment, onRetry, compact, classNa
                   {t.streaming && !t.text ? (
                     <p className="flex items-center gap-2 text-sm text-ink-3" role="status" aria-live="polite">
                       <Loader2 className="size-4 animate-spin text-brand-600" aria-hidden />
-                      {t.status ?? 'Thinking'}…
+                      {t.status ?? tr('chat.thinking')}…
                     </p>
                   ) : (
                     <p className={cn('whitespace-pre-line leading-relaxed', t.failed ? 'text-ink-3' : 'text-ink', compact ? 'text-sm' : 'text-[15px]')} role={t.failed ? 'status' : undefined}>
@@ -218,7 +224,7 @@ export function ChatThread({ turns, empty, attachment, onRetry, compact, classNa
                   )}
                   {t.failed && onRetry && t === turns[turns.length - 1] && (
                     <Button size="sm" variant="secondary" className="mt-3" onClick={onRetry} icon={<RefreshCw className="size-4" aria-hidden />}>
-                      Try again
+                      {tr('actions.tryAgain', { ns: 'common' })}
                     </Button>
                   )}
                   {!t.streaming && !t.failed && attachment?.(t)}
@@ -240,7 +246,9 @@ interface ChatComposerProps {
 }
 
 /** The box to write to the AI. */
-export function ChatComposer({ onSend, busy, placeholder = 'Ask Sangezi Academia anything…', multiline, className }: ChatComposerProps) {
+export function ChatComposer({ onSend, busy, placeholder, multiline, className }: ChatComposerProps) {
+  const { t } = useTranslation('shared')
+  const hint = busy ? t('chat.working') : (placeholder ?? t('chat.placeholder'))
   const [draft, setDraft] = useState('')
   const send = () => {
     const text = draft.trim()
@@ -267,17 +275,32 @@ export function ChatComposer({ onSend, busy, placeholder = 'Ask Sangezi Academia
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKey}
           rows={Math.min(6, Math.max(1, draft.split('\n').length))}
-          placeholder={busy ? 'The AI is working…' : placeholder}
-          aria-label="Your message to the AI"
+          placeholder={hint}
+          aria-label={t('chat.messageLabel')}
           className={cn(field, 'text-[15px]')}
         />
       ) : (
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={busy ? 'The AI is working…' : placeholder} aria-label="Your message to the AI" className={cn(field, 'h-10 text-sm')} />
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={hint} aria-label={t('chat.messageLabel')} className={cn(field, 'h-10 text-sm')} />
       )}
       <Button type="submit" size={multiline ? 'md' : 'sm'} disabled={busy || !draft.trim()} icon={<SendHorizontal className="size-4" aria-hidden />}>
-        Send
+        {t('actions.send', { ns: 'common' })}
       </Button>
     </form>
+  )
+}
+
+/** A small line by the message box: the language the AI will answer in, and where to change it. */
+export function AnswerLanguageNote({ className }: { className?: string }) {
+  const { t } = useTranslation('shared')
+  const language = useContentLanguage()
+  const name = LANGUAGES.find((l) => l.code === language)?.name ?? language
+  return (
+    <p className={cn('text-center text-xs text-ink-3', className)}>
+      {t('chat.answersIn', { language: name })}{' '}
+      <Link to="/settings?section=language" className="font-medium text-brand-ink hover:underline">
+        {t('chat.changeLanguage')}
+      </Link>
+    </p>
   )
 }
 
@@ -294,6 +317,7 @@ interface AssistantCardProps {
 
 /** "Sangezi Academia" as a card beside a page: the teacher asks anything, with the page's context sent along. */
 export function AssistantCard({ chat, busy = false, description, emptyHint, attachment, className }: AssistantCardProps) {
+  const { t } = useTranslation('shared')
   return (
     <Card className={cn('flex max-h-[calc(100vh-7rem)] min-h-[30rem] flex-col', className)}>
       <CardHeader title="Sangezi Academia" description={description} icon={<Sparkles className="size-5" aria-hidden />} />
@@ -308,13 +332,14 @@ export function AssistantCard({ chat, busy = false, description, emptyHint, atta
             <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-brand-ink">
               <Sparkles className="size-6" aria-hidden />
             </span>
-            <p className="mt-4 text-sm font-medium text-ink">Ask me anything</p>
+            <p className="mt-4 text-sm font-medium text-ink">{t('chat.askMeAnything')}</p>
             <p className="mt-1 max-w-xs text-xs text-ink-3">{emptyHint}</p>
           </div>
         }
       />
-      <ChatComposer busy={busy || chat.busy} onSend={(text) => void chat.send(text)} placeholder="Ask Sangezi Academia anything…" className="border-t border-line p-3" />
-      <p className="px-4 pb-3 text-center text-xs text-ink-3">The AI can make mistakes. Check anything you will use with learners.</p>
+      <ChatComposer busy={busy || chat.busy} onSend={(text) => void chat.send(text)} className="border-t border-line p-3" />
+      <AnswerLanguageNote className="px-4 pb-1" />
+      <p className="px-4 pb-3 text-center text-xs text-ink-3">{t('chat.cardDisclaimer')}</p>
     </Card>
   )
 }

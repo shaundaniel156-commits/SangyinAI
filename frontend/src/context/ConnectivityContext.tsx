@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { liveState } from '../data/liveState'
+import i18n from '../i18n'
 import type { ConnectivityStatus } from '../types'
 
 /**
@@ -19,9 +20,9 @@ const browserOnline = () => (typeof navigator === 'undefined' ? true : navigator
 
 function syncedLabel(): string {
   const at = liveState.loadedAt
-  if (!at) return 'Not yet'
+  if (!at) return i18n.t('ui:date.notYet')
   const time = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  return at.toDateString() === new Date().toDateString() ? `Today, ${time}` : `${at.toLocaleDateString()}, ${time}`
+  return at.toDateString() === new Date().toDateString() ? i18n.t('ui:date.todayAt', { time }) : `${at.toLocaleDateString()}, ${time}`
 }
 
 export function ConnectivityProvider({ children }: { children: ReactNode }) {

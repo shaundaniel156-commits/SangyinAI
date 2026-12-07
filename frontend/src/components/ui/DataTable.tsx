@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 
 export interface Column<T> {
@@ -31,6 +32,7 @@ const HIDE: Record<NonNullable<Column<unknown>['hideBelow']>, string> = {
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 
 export function DataTable<T>({ columns, rows, rowKey, onRowClick, pageSize = 10, empty, caption }: DataTableProps<T>) {
+  const { t } = useTranslation('ui')
   const [page, setPage] = useState(0)
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
   const current = Math.min(page, pageCount - 1)
@@ -83,7 +85,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, pageSize = 10,
       {rows.length > pageSize && (
         <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm text-ink-3">
           <span className="tabular">
-            {current * pageSize + 1}–{Math.min(rows.length, (current + 1) * pageSize)} of {rows.length}
+            {t('table.range', { from: current * pageSize + 1, to: Math.min(rows.length, (current + 1) * pageSize), total: rows.length })}
           </span>
           <div className="flex items-center gap-1">
             <button
@@ -91,19 +93,19 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, pageSize = 10,
               onClick={() => setPage(current - 1)}
               disabled={current === 0}
               className="rounded-md p-1.5 hover:bg-surface-3 disabled:opacity-40"
-              aria-label="Previous page"
+              aria-label={t('table.previousPage')}
             >
               <ChevronLeft className="size-4" aria-hidden />
             </button>
             <span className="tabular px-1">
-              Page {current + 1} of {pageCount}
+              {t('table.pageOf', { page: current + 1, pages: pageCount })}
             </span>
             <button
               type="button"
               onClick={() => setPage(current + 1)}
               disabled={current >= pageCount - 1}
               className="rounded-md p-1.5 hover:bg-surface-3 disabled:opacity-40"
-              aria-label="Next page"
+              aria-label={t('table.nextPage')}
             >
               <ChevronRight className="size-4" aria-hidden />
             </button>

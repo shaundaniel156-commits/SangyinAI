@@ -93,8 +93,9 @@ export function getCurriculumMilestones(student: Student): Milestone[] {
   )
 }
 
+/** Translation keys (student namespace) for the practice states; translated where they are shown. */
 export const PRACTICE_STATUS_LABEL: Record<PracticeStatus, string> = {
-  in_progress: 'In Progress',
-  not_started: 'Up next',
-  completed: 'Completed',
+  in_progress: 'status.in_progress',
+  not_started: 'status.not_started',
+  completed: 'status.completed',
 }

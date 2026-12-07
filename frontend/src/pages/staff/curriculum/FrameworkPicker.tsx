@@ -1,4 +1,5 @@
 import { BookMarked, Check, Star } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
 import { cn } from '../../../lib/cn'
 import type { CurriculumFramework, CurriculumFrameworkData } from '../../../types'
@@ -14,8 +15,9 @@ interface FrameworkPickerProps {
 
 /** Two selectable framework cards (radio group). */
 export function FrameworkPicker({ frameworks, value, onChange, primary, classCounts }: FrameworkPickerProps) {
+  const { t } = useTranslation('staffAi')
   return (
-    <div role="radiogroup" aria-label="Curriculum framework" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div role="radiogroup" aria-label={t('curriculum.pickerLabel')} className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {frameworks.map((f) => {
         const active = f.id === value
         const loaded = f.levels.filter((l) => l.subjects.some((s) => s.topics.length > 0)).length
@@ -50,15 +52,15 @@ export function FrameworkPicker({ frameworks, value, onChange, primary, classCou
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-3">
               {f.id === primary && (
                 <StatusBadge tone="info" icon={Star}>
-                  School primary
+                  {t('curriculum.schoolPrimary')}
                 </StatusBadge>
               )}
-              <span className="tabular">{f.levels.length} levels listed</span>
+              <span className="tabular">{t('curriculum.levelsListed', { count: f.levels.length })}</span>
               <span aria-hidden>·</span>
-              <span className="tabular">{loaded} with content</span>
+              <span className="tabular">{t('curriculum.withContent', { count: loaded })}</span>
               <span aria-hidden>·</span>
               <span className="tabular">
-                {classCounts[f.id]} {classCounts[f.id] === 1 ? 'class' : 'classes'} in your scope
+                {t('curriculum.classesInScope', { count: classCounts[f.id] })}
               </span>
             </div>
           </button>

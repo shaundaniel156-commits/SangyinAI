@@ -1,4 +1,5 @@
 import { CheckCircle2, CircleDot, Clock, ListOrdered, Play } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
 import { formatShortDate } from '../../../lib/format'
@@ -11,6 +12,7 @@ interface PracticeActivityCardProps {
 }
 
 export function PracticeActivityCard({ activity, onOpen }: PracticeActivityCardProps) {
+  const { t } = useTranslation('student')
   const { status } = activity
   return (
     <article className="card-glow animate-rise rounded-2xl border border-line bg-surface-2/60 p-4">
@@ -23,11 +25,11 @@ export function PracticeActivityCard({ activity, onOpen }: PracticeActivityCardP
         </div>
         {status === 'completed' ? (
           <StatusBadge tone="good" icon={CheckCircle2}>
-            {PRACTICE_STATUS_LABEL.completed}
+            {t(PRACTICE_STATUS_LABEL.completed)}
           </StatusBadge>
         ) : status === 'in_progress' ? (
           <StatusBadge tone="info" icon={CircleDot}>
-            {PRACTICE_STATUS_LABEL.in_progress}
+            {t(PRACTICE_STATUS_LABEL.in_progress)}
           </StatusBadge>
         ) : (
           activity.dueLabel && <StatusBadge>{activity.dueLabel}</StatusBadge>
@@ -37,13 +39,13 @@ export function PracticeActivityCard({ activity, onOpen }: PracticeActivityCardP
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-3">
         <span className="inline-flex items-center gap-1">
           <ListOrdered className="size-3.5" aria-hidden />
-          {activity.questions} questions
+          {t('shared.questions', { count: activity.questions })}
         </span>
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3.5" aria-hidden />
-          About {activity.estimatedMinutes} min
+          {t('shared.aboutMinutes', { minutes: activity.estimatedMinutes })}
         </span>
-        {activity.completedOn && <span>Finished {formatShortDate(activity.completedOn)}</span>}
+        {activity.completedOn && <span>{t('practice.finishedOn', { date: formatShortDate(activity.completedOn) })}</span>}
       </p>
 
       {status !== 'completed' && onOpen && (
@@ -53,9 +55,9 @@ export function PracticeActivityCard({ activity, onOpen }: PracticeActivityCardP
           variant={status === 'in_progress' ? 'primary' : 'secondary'}
           icon={<Play className="size-4" aria-hidden />}
           onClick={() => onOpen(activity)}
-          aria-label={`${status === 'in_progress' ? 'Continue' : 'Start'} ${activity.title}`}
+          aria-label={status === 'in_progress' ? t('shared.continueActivity', { title: activity.title }) : t('shared.startActivity', { title: activity.title })}
         >
-          {status === 'in_progress' ? 'Continue' : 'Start'}
+          {status === 'in_progress' ? t('shared.continue') : t('shared.start')}
         </Button>
       )}
     </article>

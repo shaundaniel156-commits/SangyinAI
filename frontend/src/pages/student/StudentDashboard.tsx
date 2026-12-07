@@ -1,5 +1,6 @@
 import { ArrowRight, Award, BookOpenCheck, CheckCircle2, Clock, Flame, ListChecks, MessageSquareText, Play, Sparkles, Target, Timer, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { AchievementList } from '../../components/domain/AchievementList'
 import { Button, ButtonLink } from '../../components/ui/Button'
@@ -22,6 +23,7 @@ import { getCurrentStudent, getLearningSequence } from './components/studentData
 
 /** Student home: the next thing to do first, then focus, progress and motivation. */
 export function StudentDashboard() {
+  const { t } = useTranslation('student')
   const student = getCurrentStudent()
   const [open, setOpen] = useState<PracticeActivity | null>(null)
   const { items, attempts } = useAiAssessments()
@@ -46,7 +48,7 @@ export function StudentDashboard() {
 
   return (
     <>
-      <PageHeader hero title={`Hi, ${student.name} 👋`} description="Here’s what you’re learning right now. Keep going — every bit of practice helps!" />
+      <PageHeader hero title={t('dashboard.greeting', { name: student.name })} description={t('dashboard.description')} />
 
       <div className="stagger grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Card tier="primary" className="md:col-span-2 xl:col-span-7">
@@ -54,11 +56,11 @@ export function StudentDashboard() {
             <div className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-sm font-medium text-brand-ink">
                 <Target className="size-4" aria-hidden />
-                Your next activity
+                {t('dashboard.nextActivity')}
               </span>
               {pendingFromTeacher && (
                 <StatusBadge tone="info" icon={Sparkles}>
-                  New from your teacher
+                  {t('shared.newFromTeacher')}
                 </StatusBadge>
               )}
             </div>
@@ -68,7 +70,7 @@ export function StudentDashboard() {
                 <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
                   <span className="inline-flex items-center gap-1.5">
                     <ListChecks className="size-4" aria-hidden />
-                    {pendingFromTeacher.questions.length} questions
+                    {t('shared.questions', { count: pendingFromTeacher.questions.length })}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="size-4" aria-hidden />
@@ -77,7 +79,7 @@ export function StudentDashboard() {
                 </p>
                 <div className="mt-auto pt-6">
                   <ButtonLink to="/student/practice" size="lg" icon={<Play className="size-4" aria-hidden />}>
-                    Start Practice <ArrowRight className="size-4" aria-hidden />
+                    {t('dashboard.startPractice')} <ArrowRight className="size-4" aria-hidden />
                   </ButtonLink>
                 </div>
               </>
@@ -90,21 +92,21 @@ export function StudentDashboard() {
                 <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
                   <span className="inline-flex items-center gap-1.5">
                     <ListChecks className="size-4" aria-hidden />
-                    {nextActivity.questions} questions
+                    {t('shared.questions', { count: nextActivity.questions })}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="size-4" aria-hidden />
-                    {nextActivity.estimatedMinutes} min
+                    {t('shared.minutes', { minutes: nextActivity.estimatedMinutes })}
                   </span>
                 </p>
                 <div className="mt-auto pt-6">
                   <Button size="lg" icon={<Play className="size-4" aria-hidden />} onClick={() => setOpen(nextActivity)}>
-                    {nextActivity.status === 'in_progress' ? 'Continue Practice' : 'Start Practice'} <ArrowRight className="size-4" aria-hidden />
+                    {nextActivity.status === 'in_progress' ? t('dashboard.continuePractice') : t('dashboard.startPractice')} <ArrowRight className="size-4" aria-hidden />
                   </Button>
                 </div>
               </>
             ) : (
-              <p className="mt-2 text-sm text-ink-2">You’re all caught up — great work! New practice will appear here.</p>
+              <p className="mt-2 text-sm text-ink-2">{t('dashboard.caughtUp')}</p>
             )}
           </CardBody>
         </Card>
@@ -113,52 +115,52 @@ export function StudentDashboard() {
           <CardBody className="flex h-full flex-col sm:p-7">
             <span className="flex items-center gap-2 text-sm font-medium text-ink-3">
               <BookOpenCheck className="size-4" aria-hidden />
-              Current focus
+              {t('dashboard.currentFocus')}
             </span>
             <h2 className="mt-2 text-xl font-bold tracking-tight text-ink">{student.currentFocus || NO_RESULTS}</h2>
             {focusScore && <p className="text-sm text-ink-3">{focusScore.subject}</p>}
             {focusScore && (
               <div className="mt-4">
-                <ProgressBar value={focusScore.score} tone={toneForScore(focusScore.score)} srLabel={`${student.currentFocus} mastery`} />
+                <ProgressBar value={focusScore.score} tone={toneForScore(focusScore.score)} srLabel={t('dashboard.masteryLabel', { topic: student.currentFocus })} />
                 <p className="mt-2 text-sm text-ink-2">
-                  You’ve mastered <span className="font-semibold text-ink">{focusScore.score}%</span> of this topic.
+                  <Trans t={t} i18nKey="dashboard.mastered" values={{ score: focusScore.score }} components={[<span key="0" className="font-semibold text-ink" />]} />
                 </p>
               </div>
             )}
             {steps.length > 0 && (
               <p className="mt-1 text-xs text-ink-3">
-                {done} of {steps.length} learning steps finished
+                {t('dashboard.stepsFinished', { done, total: steps.length })}
               </p>
             )}
             <div className="mt-auto flex flex-wrap gap-2 pt-5">
               <ButtonLink to="/student/learning" size="sm">
-                Continue Learning
+                {t('dashboard.continueLearning')}
               </ButtonLink>
               <ButtonLink to="/student/progress" variant="secondary" size="sm">
-                See my progress
+                {t('dashboard.seeProgress')}
               </ButtonLink>
             </div>
           </CardBody>
         </Card>
 
         <section aria-labelledby="snapshot-heading" className="md:col-span-2 xl:col-span-12">
-          <SectionHeading id="snapshot-heading" title="My practice so far" description="From the activities you’ve finished this term" />
+          <SectionHeading id="snapshot-heading" title={t('dashboard.snapshotTitle')} description={t('dashboard.snapshotDescription')} />
           <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <StatCard size="sm" label="Practice completed" value={completed.length} icon={CheckCircle2} tone="good" hint="activities" />
-            <StatCard size="sm" label="Questions answered" value={questionsAnswered} icon={ListChecks} hint="so far" />
-            <StatCard size="sm" label="Average score" value={averageLabel(student)} icon={TrendingUp} tone="accent" hint={hasResults(student) ? 'recent work' : 'nothing marked yet'} />
-            <StatCard size="sm" label="Time practising" value={`${minutes} min`} icon={Timer} tone="warn" hint="estimated" />
+            <StatCard size="sm" label={t('dashboard.statCompleted')} value={completed.length} icon={CheckCircle2} tone="good" hint={t('dashboard.statCompletedHint')} />
+            <StatCard size="sm" label={t('dashboard.statQuestions')} value={questionsAnswered} icon={ListChecks} hint={t('dashboard.statQuestionsHint')} />
+            <StatCard size="sm" label={t('dashboard.statAverage')} value={averageLabel(student)} icon={TrendingUp} tone="accent" hint={hasResults(student) ? t('dashboard.statAverageHint') : t('dashboard.statAverageEmpty')} />
+            <StatCard size="sm" label={t('dashboard.statTime')} value={t('shared.minutes', { minutes })} icon={Timer} tone="warn" hint={t('dashboard.statTimeHint')} />
           </div>
         </section>
 
         <Card className="md:col-span-2 xl:col-span-8">
           <CardHeader
-            title="Keep going"
-            description="Your practice, ready when you are"
+            title={t('dashboard.keepGoing')}
+            description={t('dashboard.keepGoingDescription')}
             icon={<Play aria-hidden />}
             action={
               <Link to="/student/practice" className="text-sm font-medium text-brand-ink hover:underline">
-                All practice
+                {t('dashboard.allPractice')}
               </Link>
             }
           />
@@ -174,12 +176,12 @@ export function StudentDashboard() {
 
         <Card className="md:col-span-2 xl:col-span-4">
           <CardHeader
-            title="What I did"
+            title={t('dashboard.whatIDid')}
             icon={<Award aria-hidden />}
             action={
               streak > 0 ? (
                 <StatusBadge tone="warn" icon={Flame}>
-                  {streak}-day streak
+                  {t('dashboard.streak', { count: streak })}
                 </StatusBadge>
               ) : undefined
             }
@@ -187,13 +189,13 @@ export function StudentDashboard() {
           {achievements.length ? (
             <AchievementList items={achievements} formatDate={formatShortDate} />
           ) : (
-            <p className="p-5 text-sm text-ink-3 sm:p-6">Finished practice will show here.</p>
+            <p className="p-5 text-sm text-ink-3 sm:p-6">{t('dashboard.noAchievements')}</p>
           )}
         </Card>
 
         {lastCompleted && (
           <Card className="md:col-span-2 xl:col-span-7">
-            <CardHeader title="How did it go?" description={`Tell your teacher about “${lastCompleted.title}”`} icon={<Sparkles aria-hidden />} />
+            <CardHeader title={t('dashboard.howDidItGo')} description={t('dashboard.tellTeacherAbout', { title: lastCompleted.title })} icon={<Sparkles aria-hidden />} />
             <CardBody>
               <FeedbackControl key={lastCompleted.id} activity={lastCompleted} />
             </CardBody>
@@ -203,11 +205,11 @@ export function StudentDashboard() {
         {latestMessage && (
           <Card tier="tertiary" className="md:col-span-2 xl:col-span-5">
             <CardHeader
-              title="Latest message from your teacher"
+              title={t('dashboard.latestMessage')}
               icon={<MessageSquareText aria-hidden />}
               action={
                 <Link to="/student/feedback" className="text-sm font-medium text-brand-ink hover:underline">
-                  All feedback
+                  {t('dashboard.allFeedback')}
                 </Link>
               }
             />

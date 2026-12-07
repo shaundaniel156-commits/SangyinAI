@@ -1,5 +1,6 @@
 import { BarChart3, Table2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card, CardHeader } from '../ui/Card'
 import { cn } from '../../lib/cn'
 
@@ -16,6 +17,7 @@ interface ChartContainerProps {
 
 /** Card wrapper for charts with a chart/table toggle and an optional footnote. */
 export function ChartContainer({ title, description, children, table, action, className, footnote }: ChartContainerProps) {
+  const { t } = useTranslation('ui')
   const [view, setView] = useState<'chart' | 'table'>('chart')
   return (
     <Card className={cn('flex flex-col', className)}>
@@ -26,13 +28,13 @@ export function ChartContainer({ title, description, children, table, action, cl
           <div className="flex items-center gap-2">
             {action}
             {table && (
-              <div className="inline-flex rounded-lg border border-line p-0.5" role="group" aria-label="Chart view">
+              <div className="inline-flex rounded-lg border border-line p-0.5" role="group" aria-label={t('chart.view')}>
                 <button
                   type="button"
                   onClick={() => setView('chart')}
                   aria-pressed={view === 'chart'}
                   className={cn('rounded-md p-1.5', view === 'chart' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink')}
-                  aria-label="Show chart"
+                  aria-label={t('chart.showChart')}
                 >
                   <BarChart3 className="size-4" aria-hidden />
                 </button>
@@ -41,7 +43,7 @@ export function ChartContainer({ title, description, children, table, action, cl
                   onClick={() => setView('table')}
                   aria-pressed={view === 'table'}
                   className={cn('rounded-md p-1.5', view === 'table' ? 'bg-surface-3 text-ink' : 'text-ink-3 hover:text-ink')}
-                  aria-label="Show table"
+                  aria-label={t('chart.showTable')}
                 >
                   <Table2 className="size-4" aria-hidden />
                 </button>

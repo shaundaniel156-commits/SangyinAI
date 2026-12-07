@@ -1,14 +1,16 @@
 import { CheckCircle2, Circle, CircleDot } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
 import { cn } from '../../../lib/cn'
 import type { PracticeActivity } from '../../../types'
 import type { LearningStep } from './studentData'
 
+// The labels are translation keys (student namespace), translated where they are shown.
 const STATE = {
-  completed: { icon: CheckCircle2, label: 'Done', className: 'text-good' },
-  current: { icon: CircleDot, label: 'Now', className: 'text-brand-600' },
-  upcoming: { icon: Circle, label: 'Coming up', className: 'text-ink-3' },
+  completed: { icon: CheckCircle2, label: 'steps.completed', className: 'text-good' },
+  current: { icon: CircleDot, label: 'steps.current', className: 'text-brand-600' },
+  upcoming: { icon: Circle, label: 'steps.upcoming', className: 'text-ink-3' },
 } as const
 
 interface LearningStepsProps {
@@ -18,6 +20,7 @@ interface LearningStepsProps {
 
 /** Vertical list of guided steps with completed / current / upcoming states. */
 export function LearningSteps({ steps, onOpen }: LearningStepsProps) {
+  const { t } = useTranslation('student')
   return (
     <ol className="relative">
       {steps.map((step, i) => {
@@ -36,22 +39,22 @@ export function LearningSteps({ steps, onOpen }: LearningStepsProps) {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs text-ink-3">Step {i + 1}</p>
+                  <p className="text-xs text-ink-3">{t('steps.step', { number: i + 1 })}</p>
                   <p className={cn('text-sm font-semibold', step.state === 'upcoming' ? 'text-ink-2' : 'text-ink')}>{step.title}</p>
                 </div>
                 <StatusBadge tone={step.state === 'completed' ? 'good' : step.state === 'current' ? 'info' : 'neutral'}>
-                  <span className="sr-only">Status: </span>
-                  {s.label}
+                  <span className="sr-only">{t('steps.status')} </span>
+                  {t(s.label)}
                 </StatusBadge>
               </div>
               {step.activity && step.state !== 'completed' && (
                 <p className="mt-1 text-xs text-ink-3">
-                  {step.activity.questions} questions · about {step.activity.estimatedMinutes} min
+                  {t('steps.activitySummary', { count: step.activity.questions, minutes: step.activity.estimatedMinutes })}
                 </p>
               )}
               {step.state === 'current' && step.activity && onOpen && (
                 <Button size="sm" className="mt-3" onClick={() => onOpen(step.activity!)}>
-                  {step.activity.status === 'in_progress' ? 'Continue' : 'Start'}
+                  {step.activity.status === 'in_progress' ? t('shared.continue') : t('shared.start')}
                 </Button>
               )}
             </div>

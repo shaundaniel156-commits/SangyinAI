@@ -1,0 +1,129 @@
+{
+  "noResults": "Tewannabaawo byava mu bigezo",
+  "table": {
+    "range": "{{from}}–{{to}} ku {{total}}",
+    "previousPage": "Olupapula oluvuddeko",
+    "nextPage": "Olupapula oluddako",
+    "pageOf": "Olupapula {{page}} ku {{pages}}"
+  },
+  "field": {
+    "hidePassword": "Kweka paasiwaadi",
+    "showPassword": "Laga paasiwaadi"
+  },
+  "search": {
+    "placeholder": "Noonya…"
+  },
+  "chart": {
+    "view": "Endabika ya chati",
+    "showChart": "Laga chati",
+    "showTable": "Laga olukalala",
+    "noResults": "Tewannabaawo byava mu bigezo biwandiikiddwa."
+  },
+  "level": {
+    "strength": "Amaanyi",
+    "developing": "Akyayiga",
+    "needs_support": "Yeetaaga okuyambibwa"
+  },
+  "levelFriendly": {
+    "strength": "Akola bulungi",
+    "developing": "Anaatera okutuuka",
+    "needs_support": "Yeetaaga okwegezaamu okusingawo"
+  },
+  "date": {
+    "due": "Kiggwaako {{date}}",
+    "noDueDate": "Tewali lunaku lwa kuggwaako",
+    "today": "Leero",
+    "yesterday": "Jjo",
+    "daysAgo_one": "Olunaku {{count}} oluyise",
+    "daysAgo_other": "Ennaku {{count}} eziyise",
+    "todayAt": "Leero, {{time}}",
+    "notYet": "Tekinnabaawo",
+    "month": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apu",
+      "may": "Maa",
+      "jun": "Juu",
+      "jul": "Jul",
+      "aug": "Agu",
+      "sep": "Seb",
+      "oct": "Oki",
+      "nov": "Nov",
+      "dec": "Des"
+    },
+    "day": {
+      "sun": "Sab",
+      "mon": "Bal",
+      "tue": "Lw2",
+      "wed": "Lw3",
+      "thu": "Lw4",
+      "fri": "Lw5",
+      "sat": "Lw6"
+    }
+  },
+  "points": "obubonero {{value}}",
+  "greeting": {
+    "morning": "Wasuze otya",
+    "afternoon": "Osiibye otya",
+    "evening": "Osiibye otya"
+  },
+  "difficulty": {
+    "foundation": "Omusingi",
+    "core": "Ekya bulijjo",
+    "stretch": "Ekisoomooza",
+    "mixed": "Ebitabuddwa"
+  },
+  "questionType": {
+    "multiple_choice": "Okulondako eky’okuddamu",
+    "short_answer": "Eky’okuddamu ekimpi",
+    "written_work": "Omulimu ogw’okuwandiika"
+  },
+  "schoolType": {
+    "primary": "Essomero lya pulayimale",
+    "secondary": "Essomero lya siniya",
+    "university": "Yunivasite",
+    "mixed": "Pulayimale ne siniya"
+  },
+  "curriculumChoice": {
+    "uganda": "Ensoma y’eggwanga",
+    "cambridge": "Ensoma ya Cambridge"
+  },
+  "draft": {
+    "title": "{{focus}} — Okwegezaamu okw’okuziba ebituli",
+    "focusAreas": "ebitundu {{n}} eby’okussaako essira",
+    "messageToStudents": "Okwegezaamu kuno kujja kukuyamba okunyweza {{topics}}. Twala obudde bwo, laga engeri gy’okozeemu, era osome ennyinyonnyola oluvannyuma lwa buli ky’okuddamu.",
+    "parentNote": "Wiiki eno omwana wo yeegezaamu mu {{topics}} ng’akozesa ebibuuzo ebitonotono okuva ku ssomero. Osobola okumuyamba ng’omusaba akulage ekibuuzo kimu ky’akoze era akunnyonnyole engeri gy’akikozeemu. Eddakiika ntono zimala.",
+    "rationaleGap": "{{competency}}: abayizi {{needsSupport}} ku {{total}} beetaaga okuyambibwa ate {{developing}} bakyayiga (obukugu bw’ekibiina {{average}}%).",
+    "rationaleFoundation_one": "Ebibuuzo bitandika n’ekibuuzo {{count}} eky’omusingi okuzzaamu abayizi obwesige, oluvannyuma ne bidda ku bya bulijjo n’ebisoomooza, enkulaakulana esobole okupimibwa.",
+    "rationaleFoundation_other": "Ebibuuzo bitandika n’ebibuuzo {{count}} eby’omusingi okuzzaamu abayizi obwesige, oluvannyuma ne bidda ku bya bulijjo n’ebisoomooza, enkulaakulana esobole okupimibwa.",
+    "rationaleNone": "Empeereza ya AI tesobodde kutuukibwako, ate etterekero ly’ebibuuzo terinnabaamu kintu kyonna ku {{topics}}, n’olwekyo tewali bibuuzo biwandiikiddwa. Ddamu ogezeeko mu ddakiika ntono.",
+    "rationaleShort": "Ebibuuzo {{found}} byokka bye bituukanye n’entegeka zo — yongerako ebika by’ebibuuzo ebirala oba ebituli ebirala okufuna ekigezo ekiwanvuko.",
+    "rationaleNotes": "Ebiwandiiko byo ku alipoota byakozeseddwa ng’ebibuuzo birondebwa era nga bisengekebwa.",
+    "rationaleAligned": "Ebibuuzo bikwatagana ne {{framework}} ku {{level}} — laba ebijuliziddwa mu nsoma wammanga.",
+    "planOverview": "Kola ku bituli kimu ku kimu, ng’otandikira ku kisinga obunafu: {{topics}}. Eddakiika nga 40 ku buli kituli mu wiiki emu zitera okumala; weeyongereyo amangu ddala ng’abayizi bayise akagezo akampi.",
+    "planApproach": "Ebyokulabirako ebikoleddwa awamu n’okwegezaamu okulungamizibwa: laga enkola mutendera ku mutendera, oluvannyuma oleke abayizi bagezeeko babiri babiri ng’okebera. (Enteekateeka ya bulijjo — ddamu ogikole ng’oli ku mutimbagano ofune eyeesigamye ku bujulizi bw’ekibiina.)",
+    "step1Title": "Kebera bye balina okusooka okumanya",
+    "step1Detail": "Ebibuuzo bibiri eby’amangu ku bukugu {{topic}} kwe yeesigamye.",
+    "step2Title": "Laga {{topic}}",
+    "step2Detail": "Kola ebyokulabirako bibiri ng’oyogera mu ddoboozi, ng’oyatula buli mutendera.",
+    "step3Title": "Okwegezaamu okulungamizibwa",
+    "step3Detail": "Abayizi bagezaako ebibuuzo bibiri nga bali babiri babiri ng’otambula mu kibiina okebera.",
+    "step4Title": "Akagezo akampi",
+    "step4Detail": "Ebibuuzo bitaano ebimpi, buli muyizi abikola yekka.",
+    "planTime": "Emirundi ebiri egy’eddakiika 20 mu wiiki emu",
+    "planStopWhen": "Abayizi abasinga bafuna ebibuuzo 4 ku 5 eby’akagezo akampi ku nnaku bbiri ez’enjawulo."
+  },
+  "toast": {
+    "dismiss": "Ggyawo",
+    "changesNotSaved": "Enkyukakyuka teziterekeddwa",
+    "draftNotDiscarded": "Ekibaga tekiggiddwawo",
+    "notSent": "Tekiweerezeddwa",
+    "decisionNotSaved": "Okusalawo tekuterekeddwa",
+    "practiceNotLinked": "Okwegezaamu kuno tekunnagattibwa ku akawunti yo. Zza olupapula buggya oddemu ogezeeko."
+  },
+  "load": {
+    "failedTitle": "Tetusobodde kuleeta bikwata ku ssomero lyo",
+    "failedBody": "Seeva ya Sangezi Academia teyazzeemu. Kebera omutimbagano gwo, oluvannyuma oddemu ogezeeko."
+  }
+}

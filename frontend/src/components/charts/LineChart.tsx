@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { SeriesPoint } from '../../types'
 
 export interface LineSeries {
@@ -35,6 +36,7 @@ export function chartRange(series: { points: SeriesPoint[] }[]): { min: number; 
  * and a hover crosshair with tooltip. One shared y-axis only.
  */
 export function LineChart({ series, height = 240, min = 0, max = 100, valueSuffix = '%', ariaLabel }: LineChartProps) {
+  const { t } = useTranslation('ui')
   const [hover, setHover] = useState<number | null>(null)
   const gradientId = useId()
   const labels = series[0]?.points.map((p) => p.label) ?? []
@@ -63,7 +65,7 @@ export function LineChart({ series, height = 240, min = 0, max = 100, valueSuffi
   }
 
   if (!series.some((s) => s.points.length)) {
-    return <p className="grid place-items-center text-sm text-ink-3" style={{ minHeight: height / 2 }}>No results recorded yet.</p>
+    return <p className="grid place-items-center text-sm text-ink-3" style={{ minHeight: height / 2 }}>{t('chart.noResults')}</p>
   }
 
   return (
