@@ -55,7 +55,7 @@ function HeroHeader({ title, description, actions, meta, children }: Omit<PageHe
         <img
           src={heroImage}
           alt=""
-          className="absolute inset-y-0 right-[max(1.5rem,calc(50%-39rem))] hidden h-full w-auto opacity-85 mask-[linear-gradient(to_right,transparent,black_22%,black_80%,transparent)] md:block"
+          className="absolute inset-y-0 right-0 hidden h-full w-[68%] object-cover object-top opacity-80 mask-[linear-gradient(to_right,transparent,black_45%)] md:block"
         />
       </div>
 
