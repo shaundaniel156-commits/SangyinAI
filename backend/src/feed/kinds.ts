@@ -18,6 +18,8 @@ export interface Column {
   required?: boolean
   example: string
   help: string
+  /** The help an administrator sees, where it differs from a teacher's. */
+  adminHelp?: string
 }
 
 export type Row = Record<string, string>
@@ -318,7 +320,7 @@ const classes: FeedKind = {
 
 const studentColumns: Column[] = [
   { key: 'name', header: 'Student name', aliases: ['Name', 'Full name', 'Learner name'], required: true, example: 'Amina Nakato', help: 'Full name.' },
-  { key: 'className', header: 'Class', aliases: ['Class name', 'Cohort', 'Stream'], required: true, example: 'BCS Year 1 (2026)', help: 'One of the classes you teach.' },
+  { key: 'className', header: 'Class', aliases: ['Class name', 'Cohort', 'Stream'], required: true, example: 'BCS Year 1 (2026)', help: 'One of the classes you teach.', adminHelp: 'One of your school’s classes.' },
   { key: 'regNumber', header: 'Registration number', aliases: ['Reg number', 'Reg no', 'Student number', 'LIN', 'Learner number'], example: '26/U/12345', help: 'Optional but recommended: used to update the same student next time.' },
   { key: 'studentEmail', header: 'Student email', aliases: ['Learner email'], example: 'amina@example.com', help: 'Optional: creates the student’s own sign-in for the student portal.' },
   { key: 'guardianName', header: 'Parent or guardian name', aliases: ['Guardian name', 'Parent name', 'Guardian'], example: 'Joseph Nakato', help: 'Optional.' },
@@ -326,7 +328,8 @@ const studentColumns: Column[] = [
   { key: 'guardianPhone', header: 'Parent or guardian phone', aliases: ['Guardian phone', 'Parent phone', 'Phone'], example: '+256700000000', help: 'Optional.' },
 ]
 
-// A class the teacher leads or teaches a subject in, by name. Teachers only add students to their own classes.
+// A class the user may add students to, by name: any class in an administrator's school, or one the teacher
+// leads or teaches a subject in. Teachers only add students to their own classes.
 function findOwnClass(user: SessionUser, name: string) {
   return prisma.schoolClass.findFirst({ where: { ...classScope(user), name: { equals: name, mode: 'insensitive' } }, orderBy: { academicYear: 'desc' } })
 }
@@ -342,7 +345,7 @@ const students: FeedKind = {
   key: 'students',
   label: 'Students',
   description: 'Students in your classes, with registration numbers and (optionally) their own and their parents’ accounts.',
-  roles: ['teacher'],
+  roles: ['teacher', 'admin'],
   columns: studentColumns,
   async check(rows, user) {
     const seen = new Map<string, number>()
@@ -356,7 +359,7 @@ const students: FeedKind = {
       const emailOwner = isEmail(studentEmail) ? await prisma.user.findUnique({ where: { email: studentEmail } }) : null
       return [
         ...required(r, studentColumns),
-        ...(v(r, 'className') && !cls ? [`You don't teach a class called ${v(r, 'className')}`] : []),
+        ...(v(r, 'className') && !cls ? [user.role === 'admin' ? `Your school has no class called ${v(r, 'className')}` : `You don't teach a class called ${v(r, 'className')}`] : []),
         ...(otherClass ? ['This registration number belongs to a student in a class you don’t teach'] : []),
         ...((seen.get(v(r, 'regNumber')) ?? 0) > 1 ? ['The same registration number appears more than once'] : []),
         ...(studentEmail && !isEmail(studentEmail) ? ['Student email is not a valid email address'] : []),

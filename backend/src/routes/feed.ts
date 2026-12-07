@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { clearAccountFailures } from '../auth/attempts.ts'
 import { requireRole } from '../auth/session.ts'
 import { prisma } from '../db/client.ts'
-import { FEED_KINDS, type Row } from '../feed/kinds.ts'
+import { FEED_KINDS, type Column, type Row } from '../feed/kinds.ts'
 import { documentText, toPassages } from '../feed/references.ts'
 import { column, csvLine, readSpreadsheet } from '../feed/spreadsheet.ts'
 import { sendAccountDetails } from '../messaging/messages.ts'
@@ -34,7 +34,9 @@ export async function feedRoutes(app: FastifyInstance) {
   // The kinds of data the signed-in user may feed in, with their columns (for forms, templates and help).
   app.get('/feed/kinds', staffOnly, async (request) => {
     const role = request.user!.role
-    return Object.values(FEED_KINDS).filter((k) => k.roles.includes(role)).map(({ key, label, description, columns }) => ({ key, label, description, columns }))
+    // An administrator gets the help written for them where a column has it (e.g. which classes they may use).
+    const forRole = (columns: Column[]) => columns.map(({ adminHelp, ...c }) => (role === 'admin' && adminHelp ? { ...c, help: adminHelp } : c))
+    return Object.values(FEED_KINDS).filter((k) => k.roles.includes(role)).map(({ key, label, description, columns }) => ({ key, label, description, columns: forRole(columns) }))
   })
 
   // A CSV template: the column headings and one example row.

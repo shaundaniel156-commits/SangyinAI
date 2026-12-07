@@ -28,7 +28,7 @@ interface CommitResult {
 
 /**
  * Creates a teacher or administrator account through the staff feed; the server emails the one-time password.
- * Student and parent accounts are made by teachers on the Manual feed, for the classes they teach.
+ * Student and parent accounts are made on the Manual feed: by an administrator for any class, or by teachers for the classes they teach.
  */
 export function InviteModal({ open, onClose, fixedRole }: InviteModalProps) {
   const { notify } = useToast()
@@ -160,13 +160,16 @@ export function InviteModal({ open, onClose, fixedRole }: InviteModalProps) {
             </>
           ) : (
             <p className="text-sm text-ink-2">
-              {activeRole === 'student' ? 'Student' : 'Parent'} accounts are made by teachers, for the classes they teach: in{' '}
-              <strong>Manual feed → Students and parents</strong>, a teacher adds each student with the student’s and parent’s emails. Make sure each
-              teacher is assigned to their classes (on the{' '}
-              <Link to="/data" onClick={close} className="font-medium text-brand-ink underline">
+              {activeRole === 'student' ? 'Student' : 'Parent'} accounts are made in{' '}
+              <Link to="/data?tab=students" onClick={close} className="font-medium text-brand-ink underline">
+                Manual feed → Students and parents
+              </Link>
+              : add each student there with the student’s and parent’s emails. Teachers can do the same for the classes they teach, so make sure
+              each teacher is assigned to their classes (on the{' '}
+              <Link to="/data?tab=people" onClick={close} className="font-medium text-brand-ink underline">
                 Manual feed
               </Link>{' '}
-              under <strong>Classes</strong>, or when inviting them).
+              under <strong>Staff and classes</strong>, or when inviting them).
             </p>
           )}
         </form>

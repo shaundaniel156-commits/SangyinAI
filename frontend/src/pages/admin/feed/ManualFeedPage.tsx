@@ -17,7 +17,7 @@ import { BulkUpload } from './BulkUpload'
 import { RowForm } from './RowForm'
 import type { FeedKindInfo, FeedKindKey } from './feedApi'
 
-type TabId = 'curriculum' | 'references' | 'questions' | 'people'
+type TabId = 'curriculum' | 'references' | 'questions' | 'people' | 'students'
 
 /**
  * The Manual feed: everything an institution adds by hand or by spreadsheet — curriculum and courses,
@@ -34,8 +34,9 @@ export function ManualFeedPage() {
     ...(isAdmin ? [{ id: 'curriculum' as const, label: 'Curriculum and courses' }] : []),
     { id: 'references', label: 'Reference material' },
     { id: 'questions', label: 'Question bank' },
-    // Admins add staff and classes; teachers add the students (and their parents) in their own classes.
+    // Admins add staff and classes, and students (with their parents) in any class; teachers add the students in their own classes.
     { id: 'people' as const, label: isAdmin ? 'Staff and classes' : 'Students and parents' },
+    ...(isAdmin ? [{ id: 'students' as const, label: 'Students and parents' }] : []),
   ]
   const tab = (tabs.find((t) => t.id === params.get('tab'))?.id ?? tabs[0]!.id) as TabId
 
@@ -64,6 +65,7 @@ export function ManualFeedPage() {
           {tab === 'references' && <ReferencesTab onChanged={markChanged} />}
           {tab === 'questions' && kinds.questions && <QuestionsTab kind={kinds.questions} onChanged={markChanged} canDeleteAll={isAdmin} />}
           {tab === 'people' && (isAdmin ? <PeopleTab kinds={kinds} onChanged={markChanged} /> : <StudentsTab kinds={kinds} onChanged={markChanged} />)}
+          {tab === 'students' && <StudentsTab kinds={kinds} onChanged={markChanged} isAdmin />}
         </>
       )}
     </>
@@ -415,15 +417,17 @@ const INSTITUTION_TYPES = [
   { value: 'university', label: 'University or college' },
 ]
 
-/** A teacher's students, with each student's and parent's account: only into classes the teacher teaches. */
-function StudentsTab({ kinds, onChanged }: { kinds: Partial<Record<FeedKindKey, FeedKindInfo>>; onChanged: () => void }) {
+/** Students, with each student's and parent's account: a teacher adds only into classes they teach, an administrator into any class in the school. */
+function StudentsTab({ kinds, onChanged, isAdmin = false }: { kinds: Partial<Record<FeedKindKey, FeedKindInfo>>; onChanged: () => void; isAdmin?: boolean }) {
   const kind = kinds.students
   return (
     <div className="space-y-4">
       <p className="text-sm text-ink-2">
         {CLASSES.length
-          ? <>Your classes: <strong className="text-ink">{CLASSES.map((c) => c.name).join(', ')}</strong>. Give a student email to create the student’s sign-in, and a parent email to create the parent’s; each gets a one-time password.</>
-          : 'You aren’t assigned to any class yet. Ask your administrator to add you to a class, then add its students here.'}
+          ? <>{isAdmin ? 'Your school’s classes' : 'Your classes'}: <strong className="text-ink">{CLASSES.map((c) => c.name).join(', ')}</strong>. Give a student email to create the student’s sign-in, and a parent email to create the parent’s; each gets a one-time password.</>
+          : isAdmin
+            ? 'Your school has no classes yet. Add a class under Staff and classes first, then add its students here.'
+            : 'You aren’t assigned to any class yet. Ask your administrator to add you to a class, then add its students here.'}
       </p>
       {kind && CLASSES.length > 0 && <AddPanels kind={kind} onSaved={onChanged} formTitle="Add a student" />}
     </div>
@@ -475,7 +479,7 @@ function PeopleTab({ kinds, onChanged }: { kinds: Partial<Record<FeedKindKey, Fe
           </button>
         ))}
       </div>
-      <p className="text-xs text-ink-3">Add staff first (so classes can name their teacher), then classes. Teachers then add the students and parents in their own classes.</p>
+      <p className="text-xs text-ink-3">Add staff first (so classes can name their teacher), then classes. After that, you add students and parents under Students and parents, or teachers add them in their own classes.</p>
       {kind && <AddPanels key={section} kind={kind} onSaved={saved} formTitle={section === 'staff' ? 'Add a staff member' : 'Add a class or cohort'} />}
 
       {section === 'staff' && (

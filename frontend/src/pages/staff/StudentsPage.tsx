@@ -1,7 +1,8 @@
-import { GraduationCap, Users } from 'lucide-react'
+import { GraduationCap, UserPlus, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../../components/ui/Avatar'
+import { ButtonLink } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { DataTable } from '../../components/ui/DataTable'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -58,6 +59,13 @@ export function StudentsPage() {
       <PageHeader
         title="Students"
         description={role === 'admin' ? 'All students enrolled at the school.' : 'Students in the classes you teach.'}
+        actions={
+          role === 'admin' && (
+            <ButtonLink to="/data?tab=students" icon={<UserPlus className="size-4" aria-hidden />}>
+              Add students
+            </ButtonLink>
+          )
+        }
         meta={
           <>
             <StatusBadge icon={Users}>{all.length} students</StatusBadge>

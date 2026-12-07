@@ -57,6 +57,9 @@ export function AdminDashboard() {
             <ButtonLink to="/admin/structure" variant="secondary" icon={<BookOpenCheck className="size-4" aria-hidden />}>
               Academic structure
             </ButtonLink>
+            <ButtonLink to="/data?tab=students" variant="secondary" icon={<UserPlus className="size-4" aria-hidden />}>
+              Add students
+            </ButtonLink>
             <ButtonLink to="/admin/users" icon={<UserPlus className="size-4" aria-hidden />}>
               Manage users
             </ButtonLink>

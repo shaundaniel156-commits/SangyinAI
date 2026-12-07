@@ -1,7 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import heroImage from '../../assets/dashboard-ai-bulb.jpg'
+import heroImage from '../../assets/dashboard-classroom.jpg'
 
 interface PageHeaderProps {
   title: ReactNode
@@ -55,7 +55,7 @@ function HeroHeader({ title, description, actions, meta, children }: Omit<PageHe
         <img
           src={heroImage}
           alt=""
-          className="absolute inset-y-0 right-0 h-full w-full object-cover opacity-80 mix-blend-screen mask-[radial-gradient(ellipse_62%_85%_at_65%_42%,black_30%,transparent_72%)] md:w-3/4"
+          className="absolute inset-y-0 right-0 h-full w-full object-cover opacity-55 mask-[radial-gradient(ellipse_62%_85%_at_65%_42%,black_30%,transparent_72%)] md:w-3/4"
         />
         <div className="absolute inset-0 bg-linear-to-r from-[#060b18] via-[#060b18]/70 to-transparent" />
       </div>

@@ -130,7 +130,7 @@ export function LoginPage() {
 
           {/* Apart from that, there is no sign-up: every account is made by the school. */}
           <p className="mt-5 text-xs text-white/50">
-            Accounts are created by your school: the administrator adds teachers, and teachers add students and parents. Ask your school for your sign-in details.
+            Accounts are created by your school: the administrator adds teachers, and the administrator or a teacher adds students and parents. Ask your school for your sign-in details.
           </p>
           <div className="mt-4 border-t border-white/10 pt-4">
             <button type="button" onClick={() => setNewSchool((v) => !v)} aria-expanded={newSchool} className="text-sm font-medium hover:underline" style={{ color: ACCENT }}>

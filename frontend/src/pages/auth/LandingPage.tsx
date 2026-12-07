@@ -81,7 +81,7 @@ export function LandingPage() {
         </div>
         {/* There is no sign-up: every account is made by the school. */}
         <p className="mt-5 max-w-md text-sm text-white/55">
-          Accounts are created by your school: the administrator adds teachers, and teachers add students and parents. Ask your school for your sign-in details.
+          Accounts are created by your school: the administrator adds teachers, and the administrator or a teacher adds students and parents. Ask your school for your sign-in details.
         </p>
 
         <dl className="mt-12 grid grid-cols-3 gap-6 sm:gap-20">
