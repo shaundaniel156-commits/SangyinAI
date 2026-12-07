@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { hash } from '@node-rs/argon2'
 import { z } from 'zod'
 import { clearAccountFailures } from '../auth/attempts.ts'
@@ -7,10 +7,17 @@ import { prisma } from '../db/client.ts'
 import { FEED_KINDS, type Column, type Row } from '../feed/kinds.ts'
 import { documentText, toPassages } from '../feed/references.ts'
 import { column, csvLine, readSpreadsheet } from '../feed/spreadsheet.ts'
-import { sendAccountDetails } from '../messaging/messages.ts'
+import { emailConfigured } from '../messaging/channels.ts'
+import { sendAccountDetails, sendStaffMessage } from '../messaging/messages.ts'
 
 const staffOnly = { onRequest: requireRole('teacher', 'admin') }
 const adminOnly = { onRequest: requireRole('admin') }
+// Writing to a member of staff by email: administrators only, each up to 20 emails in 15 minutes.
+const staffEmail = {
+  ...adminOnly,
+  // Counted per administrator, after the sign-in check has identified them.
+  config: { rateLimit: { max: 20, timeWindow: '15 minutes', hook: 'preHandler' as const, keyGenerator: (request: FastifyRequest) => request.user?.sub ?? request.ip } },
+}
 
 const RowsSchema = z.object({ rows: z.array(z.record(z.string(), z.union([z.string(), z.number()]).transform(String))).min(1).max(2000) })
 const ReferenceSchema = z.object({
@@ -28,6 +35,12 @@ const InstitutionSchema = z.object({
   type: z.enum(['primary', 'secondary', 'university', 'mixed']).optional(),
   // National or Cambridge: with the type, decides the class names offered (Primary 1–7, Grade 1–6, ...).
   framework: z.enum(['uganda', 'cambridge']).optional(),
+})
+
+const StaffEmailSchema = z.object({
+  // One line, with no line breaks or other unprintable characters: it becomes the email's subject line.
+  subject: z.string().trim().min(1).max(150).regex(/^[^\p{Cc}\p{Zl}\p{Zp}]*$/u),
+  message: z.string().trim().min(1).max(5000),
 })
 
 export async function feedRoutes(app: FastifyInstance) {
@@ -214,6 +227,25 @@ export async function feedRoutes(app: FastifyInstance) {
     // Classes they lead (class teacher) or teach a subject in.
     const classes = (u: (typeof users)[number]) => [...new Set([...u.classesLed, ...u.classesTaught].map((c) => c.name))]
     return users.map((u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, status: u.status, subjects: u.subjects, classes: classes(u), lastActiveAt: u.lastActiveAt?.toISOString() ?? null }))
+  })
+
+  // Emails a message the administrator wrote to a teacher or administrator of their own school. The address is
+  // looked up from the id, never taken from the request, and a reply goes to the administrator's own email.
+  app.post<{ Params: { id: string } }>('/feed/staff/:id/email', staffEmail, async (request, reply) => {
+    const parsed = StaffEmailSchema.safeParse(request.body)
+    if (!parsed.success) {
+      const badSubject = parsed.error.issues.some((i) => i.path[0] === 'subject')
+      return reply.code(400).send({ error: badSubject ? 'Enter a subject on one line, up to 150 characters.' : 'Write a message of up to 5,000 characters.', issues: parsed.error.issues })
+    }
+    const me = request.user!
+    const to = await prisma.user.findFirst({ where: { id: request.params.id, schoolId: me.schoolId, role: { in: ['teacher', 'admin'] } } })
+    if (!to) return reply.code(404).send({ error: 'Teacher not found.' })
+    if (!emailConfigured()) return reply.code(503).send({ error: 'Email is not set up yet on the server, so the message was not sent.' })
+    const [from, school] = await Promise.all([prisma.user.findUniqueOrThrow({ where: { id: me.sub } }), prisma.school.findUnique({ where: { id: me.schoolId } })])
+    const result = await sendStaffMessage(to, from, school?.name ?? 'your school', parsed.data.subject, parsed.data.message)
+    if (!result.sent) return reply.code(502).send({ error: `The email was not sent. ${result.error ?? 'Please try again.'}` })
+    request.log.info({ to: to.id, by: me.sub }, 'email sent to staff by admin')
+    return { sent: true }
   })
 
   // Every account in the school, for the administrator's Users page.

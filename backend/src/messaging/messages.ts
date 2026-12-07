@@ -82,6 +82,21 @@ export async function sendPasswordReset(user: { name: string; email: string }, t
   }, true)
 }
 
+// --- A message from an administrator to a member of staff ------------------------------------------
+
+/**
+ * Emails what an administrator wrote to a teacher or another administrator. Always goes (it is a person writing
+ * to them, not an update). The words are shown as typed, never as HTML, and a reply goes to the administrator.
+ */
+export async function sendStaffMessage(to: { name: string; email: string }, from: { name: string; email: string }, schoolName: string, subject: string, message: string): Promise<SendResult> {
+  const body = esc(message.replace(/\r\n?/g, '\n')).replace(/\n/g, '<br>\n')
+  const e = email(subject, `Hello ${to.name},`, [
+    `<strong>${esc(from.name)}</strong> at ${esc(schoolName)} sent you this message through Sangezi Academia:`,
+    body,
+  ], undefined, `This is a message from ${from.name} at ${schoolName}, sent through Sangezi Academia. Reply to this email to answer ${from.name} directly.`)
+  return sendEmail(to.email, e.subject, e.html, e.text, from.email)
+}
+
 // --- Parent updates ---------------------------------------------------------------------------------
 
 /**

@@ -195,8 +195,8 @@ function signInWasRefused(e: SmtpError) {
   }
 }
 
-/** Sends one email through Gmail. Never throws. fromName: the name shown as the sender; the address is always the Gmail account's own. */
-export async function sendWithGmail(to: string, subject: string, html: string, text: string, fromName: string): Promise<GmailResult> {
+/** Sends one email through Gmail. Never throws. fromName: the name shown as the sender; the address is always the Gmail account's own. replyTo: where a reply goes, if not to the sender. */
+export async function sendWithGmail(to: string, subject: string, html: string, text: string, fromName: string, replyTo?: string): Promise<GmailResult> {
   const today = new Date(Date.now()).toISOString().slice(0, 10)
   if (countedDay !== today) {
     countedDay = today
@@ -233,7 +233,7 @@ export async function sendWithGmail(to: string, subject: string, html: string, t
     sending++
     counted = true
     const began = Date.now()
-    const message = { from: { name: fromName, address: gmailUser() }, to, subject, html, text }
+    const message = { from: { name: fromName, address: gmailUser() }, to, subject, html, text, ...(replyTo ? { replyTo } : {}) }
     // Twice at most: a connection that had gone stale is found out on the first try and replaced for the second.
     for (let tries = 1; ; tries++) {
       const way = await findPort()

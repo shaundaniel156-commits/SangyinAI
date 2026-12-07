@@ -46,8 +46,8 @@ export function emailConfigured(): boolean {
   return emailProvider() !== null
 }
 
-/** Sends one email. Never throws. */
-export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<SendResult> {
+/** Sends one email. Never throws. replyTo: the address a reply goes to, when it should not go to the sender. */
+export async function sendEmail(to: string, subject: string, html: string, text: string, replyTo?: string): Promise<SendResult> {
   const provider = emailProvider()
   if (!provider) {
     console.log(`[email] skipped "${shown(subject)}" to ${maskEmail(to)}: email is not set up (GMAIL_USER and GMAIL_APP_PASSWORD, or RESEND_API_KEY)`)
@@ -55,14 +55,14 @@ export async function sendEmail(to: string, subject: string, html: string, text:
   }
   if (provider === 'gmail') {
     // The sender's address is always the Gmail account's own (Gmail replaces any other); only the name is ours.
-    const result = await sendWithGmail(to, subject, html, text, fromName())
+    const result = await sendWithGmail(to, subject, html, text, fromName(), replyTo)
     if (result.sent) console.log(`[email] sent "${shown(subject)}" to ${maskEmail(to)} (gmail, ${result.detail})`)
     else console.error(`[email] "${shown(subject)}" to ${maskEmail(to)} failed (gmail, ${result.detail})`)
     return result.sent ? { sent: true } : { sent: false, error: result.error }
   }
   try {
     resend ??= new Resend(resendKey())
-    const { error } = await resend.emails.send({ from: emailFrom(), to, subject, html, text })
+    const { error } = await resend.emails.send({ from: emailFrom(), to, subject, html, text, ...(replyTo ? { replyTo } : {}) })
     if (error) {
       console.error(`[email] "${shown(subject)}" to ${maskEmail(to)} failed: ${error.message}`)
       return { sent: false, error: error.message }

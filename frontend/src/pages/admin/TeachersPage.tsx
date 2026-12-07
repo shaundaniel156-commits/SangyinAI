@@ -1,7 +1,7 @@
 import { Mail, Plus, UserPlus, UserX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Avatar } from '../../components/ui/Avatar'
-import { Button, buttonClasses } from '../../components/ui/Button'
+import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { DataTable } from '../../components/ui/DataTable'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -17,6 +17,7 @@ import { subjectChoices } from '../../lib/subjects'
 import type { Subject, Teacher } from '../../types'
 import { ACCOUNT_STATUS_LABEL, AccountStatusBadge } from './components/AccountStatusBadge'
 import { AssignClassModal } from './components/AssignClassModal'
+import { EmailTeacherModal } from './components/EmailTeacherModal'
 import { InviteModal } from './components/InviteModal'
 import { TeacherDetails } from './components/TeacherDetails'
 
@@ -27,6 +28,7 @@ export function TeachersPage() {
   const [selected, setSelected] = useState<Teacher | null>(null)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [assigning, setAssigning] = useState<Teacher | null>(null)
+  const [emailing, setEmailing] = useState<Teacher | null>(null)
   // In the list below: it is worked out again each time the data is reloaded.
   const { version } = useLiveData()
   const subjects = subjectChoices(TEACHERS.flatMap((t) => t.subjects))
@@ -145,16 +147,24 @@ export function TeachersPage() {
         description={selected?.email}
         footer={
           selected && (
-            <a href={`mailto:${selected.email}`} className={buttonClasses('secondary')}>
-              <Mail className="size-4" aria-hidden />
+            <Button
+              variant="secondary"
+              icon={<Mail className="size-4" aria-hidden />}
+              onClick={() => {
+                // The details close as the message window opens, so only one window is open (and Escape closes just that one).
+                setEmailing(selected)
+                setSelected(null)
+              }}
+            >
               Email teacher
-            </a>
+            </Button>
           )
         }
       >
         {selected && <TeacherDetails teacher={selected} />}
       </Drawer>
 
+      <EmailTeacherModal teacher={emailing} onClose={() => setEmailing(null)} />
       <AssignClassModal teacher={assigning} onClose={() => setAssigning(null)} />
       <InviteModal open={inviteOpen} onClose={() => setInviteOpen(false)} fixedRole="teacher" />
     </>
