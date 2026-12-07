@@ -1,0 +1,9 @@
+{
+  "language": {
+    "screenTitle": "Language of the app",
+    "screenDescription": "The language of the menus, buttons and pages. It changes straight away.",
+    "contentTitle": "Language for learning content",
+    "contentDescription": "The language the AI uses for explanations, questions, feedback and learning materials. It can differ from the language of the app.",
+    "contentNote": "Mathematical formulas, scientific symbols, programming code and examination notation stay as they are in every language."
+  }
+}

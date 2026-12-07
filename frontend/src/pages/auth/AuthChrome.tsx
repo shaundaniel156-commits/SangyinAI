@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { LanguageSwitcher } from '../../components/layout/LanguageSwitcher'
 import { LogoMark } from '../../components/layout/Logo'
 import { Link } from 'react-router-dom'
 import heroImage from '../../assets/login-classroom.jpg'
@@ -60,7 +61,11 @@ export function AuthHeader({ children }: { children: ReactNode }) {
           <LogoMark className="size-8" onDark />
           Sangezi Academia
         </Link>
-        <nav className="flex items-center gap-6 text-sm text-white/90">{children}</nav>
+        <nav className="flex items-center gap-3 text-sm text-white/90 sm:gap-6">
+          {children}
+          {/* `dark` gives the picker and its list the dark colours of these always-black pages */}
+          <LanguageSwitcher className="dark" />
+        </nav>
       </div>
     </header>
   )

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { ROLE_USERS } from '../data/users'
+import { applyAccountLanguages } from '../i18n/account'
 import { API_URL, apiHeaders, getAuthProfile, setAuthToken, type AuthProfile } from '../lib/api'
 import { readStorage, writeStorage } from '../lib/storage'
 import type { SchoolSetup } from '../lib/classLevels'
@@ -63,6 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       return { ok: false, error: body.error === 'Too many requests' ? (body.message ?? body.error) : (body.error ?? 'Sign-in failed. Please try again.') }
     }
     setAuthToken(body.token, remember, body.user)
+    applyAccountLanguages(body.user)
     setProfile(body.user)
     setRole(body.user.role)
     writeStorage(ROLE_KEY, body.user.role)

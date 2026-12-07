@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { useLiveData } from './context/LiveDataContext'
@@ -53,6 +54,8 @@ import { RoleRoute } from './routes/RoleRoute'
 export default function App() {
   // Reading the live data here redraws every page, in place, each time the data is reloaded.
   useLiveData()
+  // And reading the language here redraws every page, in place, the moment the language is changed.
+  useTranslation()
   const { signedIn } = useSession()
   return (
     <Routes>

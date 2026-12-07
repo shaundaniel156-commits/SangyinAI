@@ -164,6 +164,10 @@ model User {
   phoneVerifiedAt    DateTime?
   emailNotifications Boolean             @default(true)
   smsNotifications   Boolean             @default(true)
+  // The language of the screens ("en", "sw" Kiswahili, "lg" Luganda) and, separately, the language the AI teaches and
+  // writes in for this person. Empty: never chosen, so English.
+  uiLanguage         String?
+  contentLanguage    String?
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   // Classes where this user is the class teacher.

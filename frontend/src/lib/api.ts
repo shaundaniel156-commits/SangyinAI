@@ -1,3 +1,5 @@
+import { contentLanguage } from '../i18n'
+
 /** Where the backend lives, and the sign-in token sent with every request to it. */
 // The live site always goes through its own /api address (vercel.json forwards it to the backend),
 // because some networks block the backend's own address. Only local development calls it directly.
@@ -12,6 +14,9 @@ export interface AuthProfile {
   name: string
   email: string
   role: 'teacher' | 'admin' | 'parent' | 'student'
+  /** The languages saved on the account (screens, and AI learning content). Empty: never chosen. */
+  uiLanguage?: string | null
+  contentLanguage?: string | null
 }
 
 function store(remember: boolean): Storage {
@@ -56,10 +61,15 @@ export function setAuthToken(token: string | null, remember = false, profile?: A
   }
 }
 
+/** Tells the server which language the AI should teach and write in (the person's learning-content language). */
+function languageHeader(): Record<string, string> {
+  return { 'X-Content-Language': contentLanguage() }
+}
+
 /** Headers for a JSON request to the backend, including the sign-in token when there is one. */
 export function apiHeaders(): Record<string, string> {
   const token = getAuthToken()
-  return { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }
+  return { 'Content-Type': 'application/json', ...languageHeader(), ...(token ? { Authorization: `Bearer ${token}` } : {}) }
 }
 
 /** A failed request: the HTTP status (0 = the server couldn't be reached) and the server's message. */
@@ -78,7 +88,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     res = await fetch(`${API_URL}${path}`, {
       method: init.method ?? (init.body !== undefined || init.form ? 'POST' : 'GET'),
       // Content-Type only goes with a JSON body: the server rejects an empty body labelled as JSON (e.g. a DELETE).
-      headers: init.body !== undefined ? apiHeaders() : { ...(getAuthToken() ? { Authorization: `Bearer ${getAuthToken()}` } : {}) },
+      headers: init.body !== undefined ? apiHeaders() : { ...languageHeader(), ...(getAuthToken() ? { Authorization: `Bearer ${getAuthToken()}` } : {}) },
       body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
     })
   } catch {

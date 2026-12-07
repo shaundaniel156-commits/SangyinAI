@@ -11,7 +11,11 @@ import { NotificationsProvider } from './context/NotificationsContext'
 import { SessionProvider } from './context/SessionContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { ToastProvider } from './context/ToastContext'
+import { initI18n } from './i18n'
 import './index.css'
+
+// The texts of the chosen language are ready before anything is drawn.
+await initI18n()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

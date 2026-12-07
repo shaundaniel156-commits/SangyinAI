@@ -15,6 +15,9 @@ const LoginSchema = z.object({
   school: z.object({ type: z.enum(['primary', 'secondary']), framework: z.enum(['uganda', 'cambridge']) }).optional(),
 })
 
+// The three languages of the app: English, Kiswahili and Luganda.
+const LanguageSchema = z.enum(['en', 'sw', 'lg'])
+
 export async function authRoutes(app: FastifyInstance) {
   // Sign-in: checks the email and password against the User table and returns a token.
   // Wrong passwords are limited per account and address, and per account overall (auth/attempts.ts), to slow password guessing.
@@ -55,7 +58,7 @@ export async function authRoutes(app: FastifyInstance) {
     await prisma.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } })
     return {
       token: signToken(user),
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      user: { id: user.id, name: user.name, email: user.email, role: user.role, uiLanguage: user.uiLanguage, contentLanguage: user.contentLanguage },
     }
   })
 
@@ -120,16 +123,16 @@ export async function authRoutes(app: FastifyInstance) {
     return { changed: true }
   })
 
-  // Your email/SMS preferences for updates and notification copies.
+  // Your email/SMS preferences for updates and notification copies, and your two languages (screens, and AI learning content).
   app.get('/auth/preferences', { onRequest: requireUser }, async (request) => {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: request.user!.sub } })
-    return { emailNotifications: user.emailNotifications, smsNotifications: user.smsNotifications, phone: user.phone }
+    return { emailNotifications: user.emailNotifications, smsNotifications: user.smsNotifications, phone: user.phone, uiLanguage: user.uiLanguage, contentLanguage: user.contentLanguage }
   })
   app.patch('/auth/preferences', { onRequest: requireUser }, async (request, reply) => {
-    const parsed = z.object({ emailNotifications: z.boolean().optional(), smsNotifications: z.boolean().optional() }).safeParse(request.body)
+    const parsed = z.object({ emailNotifications: z.boolean().optional(), smsNotifications: z.boolean().optional(), uiLanguage: LanguageSchema.optional(), contentLanguage: LanguageSchema.optional() }).safeParse(request.body)
     if (!parsed.success) return reply.code(400).send({ error: 'Invalid preferences.' })
     const user = await prisma.user.update({ where: { id: request.user!.sub }, data: parsed.data })
-    return { emailNotifications: user.emailNotifications, smsNotifications: user.smsNotifications, phone: user.phone }
+    return { emailNotifications: user.emailNotifications, smsNotifications: user.smsNotifications, phone: user.phone, uiLanguage: user.uiLanguage, contentLanguage: user.contentLanguage }
   })
 
   // The signed-in person's school (name shown in the sidebar, reports and settings).
