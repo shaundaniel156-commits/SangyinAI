@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { LogoMark } from '../../components/layout/Logo'
 import { Link } from 'react-router-dom'
-import heroImage from '../../assets/hero-ai-book.jpg'
+import heroImage from '../../assets/login-classroom.jpg'
 
 /*
  * Shared look for the public pages (landing + sign-in): black canvas, blue glow, logo-blue accents.
@@ -39,8 +39,7 @@ export function PhotoBackdrop() {
   return (
     <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden>
       <div className="absolute inset-0 bg-[#0a1a38]" />
-      <img src={heroImage} alt="" className="absolute inset-0 size-full object-cover opacity-70 mix-blend-luminosity" />
-      <div className="absolute inset-0 bg-brand-600/25 mix-blend-color" />
+      <img src={heroImage} alt="" className="absolute inset-0 size-full object-cover object-[center_55%] opacity-70" />
       <div
         className="absolute inset-0"
         style={{
