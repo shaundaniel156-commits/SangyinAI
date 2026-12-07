@@ -62,7 +62,7 @@ export function TeacherDashboard() {
         }
       >
         <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          <StatCard label="My students" value={students.length} icon={GraduationCap} hint={`across ${classes.length} classes`} to="/students" />
+          <StatCard label="My students" value={students.length} icon={GraduationCap} hint={`across ${classes.length} ${classes.length === 1 ? 'class' : 'classes'}`} to="/students" />
           <StatCard label="Classes" value={classes.length} icon={BookOpen} tone="accent" hint="Mathematics" to="/classes" />
           <StatCard label="Assignments" value={assignments.length} icon={ClipboardList} tone="warn" hint={`${awaitingScores} awaiting scores`} to="/assessments" />
           <StatCard label="Needs attention" value={needingSupport.length} icon={AlertTriangle} tone="bad" hint="at least one area requiring support" to="/students?support=1" />

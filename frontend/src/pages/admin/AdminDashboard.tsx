@@ -68,7 +68,7 @@ export function AdminDashboard() {
             label="Students"
             value={STUDENTS.length}
             icon={GraduationCap}
-            hint={`across ${CLASSES.length} classes`}
+            hint={`across ${CLASSES.length} ${CLASSES.length === 1 ? 'class' : 'classes'}`}
             {...(last !== undefined && prev !== undefined ? { delta: { value: `${Math.abs(last - prev)} pts avg`, direction: last >= prev ? ('up' as const) : ('down' as const), good: last >= prev } } : {})}
             to="/students"
           />
