@@ -89,12 +89,19 @@ export async function sendPasswordReset(user: { name: string; email: string }, t
  * to them, not an update). The words are shown as typed, never as HTML, and a reply goes to the administrator.
  */
 export async function sendStaffMessage(to: { name: string; email: string }, from: { name: string; email: string }, schoolName: string, subject: string, message: string): Promise<SendResult> {
-  const body = esc(message.replace(/\r\n?/g, '\n')).replace(/\n/g, '<br>\n')
-  const e = email(subject, `Hello ${to.name},`, [
-    `<strong>${esc(from.name)}</strong> at ${esc(schoolName)} sent you this message through Sangezi Academia:`,
-    body,
-  ], undefined, `This is a message from ${from.name} at ${schoolName}, sent through Sangezi Academia. Reply to this email to answer ${from.name} directly.`)
-  return sendEmail(to.email, e.subject, e.html, e.text, from.email)
+  const words = message.replace(/\r\n?/g, '\n').trim()
+  const greeting = `Hello ${to.name},`
+  const footer = `Sent by ${from.name} at ${schoolName} through Sangezi Academia. Reply to this email to answer ${from.name} directly.`
+  // An ordinary email, as a person would write it: no box, no colours, no heading. The reader's own mail app
+  // chooses the font and the light or dark background.
+  const html = `<!doctype html><html><body>
+<p>${esc(greeting)}</p>
+<p>${esc(words).replace(/\n/g, '<br>\n')}</p>
+<p>${esc(from.name)}<br>${esc(schoolName)}</p>
+<p>${esc(footer)}</p>
+</body></html>`
+  const text = [greeting, '', words, '', from.name, schoolName, '', footer].join('\n')
+  return sendEmail(to.email, subject, html, text, from.email)
 }
 
 // --- Parent updates ---------------------------------------------------------------------------------
