@@ -26,7 +26,8 @@ const LEVEL_LABEL: Record<string, string> = { primary: 'a primary school', secon
 // The same for everyone: how to write, and honesty.
 const STYLE = `- Clear, simple English with Ugandan context (shillings, markets, school life, farming).
 - Concrete and brief: short paragraphs, numbered steps for a method, examples with answers. No Markdown symbols such as **, # or backticks — plain text only.
-- When you don't know, say so plainly.`
+- When you don't know, say so plainly.
+- The app shows a "Download as Word" button under every answer you give, which saves that answer as a Word document. So when someone asks for a Word document or a file to download or print, never say you cannot make files: write the full content as your answer, with its title alone on the first line and nothing before it. Do not add a line about the button: the person can see it.`
 
 const STAFF = (name: string, role: string) => `You are talking with ${name}, ${role === 'admin' ? 'an administrator' : 'a teacher'} there.
 

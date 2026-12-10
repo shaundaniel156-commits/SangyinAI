@@ -92,6 +92,9 @@
     "noAnswer": "AI haikujibu. Tafadhali jaribu tena.",
     "unreachable": "Siwezi kuifikia seva ya Sangezi Academia. Angalia muunganisho wako kisha ujaribu tena.",
     "answersIn": "AI itajibu kwa {{language}}.",
-    "changeLanguage": "Badilisha katika Mipangilio"
+    "changeLanguage": "Badilisha katika Mipangilio",
+    "downloadWord": "Pakua kama Word",
+    "preparingWord": "Hati inatayarishwa…",
+    "wordFailed": "Hati ya Word haikuweza kutengenezwa. Tafadhali jaribu tena."
   }
 }

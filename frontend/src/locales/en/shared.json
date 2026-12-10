@@ -92,6 +92,9 @@
     "noAnswer": "The AI did not answer. Please try again.",
     "unreachable": "I can’t reach the Sangezi Academia server. Check your connection and try again.",
     "answersIn": "The AI will answer in {{language}}.",
-    "changeLanguage": "Change in Settings"
+    "changeLanguage": "Change in Settings",
+    "downloadWord": "Download as Word",
+    "preparingWord": "Preparing the document…",
+    "wordFailed": "The Word document could not be made. Please try again."
   }
 }

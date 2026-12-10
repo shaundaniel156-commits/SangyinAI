@@ -1,4 +1,4 @@
-import { Loader2, RefreshCw, SendHorizontal, Sparkles } from 'lucide-react'
+import { FileDown, Loader2, RefreshCw, SendHorizontal, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -227,11 +227,46 @@ export function ChatThread({ turns, empty, attachment, onRetry, compact, classNa
                       {tr('actions.tryAgain', { ns: 'common' })}
                     </Button>
                   )}
+                  {!t.streaming && !t.failed && t.text.trim() && <WordDownload text={t.text} />}
                   {!t.streaming && !t.failed && attachment?.(t)}
                 </div>
               </div>
             ),
           )}
+    </div>
+  )
+}
+
+/** Under an AI answer: saves that answer as a Word document. */
+function WordDownload({ text }: { text: string }) {
+  const { t } = useTranslation('shared')
+  const [state, setState] = useState<'idle' | 'working' | 'failed'>('idle')
+  const download = async () => {
+    setState('working')
+    try {
+      const { downloadAsWord } = await import('../../lib/wordDocument')
+      await downloadAsWord(text)
+      setState('idle')
+    } catch {
+      setState('failed')
+    }
+  }
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <button
+        type="button"
+        onClick={() => void download()}
+        disabled={state === 'working'}
+        className="inline-flex items-center gap-1.5 rounded-md py-1 text-xs font-medium text-brand-ink hover:underline disabled:opacity-60"
+      >
+        {state === 'working' ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <FileDown className="size-3.5" aria-hidden />}
+        {state === 'working' ? t('chat.preparingWord') : t('chat.downloadWord')}
+      </button>
+      {state === 'failed' && (
+        <span className="text-xs text-ink-3" role="status">
+          {t('chat.wordFailed')}
+        </span>
+      )}
     </div>
   )
 }

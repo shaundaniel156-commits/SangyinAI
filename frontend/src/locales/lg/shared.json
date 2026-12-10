@@ -92,6 +92,9 @@
     "noAnswer": "AI teddizzaamu. Ddamu ogezeeko.",
     "unreachable": "Sisobola kutuuka ku seeva ya Sangezi Academia. Kebera omutimbagano gwo oddemu ogezeeko.",
     "answersIn": "AI ejja kuddamu mu {{language}}.",
-    "changeLanguage": "Kyusa mu Ntegeka"
+    "changeLanguage": "Kyusa mu Ntegeka",
+    "downloadWord": "Wanula nga Word",
+    "preparingWord": "Ekiwandiiko kiteekebwateekebwa…",
+    "wordFailed": "Ekiwandiiko kya Word tekisobodde kukolebwa. Ddamu ogezeeko."
   }
 }
